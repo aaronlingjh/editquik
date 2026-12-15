@@ -59,7 +59,7 @@
 
     /* 2. UPPER WORKSPACE */
     .upper-ws { flex: 1; display: flex; min-height: 0; gap: 2px; background: #0c0c0e; }
-    .left-panel { width: 404px; background: var(--bg-panel); display: flex; flex-direction: column; flex-shrink: 0; min-height: 0; }
+    .left-panel { width: 416px; background: var(--bg-panel); display: flex; flex-direction: column; flex-shrink: 0; min-height: 0; }
     .left-top-tabs {
       display: flex; align-items: center; overflow-x: auto; border-bottom: 1px solid var(--border);
       padding: 4px 6px 0; gap: 2px; flex-shrink: 0;
@@ -75,12 +75,18 @@
 
     .left-body { flex: 1; display: flex; min-height: 0; }
     .sub-rail {
-      width: 102px; background: var(--bg-sub); border-right: 1px solid var(--border);
+      width: 112px; background: var(--bg-sub); border-right: 1px solid var(--border);
       padding: 8px 6px; display: flex; flex-direction: column; gap: 3px; overflow-y: auto; flex-shrink: 0;
     }
+    .sub-group-hdr {
+      height: 28px; background: #1e1e23; border: none; color: var(--text); font-weight: 600;
+      padding: 0 8px; border-radius: 5px; font-size: 11px; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; margin-top: 2px;
+    }
+    .sub-group-hdr.open { color: var(--teal); }
     .sub-btn {
-      height: 28px; background: transparent; border: none; color: var(--text-sec); text-align: left;
-      padding: 0 8px; border-radius: 5px; font-size: 11px; cursor: pointer; display: flex; align-items: center; white-space: nowrap;
+      height: 26px; background: transparent; border: none; color: var(--text-sec); text-align: left;
+      padding: 0 10px; border-radius: 5px; font-size: 11px; cursor: pointer; display: flex; align-items: center; white-space: nowrap;
     }
     .sub-btn:hover { background: var(--bg-hover); color: var(--text); }
     .sub-btn.active { background: #262b30; color: var(--teal); font-weight: 600; }
@@ -105,6 +111,17 @@
       display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
     }
     .m-foot { padding: 4px 6px; font-size: 10px; color: var(--text-sec); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Animated Text Effect Cards */
+    .tfx-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; padding: 10px 6px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer;
+      min-height: 54px; text-align: center;
+    }
+    .tfx-card:hover { border-color: var(--teal); background: var(--bg-hover); }
+    .tfx-preview { font-weight: 800; font-size: 12px; transition: transform 0.25s; }
+    .tfx-card:hover .tfx-preview { transform: scale(1.1); }
+    .tfx-sub { font-size: 9.5px; color: var(--text-dim); }
 
     .sfx-row {
       background: var(--bg-card); border: 1px solid var(--border); border-radius: 5px; padding: 6px 8px;
@@ -155,7 +172,7 @@
     .mini-sel { height: 26px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text); font-size: 11px; padding: 0 6px; border-radius: 4px; }
 
     /* RIGHT INSPECTOR */
-    .right-insp { width: 324px; background: var(--bg-panel); display: flex; flex-direction: column; flex-shrink: 0; min-height: 0; }
+    .right-insp { width: 320px; background: var(--bg-panel); display: flex; flex-direction: column; flex-shrink: 0; min-height: 0; }
     .insp-top-tabs { display: flex; border-bottom: 1px solid var(--border); padding: 0 8px; gap: 2px; flex-shrink: 0; }
     .it-tab {
       background: transparent; border: none; color: var(--text-sec); padding: 10px 8px;
@@ -180,16 +197,13 @@
     }
     .rst-btn { width: 20px; height: 20px; background: transparent; border: none; color: var(--text-dim); cursor: pointer; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; }
     .rst-btn:hover { color: var(--teal); }
-    .align-bar { display: flex; gap: 4px; }
-    .align-btn { flex: 1; height: 26px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-sec); border-radius: 4px; font-size: 11px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-    .align-btn:hover { background: var(--bg-hover); color: var(--text); }
     .toggle-switch { width: 32px; height: 17px; border-radius: 99px; background: var(--teal); position: relative; cursor: pointer; border: none; flex-shrink: 0; }
     .toggle-switch::after { content: ''; position: absolute; top: 2.5px; right: 2.5px; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
     .toggle-switch.off { background: #3f3f46; }
     .toggle-switch.off::after { right: auto; left: 2.5px; }
 
-    /* 3. BOTTOM DYNAMIC TIMELINE */
-    .tl-wrap { height: 270px; background: var(--bg-panel); border-top: 2px solid #0c0c0e; display: flex; flex-direction: column; flex-shrink: 0; position: relative; }
+    /* 3. BOTTOM DYNAMIC TIMELINE WITH WAVEFORM CLIPS */
+    .tl-wrap { height: 280px; background: var(--bg-panel); border-top: 2px solid #0c0c0e; display: flex; flex-direction: column; flex-shrink: 0; position: relative; }
     .tl-bar { height: 38px; border-bottom: 1px solid var(--border); padding: 0 10px; display: flex; align-items: center; justify-content: space-between; }
     .tl-grp { display: flex; align-items: center; gap: 4px; }
     .tl-btn {
@@ -206,7 +220,7 @@
     .trk-heads { width: 122px; border-right: 1px solid var(--border); background: #141417; flex-shrink: 0; }
     .tl-corner { height: 24px; border-bottom: 1px solid var(--border); padding: 0 8px; display: flex; align-items: center; justify-content: space-between; font-size: 10px; color: var(--text-dim); }
     .trk-row-head {
-      height: 44px; border-bottom: 1px solid #1e1e24; padding: 0 8px;
+      height: 60px; border-bottom: 1px solid #1e1e24; padding: 0 8px;
       display: flex; align-items: center; justify-content: space-between; color: var(--text-sec); font-size: 11px;
     }
     .trk-icons { display: flex; gap: 2px; }
@@ -216,28 +230,35 @@
     .tl-scroll { flex: 1; overflow-x: auto; overflow-y: visible; position: relative; background: #101012; }
     .tl-canvas { position: relative; min-width: 100%; min-height: 100%; cursor: pointer; }
     .tl-ruler { height: 24px; border-bottom: 1px solid var(--border); background: #151518; position: relative; cursor: pointer; }
-    .tl-tick { position: absolute; top: 0; bottom: 0; border-left: 1px solid #2e2e36; font-size: 9.5px; color: var(--text-dim); padding: 3px 0 0 4px; pointer-events: none; }
-    .tl-lane { height: 44px; border-bottom: 1px solid #1b1b20; position: relative; }
+    .tl-tick { position: absolute; top: 0; bottom: 0; border-left: 1px solid #353540; font-size: 9.5px; color: var(--text-dim); padding: 3px 0 0 4px; pointer-events: none; }
+    .tl-subtick { position: absolute; top: 16px; bottom: 0; border-left: 1px solid #24242c; pointer-events: none; }
+    .tl-lane { height: 60px; border-bottom: 1px solid #1b1b20; position: relative; }
     .tl-lane.main-v1 { background: rgba(14,116,144,0.06); }
     .tl-lane.locked { opacity: 0.45; pointer-events: none; }
     .tl-lane.drag-over { background: rgba(0,218,228,0.12); }
 
     .cover-btn {
-      position: absolute; left: 4px; top: 4px; width: 34px; height: 36px; border-radius: 4px;
+      position: absolute; left: 4px; top: 4px; width: 34px; height: 52px; border-radius: 4px;
       background: #232328; border: 1px solid #35353d; color: var(--text-sec); font-size: 9.5px;
       display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; z-index: 2;
     }
     .clip {
-      position: absolute; top: 4px; height: 36px; border-radius: 5px; padding: 0 8px;
-      display: flex; align-items: center; font-size: 10.5px; font-weight: 600; cursor: grab;
-      overflow: hidden; white-space: nowrap; border: 1.5px solid rgba(255,255,255,0.2);
+      position: absolute; top: 4px; height: 52px; border-radius: 5px;
+      display: flex; flex-direction: column; justify-content: space-between; font-size: 10px; font-weight: 600; cursor: grab;
+      overflow: hidden; white-space: nowrap; border: 1.5px solid rgba(255,255,255,0.22);
     }
     .clip.selected { border: 2px solid #fff; box-shadow: 0 0 0 1px var(--teal); z-index: 6; }
-    .clip.t-video { background: linear-gradient(135deg, #164e63, #0e7490); color: #fff; }
-    .clip.t-overlay { background: linear-gradient(135deg, #115e59, #0f766e); color: #fff; }
-    .clip.t-text { background: linear-gradient(135deg, #9a3412, #c2410c); color: #fff; }
-    .clip.t-audio { background: linear-gradient(135deg, #065f46, #047857); color: #fff; }
-    .c-hdl { position: absolute; top: 0; bottom: 0; width: 6px; cursor: ew-resize; background: rgba(255,255,255,0.25); opacity: 0; }
+    .clip.t-video { background: #114354; color: #fff; }
+    .clip.t-overlay { background: #0f4c49; color: #fff; }
+    .clip.t-text { background: #7c2d12; color: #fff; }
+    .clip.t-audio { background: #064e3b; color: #fff; }
+    .clip-hdr {
+      padding: 2px 6px; display: flex; align-items: center; gap: 5px; background: rgba(0,0,0,0.3);
+      font-size: 10px; overflow: hidden; pointer-events: none;
+    }
+    .clip-badge { background: rgba(255,255,255,0.15); padding: 0 4px; border-radius: 3px; font-size: 9px; }
+    .clip-wave { width: 100%; height: 22px; display: block; pointer-events: none; background: rgba(0,0,0,0.28); }
+    .c-hdl { position: absolute; top: 0; bottom: 0; width: 6px; cursor: ew-resize; background: rgba(255,255,255,0.25); opacity: 0; z-index: 3; }
     .clip:hover .c-hdl, .clip.selected .c-hdl { opacity: 1; }
     .c-hdl.l { left: 0; } .c-hdl.r { right: 0; }
 
@@ -259,7 +280,7 @@
     .cc-inp { width: 100%; height: 28px; background: var(--bg-input); border: 1px solid var(--border); color: var(--text); padding: 0 8px; border-radius: 5px; font-size: 12px; }
     .cc-pre { background: #0b0b0e; border: 1px solid var(--border); border-radius: 6px; padding: 10px; font-size: 11px; color: #a5f3fc; max-height: 280px; overflow: auto; white-space: pre-wrap; }
     .toast {
-      position: fixed; bottom: 280px; left: 50%; transform: translateX(-50%);
+      position: fixed; bottom: 290px; left: 50%; transform: translateX(-50%);
       background: #222228; border: 1px solid var(--teal); color: #fff; padding: 6px 14px;
       border-radius: 99px; font-size: 11.5px; z-index: 200;
     }
@@ -366,10 +387,10 @@
         <button id="btnMagnet" class="tl-btn active" title="Main Track Magnet (P)">🧲</button>
         <button id="btnSnap" class="tl-btn active" title="Snap (N)">⌖</button>
         <span class="tl-sep"></span>
-        <button id="btnZOut" class="tl-btn">−</button>
-        <input id="zSlider" type="range" min="20" max="180" value="60" style="width:85px;" />
-        <button id="btnZIn" class="tl-btn">+</button>
-        <button id="btnZFit" class="tl-btn" title="Fit (Shift+Z)">Fit</button>
+        <button id="btnZOut" class="tl-btn" title="Zoom Out (Ctrl+Scroll)">−</button>
+        <input id="zSlider" type="range" min="10" max="500" value="60" style="width:95px;" title="Zoom from Full Timeline down to Individual Frames" />
+        <button id="btnZIn" class="tl-btn" title="Zoom In to Frame Level (Ctrl+Scroll)">+</button>
+        <button id="btnZFit" class="tl-btn" title="Fit Entire Timeline (Shift+Z)">Fit</button>
       </div>
     </div>
 
@@ -415,7 +436,7 @@
   <div id="scModal" class="modal hidden"><div class="modal-card"><div class="modal-head"><h3>⌨ EditQuik Shortcuts</h3><button id="btnCloseSc" class="btn-ui">✕</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px;line-height:1.6;">
     <div><b>Space</b>: Play / Pause</div><div><b>← / →</b>: Step 1 Frame</div>
     <div><b>Ctrl+B / C</b>: Split</div><div><b>Q / W</b>: Trim Left / Right</div>
-    <div><b>Drag Clip Up/Down</b>: Move between V1/V2/V3</div><div><b>Ctrl+Scroll</b>: Zoom Timeline</div>
+    <div><b>Hold Left Click</b>: Scrub Timeline</div><div><b>Ctrl+Scroll</b>: Zoom to Frame Level</div>
     <div><b>P / N</b>: Magnet / Snap</div><div><b>Del</b>: Delete Clip</div>
   </div></div></div>
   <div id="aiModal" class="modal hidden"><div class="modal-card"><div class="modal-head"><h3>🤖 EditQuik Pilot — 10-Step AI Editor</h3><button id="btnCloseAi" class="btn-ui">✕</button></div>
@@ -429,6 +450,7 @@
     const V1_OFFSET = 42;
     const state = {
       topTab: 'media', subTab: 'input', inspTab: 'video', inspSub: 'basic', mode: 'select',
+      audioGroupOpen: 'music',
       trackOrder: ['V1'],
       trackMeta: { V1:{kind:'video',h:false,l:false,m:false} },
       clips: [], selectedId: null, playhead: 0, fps: 30, isPlaying: false,
@@ -436,6 +458,7 @@
       inputMedia: [], refMedia: [], outMedia: [], activeRef: null, ovResults: [],
     };
     const cache = new Map();
+    const waveCache = new Map();
     const offCanvas = document.createElement('canvas'), offCtx = offCanvas.getContext('2d');
     let raf = null, lastTs = 0;
 
@@ -445,7 +468,50 @@
     const uid = () => 'c_' + Math.random().toString(36).slice(2, 8);
     const toast = (m) => { const t = document.getElementById('toast'); t.textContent = m; t.classList.remove('hidden'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.add('hidden'), 2400); };
     const fmtTC = (s) => { s = Math.max(0, s); const m = Math.floor(s/60), sc = Math.floor(s%60), f = Math.floor((s%1)*state.fps); return `00:${String(m).padStart(2,'0')}:${String(sc).padStart(2,'0')}:${String(f).padStart(2,'0')}`; };
-    const tlDur = () => Math.max(20, Math.ceil(state.clips.reduce((m,c)=>Math.max(m,c.startTime+c.duration),0)+4));
+    const tlDur = () => Math.max(25, Math.ceil(state.clips.reduce((m,c)=>Math.max(m,c.startTime+c.duration),0)+5));
+
+    // Real Audio Waveform Decoder (with deterministic fallback)
+    async function extractWaveformPeaks(url, count = 64) {
+      if (!url) return Array.from({ length: count }, (_, i) => 0.15 + 0.55 * Math.abs(Math.sin(i * 0.45)));
+      if (waveCache.has(url)) return waveCache.get(url);
+      const fallback = Array.from({ length: count }, (_, i) => 0.2 + 0.65 * Math.abs(Math.sin(i * 0.6 + url.length)));
+      waveCache.set(url, fallback);
+      try {
+        const resp = await fetch(url);
+        const buf = await resp.arrayBuffer();
+        const actx = new (window.AudioContext || window.webkitAudioContext)();
+        const decoded = await actx.decodeAudioData(buf);
+        const data = decoded.getChannelData(0);
+        const step = Math.max(1, Math.floor(data.length / count));
+        const peaks = [];
+        for (let i = 0; i < count; i++) {
+          let max = 0;
+          for (let j = 0; j < step; j++) {
+            const v = Math.abs(data[i * step + j] || 0);
+            if (v > max) max = v;
+          }
+          peaks.push(Math.max(0.08, Math.min(1, max * 1.4)));
+        }
+        waveCache.set(url, peaks);
+        actx.close?.();
+        renderTimeline();
+      } catch (_) {}
+      return fallback;
+    }
+
+    function drawWaveform(cvs, peaks) {
+      const w = cvs.width = Math.max(40, cvs.clientWidth || 120), h = cvs.height = 22;
+      const g = cvs.getContext('2d');
+      g.clearRect(0, 0, w, h);
+      const bars = Math.max(12, Math.floor(w / 3));
+      for (let i = 0; i < bars; i++) {
+        const pk = peaks[Math.floor((i / bars) * peaks.length)] || 0.2;
+        const bh = Math.max(2, Math.round(pk * (h - 4)));
+        g.fillStyle = '#00dae4';
+        g.fillRect(i * 3, h - bh - 1, 2, bh);
+        if (pk > 0.72) { g.fillStyle = '#f59e0b'; g.fillRect(i * 3, h - bh - 2, 2, 2); }
+      }
+    }
 
     function ensureTrack(name, kind) {
       if (state.trackOrder.includes(name)) return;
@@ -479,7 +545,6 @@
       const p = JSON.parse(state.redo.pop()); state.clips = p.clips; state.trackOrder = p.trackOrder; state.trackMeta = p.trackMeta; renderAll();
     }
 
-    // Built-in WebAudio WAV Synthesizer for Instant SFX (Whoosh, Swoosh, Pop, Boom, Ding, Click, Riser)
     function makeSynthWav(kind) {
       const sr = 22050, dur = (kind === 'whoosh' || kind === 'swoosh' || kind === 'riser') ? 0.9 : kind === 'boom' ? 1.1 : 0.35;
       const len = Math.floor(sr * dur), buf = new ArrayBuffer(44 + len * 2), v = new DataView(buf);
@@ -493,33 +558,36 @@
         const t = i / sr, env = Math.sin(Math.PI * (t / dur));
         let smp = 0;
         if (kind === 'whoosh' || kind === 'swoosh') {
-          const noise = Math.random() * 2 - 1;
-          const cutoff = kind === 'swoosh' ? 0.08 + 0.45 * (t / dur) : 0.03 + 0.35 * Math.sin(Math.PI * (t / dur));
+          const noise = Math.random() * 2 - 1, cutoff = kind === 'swoosh' ? 0.08 + 0.45 * (t / dur) : 0.03 + 0.35 * Math.sin(Math.PI * (t / dur));
           lp = lp + cutoff * (noise - lp); smp = lp * env * 0.85;
-        } else if (kind === 'riser') {
-          smp = Math.sin(2 * Math.PI * (180 + 900 * (t / dur)) * t) * (t / dur) * 0.65;
-        } else if (kind === 'pop') {
-          smp = Math.sin(2 * Math.PI * (300 + 600 * (1 - t / dur)) * t) * Math.exp(-t * 14) * 0.7;
-        } else if (kind === 'boom') {
-          smp = Math.sin(2 * Math.PI * (90 * Math.exp(-t * 2.5)) * t) * Math.exp(-t * 3) * 0.9;
-        } else if (kind === 'click') {
-          smp = (Math.random() * 2 - 1) * Math.exp(-t * 45) * 0.8;
-        } else {
-          smp = Math.sin(2 * Math.PI * 880 * t) * Math.exp(-t * 10) * 0.5;
-        }
+        } else if (kind === 'riser') smp = Math.sin(2 * Math.PI * (180 + 900 * (t / dur)) * t) * (t / dur) * 0.65;
+        else if (kind === 'pop') smp = Math.sin(2 * Math.PI * (300 + 600 * (1 - t / dur)) * t) * Math.exp(-t * 14) * 0.7;
+        else if (kind === 'boom') smp = Math.sin(2 * Math.PI * (90 * Math.exp(-t * 2.5)) * t) * Math.exp(-t * 3) * 0.9;
+        else if (kind === 'click') smp = (Math.random() * 2 - 1) * Math.exp(-t * 45) * 0.8;
+        else smp = Math.sin(2 * Math.PI * 880 * t) * Math.exp(-t * 10) * 0.5;
         v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, smp)) * 32767, true);
       }
       return { url: URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })), duration: Number(dur.toFixed(2)) };
     }
 
-    const BUILTIN_SFX = [
-      { id: 'sfx_whoosh', name: 'Whoosh Transition', kind: 'whoosh' },
-      { id: 'sfx_swoosh', name: 'Fast Swoosh', kind: 'swoosh' },
-      { id: 'sfx_riser', name: 'Tension Riser', kind: 'riser' },
-      { id: 'sfx_pop', name: 'Pop Bubble', kind: 'pop' },
-      { id: 'sfx_boom', name: 'Cinematic Boom', kind: 'boom' },
-      { id: 'sfx_ding', name: 'UI Ding', kind: 'ding' },
-      { id: 'sfx_click', name: 'Crisp Click', kind: 'click' },
+    const SFX_BY_CAT = {
+      sfx_trend: [{ name:'Whoosh Transition', kind:'whoosh' },{ name:'Pop Bubble', kind:'pop' },{ name:'Crisp Click', kind:'click' }],
+      sfx_whoosh: [{ name:'Whoosh Transition', kind:'whoosh' },{ name:'Fast Swoosh', kind:'swoosh' },{ name:'Tension Riser', kind:'riser' }],
+      sfx_boom: [{ name:'Cinematic Boom', kind:'boom' },{ name:'Sub Drop', kind:'boom' }],
+      sfx_ui: [{ name:'UI Ding', kind:'ding' },{ name:'Crisp Click', kind:'click' },{ name:'Pop Bubble', kind:'pop' }],
+    };
+
+    // Full 20 HyperFrames Title FX + 12 Reels Captions + Animate.css Open-Source Catalog
+    const HF_20_TITLES = [
+      ['01 Split Flap','#e5262d'],['02 Glitch','#00dae4'],['03 Typewriter','#fff'],['04 Pop In','#facc15'],['05 Neon','#a855f7'],
+      ['06 Stroke Draw','#00dae4'],['07 3D Flip','#f97316'],['08 Handwriting','#fff'],['09 Blur In','#93c5fd'],['10 Zipper','#f43f5e'],
+      ['11 Bounce','#10b981'],['12 Odometer','#facc15'],['13 Mask Reveal','#fff'],['14 Shine','#00dae4'],['15 Tracking','#e5262d'],
+      ['16 Slam','#ef4444'],['17 Decode','#22c55e'],['18 Highlighter','#fde047'],['19 Slice','#38bdf8'],['20 Wave','#c084fc']
+    ];
+    const HF_12_CAPTIONS = [
+      ['01 Word Bounce','#fff'],['02 Keyword Color','#e5262d'],['03 Karaoke','#00dae4'],['04 Pop Zoom','#facc15'],
+      ['05 Handwriting','#fff'],['06 Typewriter','#a5f3fc'],['07 Stroke Shadow','#fff'],['08 Sticker Box','#10b981'],
+      ['09 Slide Roll','#f97316'],['10 Card Per Line','#e5262d'],['11 Emoji Follow','#facc15'],['12 Bottom Bar','#00dae4']
     ];
 
     function makeSamples() {
@@ -617,7 +685,6 @@
           if (c.fadeIn > 0 && localT < c.fadeIn) alpha *= localT / c.fadeIn;
           if (c.fadeOut > 0 && remT < c.fadeOut) alpha *= remT / c.fadeOut;
 
-          // Transitions (FFmpeg xfade & GL Transitions style)
           const p = Math.min(1, localT / td);
           if (c.transition === 'dissolve' && localT < td) alpha *= p;
           else if (c.transition === 'zoom' && localT < td) { extraScale *= 1 + 0.35 * (1 - p); alpha *= p; }
@@ -738,7 +805,9 @@
       };
       state.clips.push(c); state.selectedId = c.id;
       if (trk === 'V1' && state.magnet) applyMagnet();
-      getEl(c); renderAll(); return c;
+      getEl(c);
+      if (c.type === 'video' || c.type === 'audio') extractWaveformPeaks(c.url);
+      renderAll(); return c;
     }
 
     function applyMagnet() {
@@ -753,11 +822,26 @@
       heads.innerHTML = `<div class="tl-corner"><span>Tracks (${state.trackOrder.length})</span></div>`;
       tlCanvas.innerHTML = `<div class="tl-ruler" id="tlRuler"></div>`;
 
-      for (let s = 0; s <= dur; s += (state.pxPerSec < 35 ? 10 : 5)) {
+      const ruler = tlCanvas.querySelector('#tlRuler');
+      // Adaptive Ruler Granularity: from zoomed-out multi-second ticks down to individual FRAME ticks!
+      let majorStep = 5, minorDiv = 5;
+      if (state.pxPerSec >= 260) { majorStep = 1; minorDiv = state.fps; } // Frame-level ticks!
+      else if (state.pxPerSec >= 110) { majorStep = 1; minorDiv = 5; }
+      else if (state.pxPerSec >= 45) { majorStep = 2; minorDiv = 2; }
+      else if (state.pxPerSec < 25) { majorStep = 10; minorDiv = 5; }
+
+      for (let s = 0; s <= dur; s += majorStep) {
         const tk = document.createElement('div'); tk.className = 'tl-tick';
         tk.style.left = `${V1_OFFSET + s * state.pxPerSec}px`;
-        tk.textContent = `00:${String(s).padStart(2,'0')}`;
-        tlCanvas.querySelector('#tlRuler').appendChild(tk);
+        tk.textContent = state.pxPerSec >= 260 ? `00:${String(s).padStart(2,'0')}:00` : `00:${String(s).padStart(2,'0')}`;
+        ruler.appendChild(tk);
+        if (minorDiv > 1 && s < dur) {
+          for (let sub = 1; sub < minorDiv; sub++) {
+            const subX = V1_OFFSET + (s + (majorStep * sub) / minorDiv) * state.pxPerSec;
+            const st = document.createElement('div'); st.className = 'tl-subtick'; st.style.left = `${subX}px`;
+            ruler.appendChild(st);
+          }
+        }
       }
 
       state.trackOrder.forEach((trk) => {
@@ -798,33 +882,48 @@
         const cls = c.type === 'audio' ? 't-audio' : c.type === 'text' ? 't-text' : c.track === 'V1' ? 't-video' : 't-overlay';
         el.className = `clip ${cls}${c.id===state.selectedId?' selected':''}`;
         el.style.left = `${V1_OFFSET + c.startTime * state.pxPerSec}px`;
-        el.style.width = `${Math.max(22, c.duration * state.pxPerSec)}px`;
-        const spd = (c.speed && c.speed !== 1) ? ` [${c.speed}x]` : '';
-        el.innerHTML = `<div class="c-hdl l"></div><span>${c.track.startsWith('T')?'𝐓 '+(c.text||c.name):c.name}${spd}</span><div class="c-hdl r"></div>`;
-        const lh = el.querySelector('.l'), rh = el.querySelector('.r');
+        el.style.width = `${Math.max(26, c.duration * state.pxPerSec)}px`;
+        const spd = (c.speed && c.speed !== 1) ? `<span class="clip-badge">⚡ ${c.speed}x</span>` : '';
+        const durTxt = `<span class="clip-badge">${fmtTC(c.duration)}</span>`;
+        const showWave = c.type === 'video' || c.type === 'audio' || c.track === 'V1';
+        el.innerHTML = `<div class="c-hdl l"></div><div class="clip-hdr">${spd}<span style="overflow:hidden;text-overflow:ellipsis;">${c.track.startsWith('T')?'𝐓 '+(c.text||c.name):c.name}</span>${durTxt}</div>${showWave?'<canvas class="clip-wave"></canvas>':''}<div class="c-hdl r"></div>`;
 
+        if (showWave) {
+          const wCvs = el.querySelector('.clip-wave');
+          const peaks = waveCache.get(c.url) || Array.from({ length: 48 }, (_, i) => 0.18 + 0.65 * Math.abs(Math.sin(i * 0.55 + c.name.length)));
+          requestAnimationFrame(() => drawWaveform(wCvs, peaks));
+        }
+
+        const lh = el.querySelector('.l'), rh = el.querySelector('.r');
         el.onmousedown = (e) => {
           if (state.mode === 'blade') { e.stopPropagation(); splitAt((e.clientX - tlCanvas.getBoundingClientRect().left - V1_OFFSET)/state.pxPerSec, c.id); return; }
           if (e.target === lh || e.target === rh) return;
           e.stopPropagation(); state.selectedId = c.id; renderAll();
-          const sx = e.clientX, os = c.startTime; let mv = false;
+          const sx = e.clientX, os = c.startTime; let mv = false, spawnedAbove = false;
           const onM = (ev) => {
             if (!mv && Math.abs(ev.clientX-sx)>2) { pushH(); mv = true; }
             if (!mv) return;
             c.startTime = Math.max(0, Number((os + (ev.clientX-sx)/state.pxPerSec).toFixed(2)));
-            const lanes = Array.from(tlCanvas.querySelectorAll('.tl-lane'));
-            for (const ln of lanes) {
-              const r = ln.getBoundingClientRect();
-              if (ev.clientY >= r.top && ev.clientY <= r.bottom) {
-                const targetTrk = ln.dataset.track;
-                const tKind = state.trackMeta[targetTrk]?.kind;
-                const myKind = c.type === 'audio' ? 'audio' : c.type === 'text' ? 'text' : 'video';
-                if (tKind === myKind) c.track = targetTrk;
+            // Vertical drag ONLY between existing compatible tracks (fix: no infinite track spawning!)
+            const tlRect = tlCanvas.getBoundingClientRect();
+            if (ev.clientY >= tlRect.top && ev.clientY <= tlRect.bottom) {
+              const lanes = Array.from(tlCanvas.querySelectorAll('.tl-lane'));
+              for (const ln of lanes) {
+                const r = ln.getBoundingClientRect();
+                if (ev.clientY >= r.top && ev.clientY <= r.bottom) {
+                  const targetTrk = ln.dataset.track;
+                  const tKind = state.trackMeta[targetTrk]?.kind;
+                  const myKind = c.type === 'audio' ? 'audio' : c.type === 'text' ? 'text' : 'video';
+                  if (tKind === myKind) c.track = targetTrk;
+                }
               }
-            }
-            if (c.type !== 'audio' && c.type !== 'text') {
-              const firstV = tlCanvas.querySelector(`.tl-lane[data-track="${state.trackOrder.find((n)=>state.trackMeta[n].kind==='video')}"]`);
-              if (firstV && ev.clientY < firstV.getBoundingClientRect().top - 10) c.track = nextTrackName('V', 'video');
+              if (!spawnedAbove && c.type !== 'audio' && c.type !== 'text') {
+                const firstV = tlCanvas.querySelector(`.tl-lane[data-track="${state.trackOrder.find((n)=>state.trackMeta[n].kind==='video')}"]`);
+                if (firstV && ev.clientY < firstV.getBoundingClientRect().top - 6 && ev.clientY >= tlRect.top) {
+                  c.track = nextTrackName('V', 'video');
+                  spawnedAbove = true;
+                }
+              }
             }
             renderTimeline(); renderFrame();
           };
@@ -836,15 +935,18 @@
         lane.appendChild(el);
       }
 
+      // Hold Left-Click ANYWHERE on Ruler or Empty Timeline to smoothly scrub playhead & timestamp!
       const scrub = (ev) => {
         state.playhead = Number((Math.max(0, ev.clientX - tlCanvas.getBoundingClientRect().left - V1_OFFSET) / state.pxPerSec).toFixed(2));
         syncMediaPlayback(); renderFrame();
       };
-      tlCanvas.querySelector('#tlRuler').onmousedown = (e) => {
-        scrub(e); const onU = () => { window.removeEventListener('mousemove', scrub); window.removeEventListener('mouseup', onU); };
+      const startScrub = (e) => {
+        scrub(e);
+        const onU = () => { window.removeEventListener('mousemove', scrub); window.removeEventListener('mouseup', onU); };
         window.addEventListener('mousemove', scrub); window.addEventListener('mouseup', onU);
       };
-      tlCanvas.onmousedown = (e) => { if (!e.target.closest('.clip') && !e.target.closest('.cover-btn')) scrub(e); };
+      ruler.onmousedown = startScrub;
+      tlCanvas.onmousedown = (e) => { if (!e.target.closest('.clip') && !e.target.closest('.cover-btn')) startScrub(e); };
     }
 
     function splitAt(t, cid = null) {
@@ -858,8 +960,7 @@
 
     const SUBS = {
       media: [['input','Import'],['ref','Reference'],['out','Output'],['ov','Openverse']],
-      audio: [['music_vlog','Music: Vlog'],['music_mkt','Music: Marketing'],['music_dream','Music: Dreamy'],['music_travel','Music: Travel'],['music_party','Music: Party'],['sfx','Sound effects']],
-      text: [['txt','Add text'],['txt_fx','Text effects'],['txt_tpl','Text template'],['whisp','Auto captions'],['hf','HyperFrames']],
+      text: [['txt','Add text'],['txt_fx','Text effects (20)'],['txt_tpl','Text template (12)'],['whisp','Auto captions'],['hf','HyperFrames']],
       effects: [['fx_trend','Video: Trending'],['fx_classic','Video: Classic'],['fx_magic','Magic cutout'],['fx_party','Video: Party']],
       transitions: [['tr','Transitions (xfade)']],
       captions: [['whisp','Auto captions (Whisper)']],
@@ -883,13 +984,38 @@
 
     function renderLeft() {
       const sr = document.getElementById('subRail'), aa = document.getElementById('assetArea');
-      const items = SUBS[state.topTab] || SUBS.media;
-      if (!items.some((x)=>x[0]===state.subTab)) state.subTab = items[0][0];
       sr.innerHTML = '';
-      items.forEach(([id, lbl]) => {
-        const b = document.createElement('button'); b.className = `sub-btn ${state.subTab===id?'active':''}`;
-        b.textContent = lbl; b.onclick = () => { state.subTab = id; renderLeft(); }; sr.appendChild(b);
-      });
+
+      if (state.topTab === 'audio') {
+        // Collapsible Accordion Dropdowns: Music ⌄ & Sound effects ⌄
+        const musicCats = [['m_trend','Trending'],['m_vlog','Vlog'],['m_mkt','Marketing'],['m_cute','Cute'],['m_dream','Dreamy'],['m_travel','Travel'],['m_fit','Fitness'],['m_party','Party']];
+        const sfxCats = [['sfx_trend','Trending SFX'],['sfx_whoosh','Whoosh & Swoosh'],['sfx_boom','Impact & Boom'],['sfx_ui','UI & Pop']];
+        if (![...musicCats, ...sfxCats].some((x)=>x[0]===state.subTab)) state.subTab = 'm_trend';
+
+        const mkGrp = (title, key, list) => {
+          const hdr = document.createElement('button');
+          hdr.className = `sub-group-hdr ${state.audioGroupOpen===key?'open':''}`;
+          hdr.innerHTML = `<span>${title}</span><span>${state.audioGroupOpen===key?'⌃':'⌄'}</span>`;
+          hdr.onclick = () => { state.audioGroupOpen = state.audioGroupOpen===key ? '' : key; renderLeft(); };
+          sr.appendChild(hdr);
+          if (state.audioGroupOpen === key) {
+            list.forEach(([id, lbl]) => {
+              const b = document.createElement('button'); b.className = `sub-btn ${state.subTab===id?'active':''}`;
+              b.textContent = lbl; b.onclick = () => { state.subTab = id; renderLeft(); }; sr.appendChild(b);
+            });
+          }
+        };
+        mkGrp('Music', 'music', musicCats);
+        mkGrp('Sound effects', 'sfx', sfxCats);
+      } else {
+        const items = SUBS[state.topTab] || SUBS.media;
+        if (!items.some((x)=>x[0]===state.subTab)) state.subTab = items[0][0];
+        items.forEach(([id, lbl]) => {
+          const b = document.createElement('button'); b.className = `sub-btn ${state.subTab===id?'active':''}`;
+          b.textContent = lbl; b.onclick = () => { state.subTab = id; renderLeft(); }; sr.appendChild(b);
+        });
+      }
+
       aa.innerHTML = '';
 
       if (state.subTab === 'input') {
@@ -915,14 +1041,14 @@
       } else if (state.subTab === 'out') {
         aa.innerHTML = `<div style="font-size:11px;color:var(--text-sec);">output/</div>`;
         state.outMedia.forEach((o) => { const d = document.createElement('div'); d.className='m-card'; d.innerHTML=`<video src="${o.url}" controls style="width:100%;max-height:110px;"></video><div class="m-foot">${o.name}</div>`; aa.appendChild(d); });
-      } else if (state.subTab.startsWith('music_') || state.subTab === 'ov') {
+      } else if (state.subTab.startsWith('m_') || state.subTab === 'ov') {
         const isAud = state.subTab !== 'ov';
-        const genreMap = { music_vlog:'vlog upbeat', music_mkt:'corporate marketing', music_dream:'dreamy ambient', music_travel:'travel acoustic', music_party:'party electronic', ov:'nature' };
+        const genreMap = { m_trend:'trending upbeat', m_vlog:'vlog chill', m_mkt:'corporate', m_cute:'happy ukulele', m_dream:'dreamy ambient', m_travel:'acoustic travel', m_fit:'workout electronic', m_party:'dance party', ov:'nature' };
         const defQ = genreMap[state.subTab] || 'ambient';
         aa.innerHTML = `<div class="asset-top-row"><input id="ovQ" class="search-box" value="${defQ}"/><button id="ovGo" class="btn-export">Search</button></div><div id="ovList" class="${isAud?'':'grid-3'}" style="display:flex;flex-direction:column;gap:6px;"></div>`;
         const go = async () => {
           const q = aa.querySelector('#ovQ').value || defQ;
-          const res = await fetch(`https://api.openverse.org/v1/${isAud?'audio':'images'}/?q=${encodeURIComponent(q)}&page_size=10`).then((r)=>r.json()).catch(()=>({results:[]}));
+          const res = await fetch(`https://api.openverse.org/v1/${isAud?'audio':'images'}/?q=${encodeURIComponent(q)}&page_size=12`).then((r)=>r.json()).catch(()=>({results:[]}));
           const list = aa.querySelector('#ovList'); list.innerHTML = '';
           if (!isAud) list.className = 'grid-3';
           (res.results||[]).forEach((r) => {
@@ -941,10 +1067,12 @@
           });
         };
         aa.querySelector('#ovGo').onclick = go; go();
-      } else if (state.subTab === 'sfx') {
-        aa.innerHTML = `<div class="asset-top-row"><input id="sfxQ" class="search-box" value="whoosh" placeholder="Search SFX (whoosh, pop...)"/><button id="sfxGo" class="btn-export">Search</button></div><div style="font-size:10.5px;color:var(--teal);">Instant Built-in SFX (WebAudio WAV)</div><div id="sfxBuilt" style="display:flex;flex-direction:column;gap:5px;"></div><div style="font-size:10.5px;color:var(--text-sec);margin-top:4px;">Openverse Sound Effects (Freesound/Mixkit compatible)</div><div id="sfxOv" style="display:flex;flex-direction:column;gap:5px;"></div>`;
+      } else if (state.subTab.startsWith('sfx_')) {
+        const sfxList = SFX_BY_CAT[state.subTab] || SFX_BY_CAT.sfx_trend;
+        const qDef = state.subTab === 'sfx_whoosh' ? 'whoosh' : state.subTab === 'sfx_boom' ? 'boom impact' : state.subTab === 'sfx_ui' ? 'click pop' : 'swoosh';
+        aa.innerHTML = `<div class="asset-top-row"><input id="sfxQ" class="search-box" value="${qDef}"/><button id="sfxGo" class="btn-export">Search</button></div><div style="font-size:10.5px;color:var(--teal);">Instant Built-in SFX</div><div id="sfxBuilt" style="display:flex;flex-direction:column;gap:5px;"></div><div style="font-size:10.5px;color:var(--text-sec);margin-top:4px;">Openverse Sound Effects</div><div id="sfxOv" style="display:flex;flex-direction:column;gap:5px;"></div>`;
         const sb = aa.querySelector('#sfxBuilt');
-        BUILTIN_SFX.forEach((s) => {
+        sfxList.forEach((s) => {
           const row = document.createElement('div'); row.className = 'sfx-row';
           row.innerHTML = `<span>🔊 ${s.name}</span><div style="display:flex;gap:4px;"><button class="btn-ui p-btn">▶</button><button class="btn-export a-btn" style="height:24px;padding:0 8px;">+</button></div>`;
           row.querySelector('.p-btn').onclick = () => { const w = makeSynthWav(s.kind); new Audio(w.url).play(); };
@@ -952,8 +1080,8 @@
           sb.appendChild(row);
         });
         const goSfx = async () => {
-          const q = aa.querySelector('#sfxQ').value || 'whoosh';
-          const res = await fetch(`https://api.openverse.org/v1/audio/?q=${encodeURIComponent(q + ' sound effect')}&page_size=6`).then((r)=>r.json()).catch(()=>({results:[]}));
+          const q = aa.querySelector('#sfxQ').value || qDef;
+          const res = await fetch(`https://api.openverse.org/v1/audio/?q=${encodeURIComponent(q + ' sound effect')}&page_size=8`).then((r)=>r.json()).catch(()=>({results:[]}));
           const ov = aa.querySelector('#sfxOv'); ov.innerHTML = '';
           (res.results||[]).forEach((r) => {
             const it = { id:r.id, name:r.title||q, url:r.url, type:'audio', duration:3 };
@@ -973,14 +1101,12 @@
           b.onclick = () => addClip({ type:'text', name:t, text:t, fontSize:fs, color:col, y, duration:3.5 }, 'T1', state.playhead); aa.appendChild(b);
         });
       } else if (state.subTab === 'txt_fx' || state.subTab === 'txt_tpl') {
-        const list = state.subTab === 'txt_fx'
-          ? [['Split Flap','#e5262d'],['Glitch','#00dae4'],['Typewriter','#fff'],['Neon Glow','#a855f7'],['Highlighter','#facc15'],['Slam','#ef4444']]
-          : [['Karaoke Reels','#00dae4'],['Word Bounce','#fff'],['Keyword Color','#e5262d'],['Pop Zoom','#facc15'],['Sticker Box','#10b981'],['Bottom Bar','#f97316']];
-        aa.innerHTML = `<div style="font-size:11px;color:var(--teal);">HyperFrames ${state.subTab==='txt_fx'?'Title FX':'Reels Templates'}</div><div class="grid-2">${list.map(([n,col])=>`<button class="btn-ui" data-hf="${n}" style="color:${col};">${n}</button>`).join('')}</div>`;
+        const list = state.subTab === 'txt_fx' ? HF_20_TITLES : HF_12_CAPTIONS;
+        aa.innerHTML = `<div style="font-size:11px;color:var(--teal);">All ${list.length} HyperFrames & Open-Source ${state.subTab==='txt_fx'?'Title Effects':'Reels Templates'}</div><div class="grid-2">${list.map(([n,col])=>`<div class="tfx-card" data-hf="${n}"><span class="tfx-preview" style="color:${col};">${n.replace(/^\d+\s/,'')}</span><span class="tfx-sub">${n.slice(0,2)} · HyperFrames</span></div>`).join('')}</div>`;
         aa.querySelectorAll('[data-hf]').forEach((b)=>b.onclick=()=>{
           const name = b.dataset.hf;
-          addClip({ type:'text', name:`HF: ${name}`, text:name.toUpperCase(), fontSize:44, color:b.style.color||'#fff', y:50, duration:3 }, 'T1', state.playhead);
-          toast(`Added HyperFrames "${name}" → T1`);
+          addClip({ type:'text', name:`HF: ${name}`, text:name.replace(/^\d+\s/,'').toUpperCase(), fontSize:44, color:b.querySelector('.tfx-preview').style.color||'#fff', y:50, duration:3 }, 'T1', state.playhead);
+          toast(`Added "${name}" → T1`);
         });
       } else if (state.subTab === 'hf') {
         aa.innerHTML = `<div style="font-size:11px;color:var(--teal);">HyperFrames HTML Composition</div><button id="hfPop" class="btn-export" style="width:100%;">⚡ Expand HyperFrames Viewer</button><pre class="cc-pre" style="flex:1;margin-top:4px;">${buildHyperframesHtml().replace(/</g,'&lt;')}</pre>`;
@@ -1166,7 +1292,7 @@
     });
 
     tlScroll.addEventListener('wheel', (e) => {
-      if (e.ctrlKey || e.metaKey) { e.preventDefault(); state.pxPerSec = Math.max(20, Math.min(180, state.pxPerSec + (e.deltaY<0?10:-10))); document.getElementById('zSlider').value = state.pxPerSec; renderTimeline(); }
+      if (e.ctrlKey || e.metaKey) { e.preventDefault(); state.pxPerSec = Math.max(10, Math.min(500, state.pxPerSec + (e.deltaY<0?18:-18))); document.getElementById('zSlider').value = state.pxPerSec; renderTimeline(); }
       else tlScroll.scrollLeft += e.deltaY + e.deltaX;
     }, { passive: false });
 
@@ -1197,9 +1323,9 @@
     document.getElementById('btnSnap').onclick = (e) => { state.snap=!state.snap; e.currentTarget.classList.toggle('active',state.snap); };
     document.getElementById('btnWhisper').onclick = () => { ['Welcome to EditQuik','Synced with Whisper','Styled by HyperFrames'].forEach((t,i)=>addClip({type:'text',name:t,text:t,duration:2.5,fontSize:40,color:'#00dae4',y:80},'T1',i*2.6)); toast('Whisper captions added'); };
     document.getElementById('zSlider').oninput = (e) => { state.pxPerSec = Number(e.target.value); renderTimeline(); };
-    document.getElementById('btnZOut').onclick = () => { state.pxPerSec = Math.max(20, state.pxPerSec-12); document.getElementById('zSlider').value=state.pxPerSec; renderTimeline(); };
-    document.getElementById('btnZIn').onclick = () => { state.pxPerSec = Math.min(180, state.pxPerSec+12); document.getElementById('zSlider').value=state.pxPerSec; renderTimeline(); };
-    document.getElementById('btnZFit').onclick = () => { state.pxPerSec = Math.max(20, Math.min(180, Math.floor(tlScroll.clientWidth/tlDur()))); document.getElementById('zSlider').value=state.pxPerSec; renderTimeline(); };
+    document.getElementById('btnZOut').onclick = () => { state.pxPerSec = Math.max(10, state.pxPerSec-25); document.getElementById('zSlider').value=state.pxPerSec; renderTimeline(); };
+    document.getElementById('btnZIn').onclick = () => { state.pxPerSec = Math.min(500, state.pxPerSec+35); document.getElementById('zSlider').value=state.pxPerSec; renderTimeline(); };
+    document.getElementById('btnZFit').onclick = () => { state.pxPerSec = Math.max(10, Math.min(500, Math.floor((tlScroll.clientWidth-60)/tlDur()))); document.getElementById('zSlider').value=state.pxPerSec; renderTimeline(); };
 
     document.getElementById('btnStartClip').onclick = runAI;
     document.getElementById('btnAiQuick').onclick = () => document.getElementById('aiModal').classList.remove('hidden');

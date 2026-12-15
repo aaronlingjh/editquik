@@ -69,7 +69,7 @@
 
     /* 2. UPPER WORKSPACE */
     .upper-ws { flex: 1; display: flex; min-height: 160px; background: #0c0c0e; }
-    .left-panel { width: 410px; min-width: 260px; max-width: 650px; background: var(--bg-panel); display: flex; flex-direction: column; flex-shrink: 0; min-height: 0; }
+    .left-panel { width: 410px; min-width: 260px; max-width: 760px; background: var(--bg-panel); display: flex; flex-direction: column; flex-shrink: 0; min-height: 0; }
     .left-panel.drop-remove { outline: 2px dashed #ef4444; background: rgba(239,68,68,0.08); }
     .left-top-tabs {
       display: flex; align-items: center; overflow-x: auto; border-bottom: 1px solid var(--border);
@@ -109,8 +109,8 @@
       padding: 0 8px; border-radius: 5px; font-size: 11.5px; outline: none;
     }
     .search-box:focus { border-color: var(--teal); }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; }
     .m-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 5px; overflow: hidden; cursor: grab; position: relative; }
     .m-card:hover { border-color: var(--teal); }
     .m-thumb { height: 64px; background: #0b0b0d; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
@@ -152,19 +152,40 @@
     }
     .player-stage {
       flex: 1; background: #0f0f11; position: relative; display: flex; align-items: center; justify-content: center;
-      padding: 22px 26px 14px; min-height: 0;
+      padding: 24px 16px 14px 28px; min-height: 0; overflow: hidden;
     }
     .ruler-x {
-      position: absolute; top: 4px; left: 26px; right: 26px; height: 14px;
-      display: flex; justify-content: space-between; font-size: 9px; color: var(--text-dim); pointer-events: none;
+      position: absolute; top: 0; left: 24px; right: 0; height: 20px; background: #16161a; border-bottom: 1px solid var(--border);
+      cursor: ns-resize; z-index: 15; overflow: hidden; user-select: none;
     }
     .ruler-y {
-      position: absolute; top: 22px; bottom: 14px; left: 4px; width: 20px;
-      display: flex; flex-direction: column; justify-content: space-between; font-size: 9px; color: var(--text-dim); pointer-events: none;
+      position: absolute; top: 20px; bottom: 0; left: 0; width: 24px; background: #16161a; border-right: 1px solid var(--border);
+      cursor: ew-resize; z-index: 15; overflow: hidden; user-select: none;
+    }
+    .ruler-corner {
+      position: absolute; top: 0; left: 0; width: 24px; height: 20px; background: #1c1c22;
+      border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); z-index: 16;
+      display: flex; align-items: center; justify-content: center; font-size: 9px; color: var(--text-dim); cursor: pointer;
+    }
+    .r-tick-x { position: absolute; bottom: 0; width: 1px; height: 6px; background: #4a4a56; pointer-events: none; }
+    .r-tick-x.maj { height: 11px; background: #71717a; }
+    .r-lbl-x { position: absolute; top: 1px; font-size: 8.5px; color: var(--text-sec); transform: translateX(3px); pointer-events: none; white-space: nowrap; }
+    .r-tick-y { position: absolute; right: 0; height: 1px; width: 6px; background: #4a4a56; pointer-events: none; }
+    .r-tick-y.maj { width: 11px; background: #71717a; }
+    .r-lbl-y { position: absolute; left: 2px; font-size: 8px; color: var(--text-sec); transform: translateY(2px); pointer-events: none; }
+    .guide-layer { position: absolute; inset: 0; pointer-events: none; z-index: 12; overflow: hidden; }
+    .guide-line { position: absolute; pointer-events: auto; }
+    .guide-line.h { left: 24px; right: 0; height: 1px; background: #00dae4; cursor: ns-resize; box-shadow: 0 0 4px rgba(0,218,228,0.6); }
+    .guide-line.h::before { content: ''; position: absolute; left: 0; right: 0; top: -4px; bottom: -4px; }
+    .guide-line.v { top: 20px; bottom: 0; width: 1px; background: #00dae4; cursor: ew-resize; box-shadow: 0 0 4px rgba(0,218,228,0.6); }
+    .guide-line.v::before { content: ''; position: absolute; top: 0; bottom: 0; left: -4px; right: -4px; }
+    .guide-tag {
+      position: absolute; background: var(--teal); color: #050709; font-size: 9px; font-weight: 700;
+      padding: 1px 4px; border-radius: 3px; white-space: nowrap; pointer-events: none;
     }
     #previewCanvas {
       max-width: 100%; max-height: 100%; background: #000; border: 1px solid #35353d;
-      box-shadow: 0 8px 30px rgba(0,0,0,0.7); cursor: move;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.7); cursor: move; transform-origin: center center; transition: transform 0.05s ease-out;
     }
     .player-foot {
       height: 38px; border-top: 1px solid var(--border); padding: 0 12px;
@@ -353,12 +374,17 @@
       <div class="player-head">
         <span>EditQuik Player</span>
         <span id="aiLiveBadge" class="hidden" style="color:var(--teal);font-weight:600;">🤖 <span id="aiLiveMsg">AI Operating...</span></span>
-        <span id="dimsBadge">720×1280 · 30fps</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button id="monZoomBadge" class="btn-ui" style="height:22px;padding:0 7px;font-size:10.5px;" title="Scroll over monitor to zoom · Click to reset 100%">100%</button>
+          <span id="dimsBadge">720×1280 · 30fps</span>
+        </div>
       </div>
-      <div class="player-stage">
-        <div class="ruler-x"><span>-2200</span><span>-1100</span><span>0</span><span>1100</span><span>2200</span></div>
-        <div class="ruler-y"><span>1400</span><span>700</span><span>0</span><span>-700</span><span>-1400</span></div>
-        <canvas id="previewCanvas" width="720" height="1280" title="Drag selected clip directly on canvas"></canvas>
+      <div class="player-stage" id="playerStage">
+        <div class="ruler-corner" id="rulerCorner" title="Click to clear all guide lines">px</div>
+        <div class="ruler-x" id="rulerX" title="Drag down to add Horizontal Guide Line"></div>
+        <div class="ruler-y" id="rulerY" title="Drag right to add Vertical Guide Line"></div>
+        <div class="guide-layer" id="guideLayer"></div>
+        <canvas id="previewCanvas" width="720" height="1280" title="Drag selected clip directly on canvas (Scroll to zoom)"></canvas>
       </div>
       <div class="player-foot">
         <div class="tc-box"><span id="tcNow" class="tc-teal">00:00:00:00</span> <span id="tcEnd" class="tc-gray">00:00:10:00</span></div>
@@ -490,10 +516,34 @@
       clips: [], selectedId: null, playhead: 0, fps: 30, isPlaying: false,
       magnet: true, snap: true, linkage: true, pxPerSec: 60, ratio: '9:16', history: [], redo: [],
       inputMedia: [], refMedia: [], outMedia: [], activeRef: null, ovResults: [], snapX: null,
+      monitorZoom: 1, guides: [],
     };
     const cache = new Map(), waveCache = new Map();
     const offCanvas = document.createElement('canvas'), offCtx = offCanvas.getContext('2d');
     let raf = null, lastTs = 0;
+    let previewAudio = { el: null, btn: null, url: null };
+
+    function stopPreviewAudio() {
+      if (previewAudio.el) {
+        previewAudio.el.pause();
+        previewAudio.el.currentTime = 0;
+      }
+      if (previewAudio.btn) previewAudio.btn.textContent = '▶';
+      previewAudio = { el: null, btn: null, url: null };
+    }
+
+    function togglePreviewAudio(url, btn) {
+      if (previewAudio.btn === btn && previewAudio.el && !previewAudio.el.paused) {
+        stopPreviewAudio();
+        return;
+      }
+      stopPreviewAudio();
+      const a = new Audio(url);
+      previewAudio = { el: a, btn, url };
+      if (btn) btn.textContent = '⏸';
+      a.onended = () => { if (previewAudio.el === a) stopPreviewAudio(); };
+      a.play().catch(() => { stopPreviewAudio(); toast('Preview unavailable'); });
+    }
 
     const canvas = document.getElementById('previewCanvas'), ctx = canvas.getContext('2d');
     const tlScroll = document.getElementById('tlScroll'), tlCanvas = document.getElementById('tlCanvas');
@@ -513,12 +563,12 @@
       const bindV = (el, onDrag) => {
         el.onmousedown = (e) => {
           e.preventDefault(); el.classList.add('dragging');
-          const onM = (ev) => onDrag(ev);
+          const onM = (ev) => { onDrag(ev); renderMonitorRulers(); };
           const onU = () => { el.classList.remove('dragging'); window.removeEventListener('mousemove', onM); window.removeEventListener('mouseup', onU); };
           window.addEventListener('mousemove', onM); window.addEventListener('mouseup', onU);
         };
       };
-      bindV(rL, (ev) => { lp.style.width = `${Math.max(260, Math.min(640, ev.clientX))}px`; });
+      bindV(rL, (ev) => { lp.style.width = `${Math.max(260, Math.min(760, ev.clientX))}px`; });
       bindV(rR, (ev) => { ri.style.width = `${Math.max(240, Math.min(520, window.innerWidth - ev.clientX))}px`; });
       bindV(rH, (ev) => { tw.style.height = `${Math.max(150, Math.min(460, window.innerHeight - ev.clientY))}px`; });
     }
@@ -651,19 +701,37 @@
       const e = { type:'image', el:im }; cache.set(c.url, e); return e;
     }
 
+    function getCurveMult(c, localT) {
+      const r = Math.max(0, Math.min(1, localT / Math.max(0.1, c.duration)));
+      switch (c.speedCurve) {
+        case 'One touch': return 1 + 0.8 * Math.sin(r * Math.PI);
+        case 'Hero': return r < 0.35 ? 1.8 : r < 0.65 ? 0.35 : 1.8;
+        case 'Bullet': return r > 0.25 && r < 0.75 ? 0.3 : 1.9;
+        case 'Jump cut': return (Math.floor(r * 6) % 2 === 0) ? 1.6 : 0.7;
+        case 'Fade in': return 0.4 + 1.2 * r;
+        case 'Fade out': return 1.6 - 1.2 * r;
+        default: return 1;
+      }
+    }
+
     function syncMediaPlayback() {
       const t = state.playhead;
       const aClips = state.clips.filter((c) => state.trackMeta[c.track]?.kind === 'audio');
       for (const [k, el] of cache.entries()) {
         if (k.startsWith('aud_') && !aClips.some((c) => 'aud_' + c.id === k)) { el.pause(); cache.delete(k); }
       }
+      const vcRate = (vc) => vc === 'Deep' ? 0.78 : vc === 'High / Chipmunk' ? 1.45 : vc === 'Robot' ? 0.92 : vc === 'Mic Hog' ? 0.85 : 1;
       for (const ac of aClips) {
         if (!ac.url) continue;
         let el = cache.get('aud_' + ac.id);
         if (!el) { el = new Audio(ac.url); el.preload = 'auto'; cache.set('aud_' + ac.id, el); }
         el.muted = state.trackMeta[ac.track]?.m || false;
-        el.volume = Math.min(1, (ac.volume ?? 100) / 100);
-        el.playbackRate = ac.speed || 1;
+        const localT = Math.max(0, t - ac.startTime), remT = Math.max(0, ac.startTime + ac.duration - t);
+        let vol = ((ac.volume ?? 100) / 100) * (ac.normLoud ? 1.25 : 1) * (ac.enhVoice ? 1.15 : 1);
+        if (ac.fadeIn > 0 && localT < ac.fadeIn) vol *= localT / ac.fadeIn;
+        if (ac.fadeOut > 0 && remT < ac.fadeOut) vol *= remT / ac.fadeOut;
+        el.volume = Math.max(0, Math.min(1, vol));
+        el.playbackRate = Math.max(0.25, Math.min(4, (ac.speed || 1) * getCurveMult(ac, localT) * vcRate(ac.voiceChar)));
         const active = state.isPlaying && t >= ac.startTime && t < ac.startTime + ac.duration;
         if (active) {
           const lt = Math.max(0, (t - ac.startTime + (ac.trimStart || 0)) * (ac.speed || 1));
@@ -673,7 +741,14 @@
       }
       for (const vc of state.clips.filter((c) => c.type === 'video')) {
         const entry = getEl(vc); if (!entry || entry.type !== 'video') continue;
-        const v = entry.el; v.playbackRate = vc.speed || 1; v.muted = state.trackMeta[vc.track]?.m || (vc.volume === 0);
+        const v = entry.el;
+        const localT = Math.max(0, t - vc.startTime), remT = Math.max(0, vc.startTime + vc.duration - t);
+        let vol = ((vc.volume ?? 100) / 100) * (vc.normLoud ? 1.25 : 1);
+        if (vc.fadeIn > 0 && localT < vc.fadeIn) vol *= localT / vc.fadeIn;
+        if (vc.fadeOut > 0 && remT < vc.fadeOut) vol *= remT / vc.fadeOut;
+        v.volume = Math.max(0, Math.min(1, vol));
+        v.playbackRate = Math.max(0.25, Math.min(4, (vc.speed || 1) * getCurveMult(vc, localT) * vcRate(vc.voiceChar)));
+        v.muted = state.trackMeta[vc.track]?.m || (vc.volume === 0);
         const active = state.isPlaying && t >= vc.startTime && t < vc.startTime + vc.duration;
         if (active) {
           const lt = Math.max(0, (t - vc.startTime + (vc.trimStart || 0)) * (vc.speed || 1));
@@ -693,7 +768,7 @@
       const m = { '9:16':[720,1280], '16:9':[1280,720], '1:1':[720,720], '4:5':[720,900] }[state.ratio] || [720,1280];
       canvas.width = m[0]; canvas.height = m[1];
       document.getElementById('dimsBadge').textContent = `${m[0]}×${m[1]} · ${state.fps}fps`;
-      renderFrame();
+      renderFrame(); renderMonitorRulers(); renderGuides();
     }
 
     // Keyframe Interpolation Helper
@@ -721,6 +796,50 @@
 
     function hexToRgb(hex) { const n = parseInt((hex || '#00ff00').replace('#',''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
 
+    function applyMaskPath(ctx, mask, cx, cy, dw, dh) {
+      ctx.beginPath();
+      if (mask === 'circle') {
+        ctx.arc(cx, cy, Math.min(dw, dh) * 0.42, 0, Math.PI * 2);
+      } else if (mask === 'rect') {
+        const rw = dw * 0.78, rh = dh * 0.78;
+        ctx.roundRect ? ctx.roundRect(cx - rw/2, cy - rh/2, rw, rh, 24) : ctx.rect(cx - rw/2, cy - rh/2, rw, rh);
+      } else if (mask === 'split') {
+        ctx.rect(cx - dw/2, cy - dh/2, dw/2, dh);
+      } else if (mask === 'filmstrip') {
+        const sh = dh * 0.24;
+        ctx.rect(cx - dw*0.48, cy - dh*0.36, dw*0.96, sh);
+        ctx.rect(cx - dw*0.48, cy - sh/2, dw*0.96, sh);
+        ctx.rect(cx - dw*0.48, cy + dh*0.12, dw*0.96, sh);
+      } else if (mask === 'star') {
+        const outer = Math.min(dw, dh) * 0.45, inner = outer * 0.42;
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? outer : inner, a = (i * Math.PI) / 5 - Math.PI / 2;
+          if (i === 0) ctx.moveTo(cx + r * Math.cos(a), cy + r * Math.sin(a));
+          else ctx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a));
+        }
+        ctx.closePath();
+      } else if (mask === 'heart') {
+        const s = Math.min(dw, dh) * 0.42;
+        ctx.moveTo(cx, cy + s * 0.75);
+        ctx.bezierCurveTo(cx - s * 1.15, cy + s * 0.05, cx - s * 0.75, cy - s * 0.85, cx, cy - s * 0.25);
+        ctx.bezierCurveTo(cx + s * 0.75, cy - s * 0.85, cx + s * 1.15, cy + s * 0.05, cx, cy + s * 0.75);
+        ctx.closePath();
+      } else if (mask === 'brush') {
+        ctx.ellipse(cx, cy, dw * 0.42, dh * 0.28, -0.25, 0, Math.PI * 2);
+      } else if (mask === 'pen') {
+        ctx.moveTo(cx, cy - dh * 0.44);
+        ctx.lineTo(cx + dw * 0.42, cy - dh * 0.08);
+        ctx.lineTo(cx + dw * 0.28, cy + dh * 0.42);
+        ctx.lineTo(cx - dw * 0.28, cy + dh * 0.42);
+        ctx.lineTo(cx - dw * 0.42, cy - dh * 0.08);
+        ctx.closePath();
+      } else if (mask === 'text') {
+        const fs = Math.round(dw * 0.26);
+        ctx.rect(cx - dw * 0.48, cy - fs * 0.65, dw * 0.96, fs * 1.3);
+      }
+      ctx.clip();
+    }
+
     function renderFrame() {
       const w = canvas.width, h = canvas.height, t = state.playhead;
       ctx.save(); ctx.fillStyle = '#000'; ctx.fillRect(0,0,w,h);
@@ -738,7 +857,7 @@
 
           const localT = t - c.startTime, remT = c.startTime + c.duration - t, td = c.transDur || 0.6;
           const kf = evalKeyframes(c, localT);
-          let extraScale = 1, extraX = 0, extraY = 0, extraRot = 0, alpha = (kf.opacity ?? 100) / 100;
+          let extraScale = c.stabilize ? 1.06 : 1, extraX = 0, extraY = 0, extraRot = 0, alpha = (kf.opacity ?? 100) / 100;
 
           if (c.fadeIn > 0 && localT < c.fadeIn) alpha *= localT / c.fadeIn;
           if (c.fadeOut > 0 && remT < c.fadeOut) alpha *= remT / c.fadeOut;
@@ -747,15 +866,23 @@
           else if (c.transition === 'zoom' && localT < td) { extraScale *= 1 + 0.35 * (1 - p); alpha *= p; }
           else if (c.transition === 'slide' && localT < td) { extraX += w * (1 - p); }
 
-          const inD = c.animInDur || 0.5;
+          const inD = c.animInDur || 0.5, outD = c.animOutDur || 0.5;
           if (c.animIn === 'fade' && localT < inD) alpha *= localT / inD;
           else if (c.animIn === 'zoom' && localT < inD) extraScale *= 0.6 + 0.4 * (localT / inD);
           else if (c.animIn === 'slideUp' && localT < inD) extraY += 160 * (1 - localT / inD);
           else if (c.animIn === 'spin' && localT < inD) extraRot += 360 * (1 - localT / inD);
+
+          if (c.animOut === 'fade' && remT < outD) alpha *= Math.max(0, remT / outD);
+          else if (c.animOut === 'zoom' && remT < outD) { const op = Math.max(0, remT / outD); extraScale *= 0.6 + 0.4 * op; alpha *= op; }
+
           if (c.animCombo === 'pulse') extraScale *= 1 + 0.05 * Math.sin(localT * 6);
           else if (c.animCombo === 'kenburns') extraScale *= 1 + 0.12 * (localT / Math.max(1, c.duration));
+          if ((c.velocity || 0) > 50) extraScale *= 1 + ((c.velocity - 50) / 1000) * Math.abs(Math.sin(t * Math.PI * 2));
 
-          const fit = Math.min(w/nw, h/nh) * (kf.scale / 100) * extraScale, dw = nw * fit, dh = nh * fit;
+          const sxMult = c.uniformScale === false ? ((c.scaleX ?? kf.scale) / 100) : (kf.scale / 100);
+          const syMult = c.uniformScale === false ? ((c.scaleY ?? kf.scale) / 100) : (kf.scale / 100);
+          const fit = Math.min(w/nw, h/nh) * extraScale;
+          const dw = nw * fit * sxMult, dh = nh * fit * syMult;
           const cx = w/2 + kf.x + extraX, cy = h/2 + kf.y + extraY;
 
           ctx.save();
@@ -764,15 +891,18 @@
           if (c.transition === 'wipeleft' && localT < td) { ctx.beginPath(); ctx.rect(0, 0, w * p, h); ctx.clip(); }
           else if (c.transition === 'circleopen' && localT < td) { ctx.beginPath(); ctx.arc(w/2, h/2, Math.hypot(w, h) * 0.6 * p, 0, Math.PI * 2); ctx.clip(); }
           else if (c.mask && c.mask !== 'none') {
-            ctx.beginPath();
-            if (c.mask === 'circle') ctx.arc(cx, cy, Math.min(dw, dh) * 0.42, 0, Math.PI * 2);
-            else if (c.mask === 'rect') ctx.rect(cx - dw * 0.4, cy - dh * 0.4, dw * 0.8, dh * 0.8);
-            else if (c.mask === 'split') ctx.rect(cx - dw / 2, cy - dh / 2, dw / 2, dh);
-            ctx.clip();
+            applyMaskPath(ctx, c.mask, cx, cy, dw, dh);
           }
+
           const adj = c.adj || {};
-          let flt = `brightness(${adj.brightness ?? 100}%) contrast(${adj.contrast ?? 100}%) saturate(${adj.saturation ?? 100}%) hue-rotate(${adj.hue ?? 0}deg)`;
-          if ((c.effectBlur || 0) > 0) flt += ` blur(${c.effectBlur}px)`;
+          const expB = (adj.exposure || 0) * 0.9 + (adj.brilliance || 0) * 0.4 + (adj.highlight || 0) * 0.35 + (adj.whites || 0) * 0.3 + (c.retouchBright || 0) * 0.35;
+          const conB = (adj.clarity || 0) * 0.35 + (adj.sharpen || 0) * 0.25 + (adj.blacks || 0) * -0.2 + (adj.shadow || 0) * -0.15;
+          const br = Math.max(10, (adj.brightness ?? 100) + expB);
+          const ct = Math.max(10, (adj.contrast ?? 100) + conB);
+          const sat = Math.max(0, (adj.saturation ?? 100) + (adj.brilliance || 0) * 0.4);
+          let flt = `brightness(${br}%) contrast(${ct}%) saturate(${sat}%) hue-rotate(${(adj.hue ?? 0) + (adj.tint || 0) * 0.8}deg)`;
+          const totalBlur = (c.effectBlur || 0) + ((c.retouchSmooth || 0) / 100) * 2.2 + (c.imgDenoise ? 0.5 : 0);
+          if (totalBlur > 0) flt += ` blur(${totalBlur.toFixed(1)}px)`;
           if (c.effectInvert) flt += ' invert(100%)';
           if (c.effectGlitch) flt += ` hue-rotate(${Math.round(Math.sin(t * 24) * 90)}deg) contrast(140%)`;
           if (c.filterPreset === 'vivid') flt += ' contrast(112%) saturate(135%)';
@@ -782,16 +912,42 @@
           ctx.filter = flt;
           ctx.translate(cx, cy); ctx.rotate(((kf.rotate + extraRot) * Math.PI) / 180); ctx.scale(c.mirror ? -1 : 1, 1);
 
-          if (c.chromaEnabled) {
+          if (c.chromaEnabled || c.autoRmBg || c.customRmBg) {
             offCanvas.width = Math.max(32, Math.round(dw / 2)); offCanvas.height = Math.max(32, Math.round(dh / 2));
             offCtx.drawImage(el, 0, 0, offCanvas.width, offCanvas.height);
             const imgData = offCtx.getImageData(0, 0, offCanvas.width, offCanvas.height);
-            const d = imgData.data, [kr, kg, kb] = hexToRgb(c.chromaColor || '#00ff00'), thr = (c.chromaStrength ?? 45) * 2.5;
-            for (let i = 0; i < d.length; i += 4) if (Math.hypot(d[i]-kr, d[i+1]-kg, d[i+2]-kb) < thr) d[i+3] = 0;
+            const d = imgData.data, ow = offCanvas.width, oh = offCanvas.height;
+            if (c.chromaEnabled) {
+              const [kr, kg, kb] = hexToRgb(c.chromaColor || '#00ff00'), thr = (c.chromaStrength ?? 45) * 2.5;
+              for (let i = 0; i < d.length; i += 4) if (Math.hypot(d[i]-kr, d[i+1]-kg, d[i+2]-kb) < thr) d[i+3] = 0;
+            }
+            if (c.autoRmBg || c.customRmBg) {
+              const br0 = d[0], bg0 = d[1], bb0 = d[2];
+              for (let py = 0; py < oh; py++) {
+                for (let px = 0; px < ow; px++) {
+                  const i = (py * ow + px) * 4;
+                  const distC = Math.hypot((px - ow/2)/(ow*0.42), (py - oh*0.52)/(oh*0.46));
+                  const simBg = Math.hypot(d[i]-br0, d[i+1]-bg0, d[i+2]-bb0) < 42;
+                  if (c.autoRmBg && (distC > 1.05 || (simBg && distC > 0.72))) d[i+3] = 0;
+                  else if (c.customRmBg && distC > 0.85) d[i+3] = Math.max(0, Math.round(255 * (1 - (distC - 0.85) * 4)));
+                }
+              }
+            }
             offCtx.putImageData(imgData, 0, 0); ctx.drawImage(offCanvas, -dw/2, -dh/2, dw, dh);
-          } else { ctx.drawImage(el, -dw/2, -dh/2, dw, dh); }
+          } else {
+            ctx.drawImage(el, -dw/2, -dh/2, dw, dh);
+          }
           ctx.restore();
 
+          // Color Temp / Tint / Fade overlays
+          if (Math.abs(adj.temp || 0) > 1) {
+            ctx.save();
+            ctx.fillStyle = adj.temp > 0 ? `rgba(255,140,30,${(adj.temp/220).toFixed(2)})` : `rgba(50,150,255,${(-adj.temp/220).toFixed(2)})`;
+            ctx.fillRect(0, 0, w, h); ctx.restore();
+          }
+          if ((adj.fade || 0) > 0) {
+            ctx.save(); ctx.fillStyle = `rgba(36,36,44,${(adj.fade/220).toFixed(2)})`; ctx.fillRect(0, 0, w, h); ctx.restore();
+          }
           if (c.transition === 'white' && localT < td * 0.6) { ctx.save(); ctx.fillStyle = `rgba(255,255,255,${1-localT/(td*0.6)})`; ctx.fillRect(0,0,w,h); ctx.restore(); }
           if ((adj.vignette || 0) > 0) {
             ctx.save(); const vg = ctx.createRadialGradient(w/2, h/2, w*0.2, w/2, h/2, w*0.75);
@@ -805,11 +961,32 @@
       for (const trk of state.trackOrder.filter((n) => state.trackMeta[n]?.kind === 'text')) {
         if (state.trackMeta[trk]?.h) continue;
         for (const tc of state.clips.filter((x) => x.track === trk && t >= x.startTime && t < x.startTime + x.duration)) {
-          ctx.save(); const fs = Math.round((tc.fontSize||42)*(h/1280));
+          const localT = t - tc.startTime;
+          const tkf = evalKeyframes(tc, localT);
+          const motX = tc.trackingMode === 'motion' ? Math.sin(t * 2.2) * 18 : 0;
+          const motY = tc.trackingMode === 'motion' ? Math.cos(t * 1.7) * 10 : 0;
+          const tx = w/2 + tkf.x + motX, ty = h*((tkf.y??75)/100) + motY;
+          const fs = Math.round((tc.fontSize||42)*(h/1280));
+          const sx = tc.uniformScale === false ? ((tc.scaleX ?? tkf.scale)/100) : (tkf.scale/100);
+          const sy = tc.uniformScale === false ? ((tc.scaleY ?? tkf.scale)/100) : (tkf.scale/100);
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, (tkf.opacity ?? 100) / 100));
+          ctx.translate(tx, ty);
+          ctx.rotate(((tkf.rotate || 0) * Math.PI) / 180);
+          ctx.scale(sx, sy);
           ctx.font = `800 ${fs}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          const tx = w/2 + (tc.x||0), ty = h*((tc.y??75)/100), m = ctx.measureText(tc.text||'Text');
-          ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(tx-m.width/2-14, ty-fs/2-8, m.width+28, fs+16);
-          ctx.fillStyle = tc.color || '#fff'; ctx.fillText(tc.text||'Text', tx, ty); ctx.restore();
+          const txt = tc.text || 'Text', m = ctx.measureText(txt);
+          if (tc.textEffect === '05 Neon') { ctx.shadowColor = tc.color || '#00dae4'; ctx.shadowBlur = 18; }
+          else if (tc.textTemplate === '07 Stroke Shadow') { ctx.shadowColor = '#000'; ctx.shadowBlur = 8; ctx.shadowOffsetX = 4; ctx.shadowOffsetY = 4; }
+          ctx.fillStyle = tc.textTemplate === '08 Sticker Box' ? 'rgba(0,218,228,0.85)' : 'rgba(0,0,0,0.5)';
+          ctx.fillRect(-m.width/2-14, -fs/2-8, m.width+28, fs+16);
+          ctx.fillStyle = tc.textTemplate === '08 Sticker Box' ? '#000' : (tc.color || '#fff');
+          ctx.fillText(txt, 0, 0);
+          if (tc.id === state.selectedId) {
+            ctx.strokeStyle = '#00dae4'; ctx.lineWidth = 2;
+            ctx.strokeRect(-m.width/2-16, -fs/2-10, m.width+32, fs+20);
+          }
+          ctx.restore();
         }
       }
       ctx.restore();
@@ -827,8 +1004,22 @@
       let mv = false;
       const onM = (ev) => {
         if (!mv) { pushH(); mv = true; }
-        sel.x = Math.round(ox + (ev.clientX - sx)*(canvas.width/r.width));
-        sel.y = sel.type==='text' ? Math.max(5,Math.min(95,Math.round(oy + ((ev.clientY-sy)/r.height)*100))) : Math.round(oy + (ev.clientY-sy)*(canvas.height/r.height));
+        let nx = Math.round(ox + (ev.clientX - sx)*(canvas.width/r.width));
+        let ny = sel.type==='text' ? Math.max(5,Math.min(95,Math.round(oy + ((ev.clientY-sy)/r.height)*100))) : Math.round(oy + (ev.clientY-sy)*(canvas.height/r.height));
+        // Snap to draggable guide lines & canvas center!
+        const cx = canvas.width / 2 + nx;
+        for (const g of state.guides.filter((g)=>g.axis==='x')) {
+          if (Math.abs(cx - g.pos) < 14) { nx = Math.round(g.pos - canvas.width / 2); break; }
+        }
+        if (Math.abs(nx) < 10) nx = 0;
+        const cyPx = sel.type==='text' ? (ny / 100) * canvas.height : (canvas.height / 2 + ny);
+        for (const g of state.guides.filter((g)=>g.axis==='y')) {
+          if (Math.abs(cyPx - g.pos) < 14) {
+            ny = sel.type==='text' ? Math.round((g.pos / canvas.height) * 100) : Math.round(g.pos - canvas.height / 2);
+            break;
+          }
+        }
+        sel.x = nx; sel.y = ny;
         renderFrame(); renderInspector();
       };
       const onU = () => { window.removeEventListener('mousemove', onM); window.removeEventListener('mouseup', onU); };
@@ -991,9 +1182,13 @@
             let cand = Math.max(0, os + (ev.clientX - sx) / state.pxPerSec);
             state.snapX = null;
             if (state.snap) {
-              const thr = 10 / state.pxPerSec;
+              const thr = 12 / state.pxPerSec;
               const pts = [0, state.playhead, ...state.clips.filter((x) => x.id !== c.id).flatMap((x) => [x.startTime, x.startTime + x.duration])];
-              for (const p of pts) { if (Math.abs(cand - p) < thr) { cand = p; state.snapX = p; break; } }
+              let snapped = false;
+              for (const p of pts) {
+                if (Math.abs(cand - p) < thr) { cand = p; state.snapX = p; snapped = true; break; }
+                if (Math.abs((cand + c.duration) - p) < thr) { cand = Math.max(0, p - c.duration); state.snapX = p; snapped = true; break; }
+              }
             }
             const oldStart = c.startTime;
             c.startTime = Number(cand.toFixed(2));
@@ -1042,12 +1237,21 @@
       }
 
       const scrub = (ev) => {
-        state.playhead = Number((Math.max(0, ev.clientX - tlCanvas.getBoundingClientRect().left - V1_OFFSET) / state.pxPerSec).toFixed(2));
+        let cand = Math.max(0, (ev.clientX - tlCanvas.getBoundingClientRect().left - V1_OFFSET) / state.pxPerSec);
+        state.snapX = null;
+        if (state.snap || state.magnet) {
+          const thr = 12 / state.pxPerSec;
+          const pts = [0, ...state.clips.flatMap((x) => [x.startTime, x.startTime + x.duration])];
+          for (const p of pts) {
+            if (Math.abs(cand - p) < thr) { cand = p; state.snapX = p; break; }
+          }
+        }
+        state.playhead = Number(cand.toFixed(2));
         syncMediaPlayback(); renderFrame();
       };
       const startScrub = (e) => {
         scrub(e);
-        const onU = () => { window.removeEventListener('mousemove', scrub); window.removeEventListener('mouseup', onU); };
+        const onU = () => { state.snapX = null; window.removeEventListener('mousemove', scrub); window.removeEventListener('mouseup', onU); };
         window.addEventListener('mousemove', scrub); window.addEventListener('mouseup', onU);
       };
       ruler.onmousedown = startScrub;
@@ -1160,7 +1364,7 @@
               const row = document.createElement('div'); row.className = 'sfx-row';
               row.ondblclick = () => addClip(it);
               row.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">🎵 ${it.name}</span><div style="display:flex;gap:4px;"><button class="btn-ui p-btn">▶</button><button class="btn-export a-btn" style="height:24px;padding:0 8px;">+</button></div>`;
-              row.querySelector('.p-btn').onclick = () => new Audio(it.url).play().catch(()=>toast('Preview unavailable'));
+              row.querySelector('.p-btn').onclick = (e) => { e.stopPropagation(); togglePreviewAudio(it.url, e.currentTarget); };
               row.querySelector('.a-btn').onclick = () => addClip(it);
               list.appendChild(row);
             } else {
@@ -1181,7 +1385,7 @@
           const row = document.createElement('div'); row.className = 'sfx-row';
           row.ondblclick = () => { const w = makeSynthWav(s.kind); addClip({ type:'audio', name:s.name, url:w.url, duration:w.duration }, 'A1', state.playhead); };
           row.innerHTML = `<span>🔊 ${s.name}</span><div style="display:flex;gap:4px;"><button class="btn-ui p-btn">▶</button><button class="btn-export a-btn" style="height:24px;padding:0 8px;">+</button></div>`;
-          row.querySelector('.p-btn').onclick = () => { const w = makeSynthWav(s.kind); new Audio(w.url).play(); };
+          row.querySelector('.p-btn').onclick = (e) => { e.stopPropagation(); const w = makeSynthWav(s.kind); togglePreviewAudio(w.url, e.currentTarget); };
           row.querySelector('.a-btn').onclick = () => { const w = makeSynthWav(s.kind); addClip({ type:'audio', name:s.name, url:w.url, duration:w.duration }, 'A1', state.playhead); };
           sb.appendChild(row);
         });
@@ -1193,7 +1397,7 @@
             const it = { id:r.id, name:r.title||q, url:r.url, type:'audio', duration:3 };
             const row = document.createElement('div'); row.className = 'sfx-row'; row.ondblclick = () => addClip(it);
             row.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">🎧 ${it.name}</span><div style="display:flex;gap:4px;"><button class="btn-ui p-btn">▶</button><button class="btn-export a-btn" style="height:24px;padding:0 8px;">+</button></div>`;
-            row.querySelector('.p-btn').onclick = () => new Audio(it.url).play().catch(()=>toast('Preview unavailable'));
+            row.querySelector('.p-btn').onclick = (e) => { e.stopPropagation(); togglePreviewAudio(it.url, e.currentTarget); };
             row.querySelector('.a-btn').onclick = () => addClip(it); ov.appendChild(row);
           });
         };
@@ -1303,34 +1507,40 @@
             body.querySelector('#tCol').oninput = (e) => { c.color = e.target.value; renderFrame(); };
             body.appendChild(makeSlider('Font Size', c.fontSize||42, 16, 120, 1, 'px', 42, (v)=>c.fontSize=v));
             const trH = document.createElement('div'); trH.innerHTML = `<div class="sec-head" style="margin-top:6px;"><span>Transform</span><button class="toggle-switch ${c.uniformScale!==false?'':'off'}" id="tUni" title="Uniform scale"></button></div>`;
-            trH.querySelector('#tUni').onclick = () => { c.uniformScale = c.uniformScale===false; renderInspector(); };
+            trH.querySelector('#tUni').onclick = () => { c.uniformScale = c.uniformScale===false; if(c.uniformScale===false){c.scaleX=c.scaleX??c.scale;c.scaleY=c.scaleY??c.scale;} renderInspector(); renderFrame(); };
             body.appendChild(trH);
-            body.appendChild(makeSlider('Scale', c.scale, 10, 300, 1, '%', 100, (v)=>c.scale=v, c));
+            if (c.uniformScale !== false) {
+              body.appendChild(makeSlider('Scale', c.scale, 10, 300, 1, '%', 100, (v)=>c.scale=v, c));
+            } else {
+              body.appendChild(makeSlider('Scale X', c.scaleX??c.scale, 10, 300, 1, '%', 100, (v)=>c.scaleX=v));
+              body.appendChild(makeSlider('Scale Y', c.scaleY??c.scale, 10, 300, 1, '%', 100, (v)=>c.scaleY=v));
+            }
             body.appendChild(makeSlider('Position X', c.x, -600, 600, 5, 'px', 0, (v)=>c.x=v, c));
             body.appendChild(makeSlider('Position Y', c.y, 5, 95, 1, '%', 75, (v)=>c.y=v, c));
             body.appendChild(makeSlider('Plane / Opacity', c.opacity??100, 0, 100, 1, '%', 100, (v)=>c.opacity=v, c));
             body.appendChild(makeSlider('Rotation', c.rotate||0, -180, 180, 1, '°', 0, (v)=>c.rotate=v, c));
             const al = document.createElement('div'); al.style.cssText = 'display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:4px;';
-            al.innerHTML = [['L','Align Left',()=>c.x=-180],['C','Align Center',()=>c.x=0],['R','Align Right',()=>c.x=180],['T','Align Top',()=>c.y=15],['M','Align Middle',()=>c.y=50],['B','Align Bottom',()=>c.y=85]].map(([s,t])=>`<button class="btn-ui" style="padding:0;font-size:10px;" title="${t}">${s}</button>`).join('');
+            al.innerHTML = [['L','Align Left'],['C','Align Center'],['R','Align Right'],['T','Align Top'],['M','Align Middle'],['B','Align Bottom']].map(([s,t])=>`<button class="btn-ui" style="padding:0;font-size:10px;" title="${t}">${s}</button>`).join('');
             const fns = [()=>c.x=-180,()=>c.x=0,()=>c.x=180,()=>c.y=15,()=>c.y=50,()=>c.y=85];
             al.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{ fns[i](); renderFrame(); renderInspector(); });
             body.appendChild(al);
           } else if (state.inspSub === 'tpl') {
-            body.innerHTML = `<div class="sec-head"><span>Text Templates</span></div><div class="grid-2">${HF_12_CAPTIONS.slice(0,8).map(([n,col])=>`<button class="btn-ui" style="color:${col};" data-tp="${n}">${n.replace(/^\d+\s/,'')}</button>`).join('')}</div>`;
-            body.querySelectorAll('[data-tp]').forEach((b)=>b.onclick=()=>{ c.color=b.style.color||'#fff'; renderFrame(); toast(`Template: ${b.dataset.tp}`); });
+            body.innerHTML = `<div class="sec-head"><span>Text Templates</span></div><div class="grid-2">${HF_12_CAPTIONS.slice(0,8).map(([n,col])=>`<button class="btn-ui ${c.textTemplate===n?'active':''}" style="color:${col};" data-tp="${n}">${n.replace(/^\d+\s/,'')}</button>`).join('')}</div>`;
+            body.querySelectorAll('[data-tp]').forEach((b)=>b.onclick=()=>{ c.textTemplate=b.dataset.tp; c.color=b.style.color||'#fff'; renderFrame(); renderInspector(); toast(`Template: ${b.dataset.tp}`); });
           } else {
-            body.innerHTML = `<div class="sec-head"><span>Text Effects</span></div><div class="grid-2">${HF_20_TITLES.slice(0,8).map(([n,col])=>`<button class="btn-ui" style="color:${col};" data-tfx="${n}">${n.replace(/^\d+\s/,'')}</button>`).join('')}</div>`;
-            body.querySelectorAll('[data-tfx]').forEach((b)=>b.onclick=()=>{ c.color=b.style.color||'#fff'; renderFrame(); toast(`Effect: ${b.dataset.tfx}`); });
+            body.innerHTML = `<div class="sec-head"><span>Text Effects</span></div><div class="grid-2">${HF_20_TITLES.slice(0,8).map(([n,col])=>`<button class="btn-ui ${c.textEffect===n?'active':''}" style="color:${col};" data-tfx="${n}">${n.replace(/^\d+\s/,'')}</button>`).join('')}</div>`;
+            body.querySelectorAll('[data-tfx]').forEach((b)=>b.onclick=()=>{ c.textEffect=b.dataset.tfx; c.color=b.style.color||'#fff'; renderFrame(); renderInspector(); toast(`Effect: ${b.dataset.tfx}`); });
           }
         } else if (state.inspTab === 'tracking') {
           c.trackingMode = c.trackingMode || 'none';
           body.innerHTML = `<div class="sec-head"><span>Text Tracking</span></div><div class="grid-2"><button class="btn-ui ${c.trackingMode==='none'?'active':''}" id="trNone">None (Default)</button><button class="btn-ui ${c.trackingMode==='motion'?'active':''}" id="trMot">Motion Tracking</button></div><p style="font-size:10.5px;color:var(--text-dim);">Tracks subject motion across frames.</p>`;
-          body.querySelector('#trNone').onclick = () => { c.trackingMode = 'none'; renderInspector(); };
-          body.querySelector('#trMot').onclick = () => { c.trackingMode = 'motion'; toast('Motion Tracking enabled'); renderInspector(); };
+          body.querySelector('#trNone').onclick = () => { c.trackingMode = 'none'; renderInspector(); renderFrame(); };
+          body.querySelector('#trMot').onclick = () => { c.trackingMode = 'motion'; toast('Motion Tracking enabled'); renderInspector(); renderFrame(); };
         } else if (state.inspTab === 'tts') {
-          body.innerHTML = `<div class="sec-head"><span>Text to Speech</span></div><select id="ttsV" class="cc-inp"><option>Jessie (Friendly)</option><option>Marcus (Deep)</option><option>Chill Girl</option><option>Narrator</option></select><button id="ttsGo" class="btn-export" style="width:100%;">🗣 Generate Speech → A1</button>`;
+          body.innerHTML = `<div class="sec-head"><span>Text to Speech</span></div><select id="ttsV" class="cc-inp"><option value="1.05">Jessie (Friendly)</option><option value="0.72">Marcus (Deep)</option><option value="1.25">Chill Girl</option><option value="0.92">Narrator</option></select><button id="ttsGo" class="btn-export" style="width:100%;">🗣 Generate Speech → A1</button>`;
           body.querySelector('#ttsGo').onclick = () => {
-            if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(c.text || 'Hello EditQuik'); window.speechSynthesis.speak(u); }
+            const pitch = parseFloat(body.querySelector('#ttsV').value) || 1;
+            if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(c.text || 'Hello EditQuik'); u.pitch = pitch; window.speechSynthesis.speak(u); }
             const w = makeSynthWav('ding'); addClip({ type:'audio', name:`TTS: ${(c.text||'Speech').slice(0,14)}`, url:w.url, duration:c.duration }, 'A1', c.startTime);
             toast('Generated TTS audio on A1');
           };
@@ -1345,28 +1555,33 @@
         if (state.inspSub === 'basic') {
           body.innerHTML = `<div class="sec-head"><span>Transform (◇ Keyframe)</span><button class="btn-ui" id="btnAddKfTop" style="height:22px;padding:0 7px;font-size:10.5px;">◆ Keyframe</button></div>`;
           body.querySelector('#btnAddKfTop').onclick = () => toggleKeyframe(c);
-          body.appendChild(makeSlider('Scale', c.scale, 10, 300, 1, '%', 100, (v)=>c.scale=v, c));
+          if (c.uniformScale !== false) {
+            body.appendChild(makeSlider('Scale', c.scale, 10, 300, 1, '%', 100, (v)=>c.scale=v, c));
+          } else {
+            body.appendChild(makeSlider('Scale X', c.scaleX??c.scale, 10, 300, 1, '%', 100, (v)=>c.scaleX=v));
+            body.appendChild(makeSlider('Scale Y', c.scaleY??c.scale, 10, 300, 1, '%', 100, (v)=>c.scaleY=v));
+          }
           const uRow = document.createElement('div'); uRow.className='prop-line'; uRow.style.justifyContent='space-between';
           uRow.innerHTML = `<span class="prop-lbl">Uniform scale</span><button class="toggle-switch ${c.uniformScale!==false?'':'off'}" id="tUni"></button>`;
-          uRow.querySelector('#tUni').onclick=()=>{ c.uniformScale=c.uniformScale===false; renderInspector(); }; body.appendChild(uRow);
+          uRow.querySelector('#tUni').onclick=()=>{ c.uniformScale=c.uniformScale===false; if(c.uniformScale===false){c.scaleX=c.scaleX??c.scale;c.scaleY=c.scaleY??c.scale;} renderInspector(); renderFrame(); }; body.appendChild(uRow);
           body.appendChild(makeSlider('Position X', c.x, -600, 600, 5, 'px', 0, (v)=>c.x=v, c));
           body.appendChild(makeSlider('Position Y', c.y, -600, 600, 5, 'px', 0, (v)=>c.y=v, c));
           body.appendChild(makeSlider('Rotate', c.rotate||0, -180, 180, 1, '°', 0, (v)=>c.rotate=v, c));
           body.appendChild(makeSlider('Blend Opacity', c.opacity??100, 0, 100, 1, '%', 100, (v)=>c.opacity=v, c));
           const stRow = document.createElement('div'); stRow.className='prop-line'; stRow.style.justifyContent='space-between';
           stRow.innerHTML = `<span>Stabilize (vidstab)</span><button class="toggle-switch ${c.stabilize?'':'off'}" id="tStab"></button>`;
-          stRow.querySelector('#tStab').onclick=()=>{ c.stabilize=!c.stabilize; renderInspector(); }; body.appendChild(stRow);
+          stRow.querySelector('#tStab').onclick=()=>{ c.stabilize=!c.stabilize; renderInspector(); renderFrame(); }; body.appendChild(stRow);
           const rnRow = document.createElement('div'); rnRow.className='prop-line'; rnRow.style.justifyContent='space-between';
           rnRow.innerHTML = `<span>Reduce image noise</span><button class="toggle-switch ${c.imgDenoise?'':'off'}" id="tImgDn"></button>`;
-          rnRow.querySelector('#tImgDn').onclick=()=>{ c.imgDenoise=!c.imgDenoise; renderInspector(); }; body.appendChild(rnRow);
+          rnRow.querySelector('#tImgDn').onclick=()=>{ c.imgDenoise=!c.imgDenoise; renderInspector(); renderFrame(); }; body.appendChild(rnRow);
         } else if (state.inspSub === 'rmbg') {
           body.innerHTML = `
             <div class="prop-line" style="justify-content:space-between;"><span>Auto removal</span><button class="toggle-switch ${c.autoRmBg?'':'off'}" id="tAutoRm"></button></div>
             <div class="prop-line" style="justify-content:space-between;"><span>Custom removal (Brush)</span><button class="toggle-switch ${c.customRmBg?'':'off'}" id="tCustRm"></button></div>
             <div class="sec-head" style="margin-top:4px;"><span>Chroma key (FFmpeg)</span><button class="toggle-switch ${c.chromaEnabled?'':'off'}" id="tChr"></button></div>
             <div class="prop-line"><span class="prop-lbl">Key Color</span><input type="color" id="chrCol" value="${c.chromaColor||'#00ff00'}" style="height:24px;width:60px;background:none;border:none;"/></div>`;
-          body.querySelector('#tAutoRm').onclick = () => { c.autoRmBg=!c.autoRmBg; renderInspector(); };
-          body.querySelector('#tCustRm').onclick = () => { c.customRmBg=!c.customRmBg; renderInspector(); };
+          body.querySelector('#tAutoRm').onclick = () => { c.autoRmBg=!c.autoRmBg; renderInspector(); renderFrame(); };
+          body.querySelector('#tCustRm').onclick = () => { c.customRmBg=!c.customRmBg; renderInspector(); renderFrame(); };
           body.querySelector('#tChr').onclick = () => { c.chromaEnabled = !c.chromaEnabled; renderInspector(); renderFrame(); };
           body.querySelector('#chrCol').oninput = (e) => { c.chromaColor = e.target.value; renderFrame(); };
           body.appendChild(makeSlider('Strength', c.chromaStrength??45, 5, 100, 1, '%', 45, (v)=>c.chromaStrength=v));
@@ -1390,31 +1605,32 @@
             c.volume = 0; toast('Separated audio onto A1');
           };
           body.appendChild(makeSlider('Volume', c.volume??100, 0, 200, 1, '%', 100, (v)=>{ c.volume=v; syncMediaPlayback(); }));
-          body.appendChild(makeSlider('Fade in', c.fadeIn||0, 0, 5, 0.1, 's', 0, (v)=>c.fadeIn=v));
-          body.appendChild(makeSlider('Fade out', c.fadeOut||0, 0, 5, 0.1, 's', 0, (v)=>c.fadeOut=v));
+          body.appendChild(makeSlider('Fade in', c.fadeIn||0, 0, 5, 0.1, 's', 0, (v)=>{ c.fadeIn=v; syncMediaPlayback(); }));
+          body.appendChild(makeSlider('Fade out', c.fadeOut||0, 0, 5, 0.1, 's', 0, (v)=>{ c.fadeOut=v; syncMediaPlayback(); }));
           [['Normalize loudness','normLoud'],['Enhance voice','enhVoice'],['Reduce noise (afftdn)','noiseReduce']].forEach(([lbl, key]) => {
             const r = document.createElement('div'); r.className='prop-line'; r.style.justifyContent='space-between';
             r.innerHTML=`<span>${lbl}</span><button class="toggle-switch ${c[key]?'':'off'}"></button>`;
-            r.querySelector('button').onclick=()=>{ c[key]=!c[key]; renderInspector(); }; body.appendChild(r);
+            r.querySelector('button').onclick=()=>{ c[key]=!c[key]; syncMediaPlayback(); renderInspector(); }; body.appendChild(r);
           });
           const ch = document.createElement('div'); ch.className='prop-line';
           ch.innerHTML = `<span class="prop-lbl">Vocal channel</span><select class="cc-inp" style="flex:1;"><option>Stereo</option><option>Mono</option><option>Fill Left</option><option>Fill Right</option></select>`;
           body.appendChild(ch);
         } else {
           body.innerHTML = `<div class="sec-head"><span>Voice Changer</span></div><div class="grid-2">${['None','Deep','High / Chipmunk','Robot','Echo','Megaphone','Mic Hog'].map((v)=>`<button class="btn-ui ${c.voiceChar===v?'active':''}" data-vc="${v}">${v}</button>`).join('')}</div>`;
-          body.querySelectorAll('[data-vc]').forEach((b)=>b.onclick=()=>{ c.voiceChar=b.dataset.vc; toast(`Voice: ${c.voiceChar}`); renderInspector(); });
+          body.querySelectorAll('[data-vc]').forEach((b)=>b.onclick=()=>{ c.voiceChar=b.dataset.vc; syncMediaPlayback(); toast(`Voice: ${c.voiceChar}`); renderInspector(); });
         }
       } else if (state.inspTab === 'speed') {
         const subs = [['std','Standard'],['curve','Curve'],['vel','Velocity']];
         if (!subs.some((s)=>s[0]===state.inspSub)) state.inspSub = 'std';
         subs.forEach(([id, lbl]) => { const b = document.createElement('button'); b.className = `sub-pill ${state.inspSub===id?'active':''}`; b.textContent = lbl; b.onclick = () => { state.inspSub = id; renderInspector(); }; pillsEl.appendChild(b); });
         if (state.inspSub === 'std') {
+          c.baseDuration = c.baseDuration || Number((c.duration * (c.speed || 1)).toFixed(2));
           body.innerHTML = `<div class="sec-head"><span>Standard Speed</span></div>`;
-          body.appendChild(makeSlider('Speed', c.speed||1, 0.1, 10, 0.1, 'x', 1, (v)=>{ c.speed=v; syncMediaPlayback(); renderTimeline(); }));
-          body.appendChild(makeSlider('Duration', c.duration, 0.5, 60, 0.1, 's', 4, (v)=>{ c.duration=v; if(c.track==='V1'&&state.magnet)applyMagnet(); renderTimeline(); }));
+          body.appendChild(makeSlider('Speed', c.speed||1, 0.1, 10, 0.1, 'x', 1, (v)=>{ c.speed=v; c.duration=Math.max(0.4, Number((c.baseDuration/v).toFixed(2))); if(c.track==='V1'&&state.magnet)applyMagnet(); syncMediaPlayback(); renderTimeline(); }));
+          body.appendChild(makeSlider('Duration', c.duration, 0.5, 60, 0.1, 's', c.baseDuration, (v)=>{ c.duration=v; c.speed=Number((c.baseDuration/v).toFixed(2)); if(c.track==='V1'&&state.magnet)applyMagnet(); syncMediaPlayback(); renderTimeline(); }));
         } else if (state.inspSub === 'curve') {
           body.innerHTML = `<div class="sec-head"><span>Speed Curve</span></div><div class="grid-2">${['None','One touch','Hero','Bullet','Jump cut','Fade in','Fade out'].map((cv)=>`<button class="btn-ui ${c.speedCurve===cv?'active':''}" data-cv="${cv}">${cv}</button>`).join('')}</div>`;
-          body.querySelectorAll('[data-cv]').forEach((b)=>b.onclick=()=>{ c.speedCurve=b.dataset.cv; toast(`Curve: ${c.speedCurve}`); renderInspector(); });
+          body.querySelectorAll('[data-cv]').forEach((b)=>b.onclick=()=>{ c.speedCurve=b.dataset.cv; syncMediaPlayback(); toast(`Curve: ${c.speedCurve}`); renderInspector(); });
         } else {
           body.innerHTML = `<div class="sec-head"><span>Auto Velocity</span></div>`;
           body.appendChild(makeSlider('Beat Intensity', c.velocity||50, 0, 100, 1, '%', 50, (v)=>c.velocity=v));
@@ -1429,7 +1645,7 @@
           body.appendChild(makeSlider('In Dur', c.animInDur||0.5, 0.1, 3, 0.1, 's', 0.5, (v)=>c.animInDur=v));
         } else if (state.inspSub === 'out') {
           body.innerHTML = `<div class="grid-2">${[['none','None'],['fade','Fade Out'],['zoom','Zoom Out']].map(([id,l])=>`<button class="btn-ui ${c.animOut===id?'active':''}" data-out="${id}">${l}</button>`).join('')}</div>`;
-          body.querySelectorAll('[data-out]').forEach((b)=>b.onclick=()=>{ c.animOut=b.dataset.out; renderInspector(); renderFrame(); });
+          body.querySelectorAll('[data-out]').forEach((b)=>b.onclick=()=>{ c.animOut=b.dataset.out; state.playhead=Math.max(c.startTime, c.startTime+c.duration-0.25); renderInspector(); renderFrame(); });
         } else {
           body.innerHTML = `<div class="grid-2">${[['none','None'],['pulse','Pulse'],['kenburns','Ken Burns']].map(([id,l])=>`<button class="btn-ui ${c.animCombo===id?'active':''}" data-cb="${id}">${l}</button>`).join('')}</div>`;
           body.querySelectorAll('[data-cb]').forEach((b)=>b.onclick=()=>{ c.animCombo=b.dataset.cb; renderInspector(); renderFrame(); });
@@ -1513,7 +1729,164 @@
       setTimeout(() => b.classList.add('hidden'), 3000);
     }
 
-    function renderAll() { renderTimeline(); renderFrame(); renderInspector(); }
+    function setTimelineZoom(nextPx) {
+      const oldPx = state.pxPerSec;
+      const clamped = Math.max(8, Math.min(700, Math.round(nextPx)));
+      if (clamped === oldPx) return;
+      const phScreenX = (V1_OFFSET + state.playhead * oldPx) - tlScroll.scrollLeft;
+      state.pxPerSec = clamped;
+      document.getElementById('zSlider').value = clamped;
+      renderTimeline();
+      const newPhContentX = V1_OFFSET + state.playhead * clamped;
+      const targetScroll = (phScreenX >= 0 && phScreenX <= tlScroll.clientWidth)
+        ? newPhContentX - phScreenX
+        : newPhContentX - tlScroll.clientWidth * 0.5;
+      tlScroll.scrollLeft = Math.max(0, targetScroll);
+    }
+
+    // Center Monitor Zoom + Scaling Top/Left Rulers + Draggable Guide Lines
+    const playerStage = document.getElementById('playerStage');
+    const rulerX = document.getElementById('rulerX');
+    const rulerY = document.getElementById('rulerY');
+    const guideLayer = document.getElementById('guideLayer');
+
+    function setMonitorZoom(nextZ) {
+      state.monitorZoom = Math.max(0.4, Math.min(3.5, Number(nextZ.toFixed(2))));
+      canvas.style.transform = `scale(${state.monitorZoom})`;
+      document.getElementById('monZoomBadge').textContent = `${Math.round(state.monitorZoom * 100)}%`;
+      requestAnimationFrame(() => { renderMonitorRulers(); renderGuides(); });
+    }
+
+    function renderMonitorRulers() {
+      if (!playerStage || !rulerX || !rulerY) return;
+      const stR = playerStage.getBoundingClientRect();
+      const cvR = canvas.getBoundingClientRect();
+      if (!cvR.width || !cvR.height) return;
+
+      rulerX.innerHTML = '';
+      const pxPerCvX = cvR.width / canvas.width;
+      const stepX = pxPerCvX > 0.7 ? 100 : 200;
+      const startX = Math.floor(((stR.left + 24 - cvR.left) / pxPerCvX) / stepX) * stepX;
+      const endX = Math.ceil(((stR.right - cvR.left) / pxPerCvX) / stepX) * stepX;
+      for (let x = startX; x <= endX; x += stepX / 2) {
+        const sx = (cvR.left - stR.left - 24) + x * pxPerCvX;
+        if (sx < 0 || sx > rulerX.clientWidth) continue;
+        const maj = x % stepX === 0;
+        const tk = document.createElement('div'); tk.className = `r-tick-x ${maj ? 'maj' : ''}`; tk.style.left = `${sx}px`;
+        rulerX.appendChild(tk);
+        if (maj) {
+          const lb = document.createElement('div'); lb.className = 'r-lbl-x'; lb.style.left = `${sx}px`; lb.textContent = Math.round(x);
+          rulerX.appendChild(lb);
+        }
+      }
+
+      rulerY.innerHTML = '';
+      const pxPerCvY = cvR.height / canvas.height;
+      const stepY = pxPerCvY > 0.7 ? 100 : 200;
+      const startY = Math.floor(((stR.top + 20 - cvR.top) / pxPerCvY) / stepY) * stepY;
+      const endY = Math.ceil(((stR.bottom - cvR.top) / pxPerCvY) / stepY) * stepY;
+      for (let y = startY; y <= endY; y += stepY / 2) {
+        const sy = (cvR.top - stR.top - 20) + y * pxPerCvY;
+        if (sy < 0 || sy > rulerY.clientHeight) continue;
+        const maj = y % stepY === 0;
+        const tk = document.createElement('div'); tk.className = `r-tick-y ${maj ? 'maj' : ''}`; tk.style.top = `${sy}px`;
+        rulerY.appendChild(tk);
+        if (maj) {
+          const lb = document.createElement('div'); lb.className = 'r-lbl-y'; lb.style.top = `${sy}px`; lb.textContent = Math.round(y);
+          rulerY.appendChild(lb);
+        }
+      }
+    }
+
+    function renderGuides() {
+      if (!guideLayer) return;
+      guideLayer.innerHTML = '';
+      const stR = playerStage.getBoundingClientRect();
+      const cvR = canvas.getBoundingClientRect();
+      if (!cvR.width || !cvR.height) return;
+      const pxPerCvX = cvR.width / canvas.width, pxPerCvY = cvR.height / canvas.height;
+
+      state.guides.forEach((g) => {
+        const el = document.createElement('div');
+        el.className = `guide-line ${g.axis === 'y' ? 'h' : 'v'}`;
+        if (g.axis === 'y') {
+          const topPx = (cvR.top - stR.top) + g.pos * pxPerCvY;
+          el.style.top = `${topPx}px`;
+          el.innerHTML = `<span class="guide-tag" style="left:4px;top:-16px;">Y: ${Math.round(g.pos)}px (${Math.round((g.pos/canvas.height)*100)}%)</span>`;
+        } else {
+          const leftPx = (cvR.left - stR.left) + g.pos * pxPerCvX;
+          el.style.left = `${leftPx}px`;
+          el.innerHTML = `<span class="guide-tag" style="top:24px;left:4px;">X: ${Math.round(g.pos)}px</span>`;
+        }
+        el.title = 'Drag to reposition · Double-click to remove';
+        el.ondblclick = (e) => { e.stopPropagation(); state.guides = state.guides.filter((x) => x.id !== g.id); renderGuides(); };
+        el.onmousedown = (e) => {
+          e.stopPropagation();
+          const onM = (ev) => {
+            const cR = canvas.getBoundingClientRect();
+            g.pos = g.axis === 'y'
+              ? Math.max(0, Math.min(canvas.height, Math.round((ev.clientY - cR.top) / (cR.height / canvas.height))))
+              : Math.max(0, Math.min(canvas.width, Math.round((ev.clientX - cR.left) / (cR.width / canvas.width))));
+            renderGuides();
+          };
+          const onU = (ev) => {
+            const sR = playerStage.getBoundingClientRect();
+            if (ev.clientX < sR.left + 20 || ev.clientY < sR.top + 16 || ev.clientX > sR.right || ev.clientY > sR.bottom) {
+              state.guides = state.guides.filter((x) => x.id !== g.id);
+              renderGuides();
+            }
+            window.removeEventListener('mousemove', onM); window.removeEventListener('mouseup', onU);
+          };
+          window.addEventListener('mousemove', onM); window.addEventListener('mouseup', onU);
+        };
+        guideLayer.appendChild(el);
+      });
+    }
+
+    rulerX.onmousedown = (e) => {
+      e.preventDefault();
+      const g = { id: uid(), axis: 'y', pos: Math.round(canvas.height / 2) };
+      state.guides.push(g);
+      const onM = (ev) => {
+        const cR = canvas.getBoundingClientRect();
+        g.pos = Math.max(0, Math.min(canvas.height, Math.round((ev.clientY - cR.top) / (cR.height / canvas.height))));
+        renderGuides();
+      };
+      const onU = (ev) => {
+        const sR = playerStage.getBoundingClientRect();
+        if (ev.clientY < sR.top + 20) state.guides = state.guides.filter((x) => x.id !== g.id);
+        renderGuides();
+        window.removeEventListener('mousemove', onM); window.removeEventListener('mouseup', onU);
+      };
+      window.addEventListener('mousemove', onM); window.addEventListener('mouseup', onU);
+    };
+
+    rulerY.onmousedown = (e) => {
+      e.preventDefault();
+      const g = { id: uid(), axis: 'x', pos: Math.round(canvas.width / 2) };
+      state.guides.push(g);
+      const onM = (ev) => {
+        const cR = canvas.getBoundingClientRect();
+        g.pos = Math.max(0, Math.min(canvas.width, Math.round((ev.clientX - cR.left) / (cR.width / canvas.width))));
+        renderGuides();
+      };
+      const onU = (ev) => {
+        const sR = playerStage.getBoundingClientRect();
+        if (ev.clientX < sR.left + 24) state.guides = state.guides.filter((x) => x.id !== g.id);
+        renderGuides();
+        window.removeEventListener('mousemove', onM); window.removeEventListener('mouseup', onU);
+      };
+      window.addEventListener('mousemove', onM); window.addEventListener('mouseup', onU);
+    };
+
+    document.getElementById('rulerCorner').onclick = () => { state.guides = []; renderGuides(); toast('Cleared all guide lines'); };
+    document.getElementById('monZoomBadge').onclick = () => setMonitorZoom(1);
+    playerStage.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      setMonitorZoom(state.monitorZoom * (e.deltaY < 0 ? 1.1 : 0.9));
+    }, { passive: false });
+
+    function renderAll() { renderTimeline(); renderFrame(); renderInspector(); renderMonitorRulers(); renderGuides(); }
 
     makeSamples(); initSplitters();
     document.querySelectorAll('.lt-tab').forEach((b) => b.onclick = () => {
@@ -1528,9 +1901,7 @@
     tlScroll.addEventListener('wheel', (e) => {
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
-        state.pxPerSec = Math.max(8, Math.min(700, state.pxPerSec + (e.deltaY < 0 ? 25 : -25)));
-        document.getElementById('zSlider').value = state.pxPerSec;
-        renderTimeline();
+        setTimelineZoom(state.pxPerSec + (e.deltaY < 0 ? 25 : -25));
       } else if (Math.abs(e.deltaX) > 0) {
         e.preventDefault();
         tlScroll.scrollLeft += e.deltaX;
@@ -1542,6 +1913,7 @@
     }, { passive: false });
 
     document.getElementById('btnPlay').onclick = () => {
+      stopPreviewAudio();
       state.isPlaying = !state.isPlaying; document.getElementById('btnPlay').textContent = state.isPlaying ? '⏸' : '▶';
       if (state.isPlaying) {
         const end = state.clips.reduce((m,c)=>Math.max(m,c.startTime+c.duration),0) || 10;
@@ -1578,10 +1950,10 @@
     document.getElementById('btnSnap').onclick = (e) => { state.snap=!state.snap; e.currentTarget.classList.toggle('active',state.snap); };
     document.getElementById('btnLinkage').onclick = (e) => { state.linkage=!state.linkage; e.currentTarget.classList.toggle('active',state.linkage); toast(`Track Linkage: ${state.linkage?'ON':'OFF'}`); };
     document.getElementById('btnWhisper').onclick = () => { ['Welcome to EditQuik','Synced with Whisper','Styled by HyperFrames'].forEach((t,i)=>addClip({type:'text',name:t,text:t,duration:2.5,fontSize:40,color:'#00dae4',y:80},'T1',i*2.6)); toast('Whisper captions added'); };
-    document.getElementById('zSlider').oninput = (e) => { state.pxPerSec = Number(e.target.value); renderTimeline(); };
-    document.getElementById('btnZOut').onclick = () => { state.pxPerSec = Math.max(8, state.pxPerSec-30); document.getElementById('zSlider').value=state.pxPerSec; renderTimeline(); };
-    document.getElementById('btnZIn').onclick = () => { state.pxPerSec = Math.min(700, state.pxPerSec+45); document.getElementById('zSlider').value=state.pxPerSec; renderTimeline(); };
-    document.getElementById('btnZFit').onclick = () => { state.pxPerSec = Math.max(8, Math.min(700, Math.floor((tlScroll.clientWidth-60)/tlDur()))); document.getElementById('zSlider').value=state.pxPerSec; renderTimeline(); };
+    document.getElementById('zSlider').oninput = (e) => { setTimelineZoom(Number(e.target.value)); };
+    document.getElementById('btnZOut').onclick = () => { setTimelineZoom(state.pxPerSec - 30); };
+    document.getElementById('btnZIn').onclick = () => { setTimelineZoom(state.pxPerSec + 45); };
+    document.getElementById('btnZFit').onclick = () => { state.pxPerSec = Math.max(8, Math.min(700, Math.floor((tlScroll.clientWidth-60)/tlDur()))); document.getElementById('zSlider').value=state.pxPerSec; tlScroll.scrollLeft = 0; renderTimeline(); };
 
     document.getElementById('btnStartClip').onclick = runAI;
     document.getElementById('btnAiQuick').onclick = () => document.getElementById('aiModal').classList.remove('hidden');
@@ -1642,6 +2014,7 @@
       else if (e.key==='ArrowRight') document.getElementById('btnNext').click();
     });
 
+    window.addEventListener('resize', () => { renderMonitorRulers(); renderGuides(); });
     renderLeft(); updateAspect(); renderAll();
   </script>
 </body>

@@ -1269,10 +1269,74 @@
     }
 
     function renderInspector() {
-      const pillsEl = document.getElementById('inspSubPills'), body = document.getElementById('inspBody');
+      const topTabs = document.getElementById('inspTopTabs'), pillsEl = document.getElementById('inspSubPills'), body = document.getElementById('inspBody');
       pillsEl.innerHTML = ''; body.innerHTML = '';
       const c = state.clips.find((x)=>x.id===state.selectedId);
-      if (!c) { body.innerHTML = `<div class="sec-head"><span>EditQuik Details</span></div><p style="color:var(--text-dim);font-size:11px;">Select any clip on the timeline to edit Video, Audio, Speed, Animation, Keyframes (◇), and Color Adjust.</p>`; return; }
+      if (!c) {
+        topTabs.innerHTML = `<button class="it-tab active">Details</button>`;
+        body.innerHTML = `<div class="sec-head"><span>EditQuik Details</span></div><p style="color:var(--text-dim);font-size:11px;">Select any Video, Audio, or Text clip on the timeline to inspect all properties.</p>`;
+        return;
+      }
+
+      // Dynamic Top Tabs based on Clip Type (Video vs Text vs Audio)
+      const tabDefs = c.type === 'text'
+        ? [['text','Text'],['tracking','Tracking'],['tts','Text to speech']]
+        : c.type === 'audio'
+        ? [['audio','Audio'],['speed','Speed']]
+        : [['video','Video'],['audio','Audio'],['speed','Speed'],['anim','Animation'],['adjust','Adjust']];
+      if (!tabDefs.some((t)=>t[0]===state.inspTab)) state.inspTab = tabDefs[0][0];
+      topTabs.innerHTML = '';
+      tabDefs.forEach(([id, lbl]) => {
+        const b = document.createElement('button'); b.className = `it-tab ${state.inspTab===id?'active':''}`; b.textContent = lbl;
+        b.onclick = () => { state.inspTab = id; renderInspector(); }; topTabs.appendChild(b);
+      });
+
+      if (c.type === 'text') {
+        if (state.inspTab === 'text') {
+          const subs = [['basic','Basic'],['tpl','Template'],['fx','Effect']];
+          if (!subs.some((s)=>s[0]===state.inspSub)) state.inspSub = 'basic';
+          subs.forEach(([id, lbl]) => { const b = document.createElement('button'); b.className = `sub-pill ${state.inspSub===id?'active':''}`; b.textContent = lbl; b.onclick = () => { state.inspSub = id; renderInspector(); }; pillsEl.appendChild(b); });
+          if (state.inspSub === 'basic') {
+            body.innerHTML = `<div class="sec-head"><span>Paragraph</span></div><textarea id="tEd" class="cc-inp" style="height:48px;padding:6px;">${c.text}</textarea>
+              <div class="prop-line"><span class="prop-lbl">Text Color</span><input type="color" id="tCol" value="${c.color||'#ffffff'}" style="height:24px;width:54px;background:none;border:none;"/></div>`;
+            body.querySelector('#tEd').oninput = (e) => { c.text = e.target.value; renderTimeline(); renderFrame(); };
+            body.querySelector('#tCol').oninput = (e) => { c.color = e.target.value; renderFrame(); };
+            body.appendChild(makeSlider('Font Size', c.fontSize||42, 16, 120, 1, 'px', 42, (v)=>c.fontSize=v));
+            const trH = document.createElement('div'); trH.innerHTML = `<div class="sec-head" style="margin-top:6px;"><span>Transform</span><button class="toggle-switch ${c.uniformScale!==false?'':'off'}" id="tUni" title="Uniform scale"></button></div>`;
+            trH.querySelector('#tUni').onclick = () => { c.uniformScale = c.uniformScale===false; renderInspector(); };
+            body.appendChild(trH);
+            body.appendChild(makeSlider('Scale', c.scale, 10, 300, 1, '%', 100, (v)=>c.scale=v, c));
+            body.appendChild(makeSlider('Position X', c.x, -600, 600, 5, 'px', 0, (v)=>c.x=v, c));
+            body.appendChild(makeSlider('Position Y', c.y, 5, 95, 1, '%', 75, (v)=>c.y=v, c));
+            body.appendChild(makeSlider('Plane / Opacity', c.opacity??100, 0, 100, 1, '%', 100, (v)=>c.opacity=v, c));
+            body.appendChild(makeSlider('Rotation', c.rotate||0, -180, 180, 1, '°', 0, (v)=>c.rotate=v, c));
+            const al = document.createElement('div'); al.style.cssText = 'display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:4px;';
+            al.innerHTML = [['L','Align Left',()=>c.x=-180],['C','Align Center',()=>c.x=0],['R','Align Right',()=>c.x=180],['T','Align Top',()=>c.y=15],['M','Align Middle',()=>c.y=50],['B','Align Bottom',()=>c.y=85]].map(([s,t])=>`<button class="btn-ui" style="padding:0;font-size:10px;" title="${t}">${s}</button>`).join('');
+            const fns = [()=>c.x=-180,()=>c.x=0,()=>c.x=180,()=>c.y=15,()=>c.y=50,()=>c.y=85];
+            al.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{ fns[i](); renderFrame(); renderInspector(); });
+            body.appendChild(al);
+          } else if (state.inspSub === 'tpl') {
+            body.innerHTML = `<div class="sec-head"><span>Text Templates</span></div><div class="grid-2">${HF_12_CAPTIONS.slice(0,8).map(([n,col])=>`<button class="btn-ui" style="color:${col};" data-tp="${n}">${n.replace(/^\d+\s/,'')}</button>`).join('')}</div>`;
+            body.querySelectorAll('[data-tp]').forEach((b)=>b.onclick=()=>{ c.color=b.style.color||'#fff'; renderFrame(); toast(`Template: ${b.dataset.tp}`); });
+          } else {
+            body.innerHTML = `<div class="sec-head"><span>Text Effects</span></div><div class="grid-2">${HF_20_TITLES.slice(0,8).map(([n,col])=>`<button class="btn-ui" style="color:${col};" data-tfx="${n}">${n.replace(/^\d+\s/,'')}</button>`).join('')}</div>`;
+            body.querySelectorAll('[data-tfx]').forEach((b)=>b.onclick=()=>{ c.color=b.style.color||'#fff'; renderFrame(); toast(`Effect: ${b.dataset.tfx}`); });
+          }
+        } else if (state.inspTab === 'tracking') {
+          c.trackingMode = c.trackingMode || 'none';
+          body.innerHTML = `<div class="sec-head"><span>Text Tracking</span></div><div class="grid-2"><button class="btn-ui ${c.trackingMode==='none'?'active':''}" id="trNone">None (Default)</button><button class="btn-ui ${c.trackingMode==='motion'?'active':''}" id="trMot">Motion Tracking</button></div><p style="font-size:10.5px;color:var(--text-dim);">Tracks subject motion across frames.</p>`;
+          body.querySelector('#trNone').onclick = () => { c.trackingMode = 'none'; renderInspector(); };
+          body.querySelector('#trMot').onclick = () => { c.trackingMode = 'motion'; toast('Motion Tracking enabled'); renderInspector(); };
+        } else if (state.inspTab === 'tts') {
+          body.innerHTML = `<div class="sec-head"><span>Text to Speech</span></div><select id="ttsV" class="cc-inp"><option>Jessie (Friendly)</option><option>Marcus (Deep)</option><option>Chill Girl</option><option>Narrator</option></select><button id="ttsGo" class="btn-export" style="width:100%;">🗣 Generate Speech → A1</button>`;
+          body.querySelector('#ttsGo').onclick = () => {
+            if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(c.text || 'Hello EditQuik'); window.speechSynthesis.speak(u); }
+            const w = makeSynthWav('ding'); addClip({ type:'audio', name:`TTS: ${(c.text||'Speech').slice(0,14)}`, url:w.url, duration:c.duration }, 'A1', c.startTime);
+            toast('Generated TTS audio on A1');
+          };
+        }
+        return;
+      }
 
       if (state.inspTab === 'video') {
         const subs = [['basic','Basic'],['rmbg','Remove BG'],['mask','Mask'],['retouch','Retouch']];
@@ -1282,54 +1346,105 @@
           body.innerHTML = `<div class="sec-head"><span>Transform (◇ Keyframe)</span><button class="btn-ui" id="btnAddKfTop" style="height:22px;padding:0 7px;font-size:10.5px;">◆ Keyframe</button></div>`;
           body.querySelector('#btnAddKfTop').onclick = () => toggleKeyframe(c);
           body.appendChild(makeSlider('Scale', c.scale, 10, 300, 1, '%', 100, (v)=>c.scale=v, c));
+          const uRow = document.createElement('div'); uRow.className='prop-line'; uRow.style.justifyContent='space-between';
+          uRow.innerHTML = `<span class="prop-lbl">Uniform scale</span><button class="toggle-switch ${c.uniformScale!==false?'':'off'}" id="tUni"></button>`;
+          uRow.querySelector('#tUni').onclick=()=>{ c.uniformScale=c.uniformScale===false; renderInspector(); }; body.appendChild(uRow);
           body.appendChild(makeSlider('Position X', c.x, -600, 600, 5, 'px', 0, (v)=>c.x=v, c));
           body.appendChild(makeSlider('Position Y', c.y, -600, 600, 5, 'px', 0, (v)=>c.y=v, c));
           body.appendChild(makeSlider('Rotate', c.rotate||0, -180, 180, 1, '°', 0, (v)=>c.rotate=v, c));
-          body.appendChild(makeSlider('Opacity', c.opacity??100, 0, 100, 1, '%', 100, (v)=>c.opacity=v, c));
+          body.appendChild(makeSlider('Blend Opacity', c.opacity??100, 0, 100, 1, '%', 100, (v)=>c.opacity=v, c));
+          const stRow = document.createElement('div'); stRow.className='prop-line'; stRow.style.justifyContent='space-between';
+          stRow.innerHTML = `<span>Stabilize (vidstab)</span><button class="toggle-switch ${c.stabilize?'':'off'}" id="tStab"></button>`;
+          stRow.querySelector('#tStab').onclick=()=>{ c.stabilize=!c.stabilize; renderInspector(); }; body.appendChild(stRow);
+          const rnRow = document.createElement('div'); rnRow.className='prop-line'; rnRow.style.justifyContent='space-between';
+          rnRow.innerHTML = `<span>Reduce image noise</span><button class="toggle-switch ${c.imgDenoise?'':'off'}" id="tImgDn"></button>`;
+          rnRow.querySelector('#tImgDn').onclick=()=>{ c.imgDenoise=!c.imgDenoise; renderInspector(); }; body.appendChild(rnRow);
         } else if (state.inspSub === 'rmbg') {
-          body.innerHTML = `<div class="sec-head"><span>Chroma Key (FFmpeg)</span><button class="toggle-switch ${c.chromaEnabled?'':'off'}" id="tChr"></button></div><div class="prop-line"><span class="prop-lbl">Key Color</span><input type="color" id="chrCol" value="${c.chromaColor||'#00ff00'}" style="height:24px;width:60px;background:none;border:none;"/></div>`;
+          body.innerHTML = `
+            <div class="prop-line" style="justify-content:space-between;"><span>Auto removal</span><button class="toggle-switch ${c.autoRmBg?'':'off'}" id="tAutoRm"></button></div>
+            <div class="prop-line" style="justify-content:space-between;"><span>Custom removal (Brush)</span><button class="toggle-switch ${c.customRmBg?'':'off'}" id="tCustRm"></button></div>
+            <div class="sec-head" style="margin-top:4px;"><span>Chroma key (FFmpeg)</span><button class="toggle-switch ${c.chromaEnabled?'':'off'}" id="tChr"></button></div>
+            <div class="prop-line"><span class="prop-lbl">Key Color</span><input type="color" id="chrCol" value="${c.chromaColor||'#00ff00'}" style="height:24px;width:60px;background:none;border:none;"/></div>`;
+          body.querySelector('#tAutoRm').onclick = () => { c.autoRmBg=!c.autoRmBg; renderInspector(); };
+          body.querySelector('#tCustRm').onclick = () => { c.customRmBg=!c.customRmBg; renderInspector(); };
           body.querySelector('#tChr').onclick = () => { c.chromaEnabled = !c.chromaEnabled; renderInspector(); renderFrame(); };
           body.querySelector('#chrCol').oninput = (e) => { c.chromaColor = e.target.value; renderFrame(); };
           body.appendChild(makeSlider('Strength', c.chromaStrength??45, 5, 100, 1, '%', 45, (v)=>c.chromaStrength=v));
         } else if (state.inspSub === 'mask') {
-          body.innerHTML = `<div class="sec-head"><span>Shape Mask</span></div><div class="grid-2">${[['none','None'],['circle','Circle'],['rect','Rectangle'],['split','Split']].map(([id,l])=>`<button class="btn-ui ${c.mask===id?'active':''}" data-mk="${id}">${l}</button>`).join('')}</div>`;
+          body.innerHTML = `<div class="sec-head"><span>Mask Shapes</span></div><div class="grid-3">${[['none','None'],['split','Split'],['filmstrip','Filmstrip'],['circle','Circle'],['rect','Rectangle'],['star','Star'],['heart','Heart'],['text','Text'],['brush','Brush'],['pen','Pen']].map(([id,l])=>`<button class="btn-ui ${c.mask===id?'active':''}" data-mk="${id}">${l}</button>`).join('')}</div>`;
           body.querySelectorAll('[data-mk]').forEach((b)=>b.onclick=()=>{ c.mask = b.dataset.mk; renderInspector(); renderFrame(); });
         } else {
           body.innerHTML = `<div class="sec-head"><span>Retouch</span></div>`;
           body.appendChild(makeSlider('Smooth', c.retouchSmooth||0, 0, 100, 1, '%', 0, (v)=>c.retouchSmooth=v));
+          body.appendChild(makeSlider('Brighten', c.retouchBright||0, 0, 100, 1, '%', 0, (v)=>c.retouchBright=v));
         }
       } else if (state.inspTab === 'audio') {
-        body.innerHTML = `<div class="sec-head"><span>FFmpeg Audio</span></div>`;
-        body.appendChild(makeSlider('Volume', c.volume??100, 0, 200, 1, '%', 100, (v)=>{ c.volume=v; syncMediaPlayback(); }));
-        body.appendChild(makeSlider('Fade In', c.fadeIn||0, 0, 5, 0.1, 's', 0, (v)=>c.fadeIn=v));
-        body.appendChild(makeSlider('Fade Out', c.fadeOut||0, 0, 5, 0.1, 's', 0, (v)=>c.fadeOut=v));
-        const nr = document.createElement('div'); nr.className = 'prop-line'; nr.style.justifyContent = 'space-between';
-        nr.innerHTML = `<span>Noise Reduction (afftdn)</span><button class="toggle-switch ${c.noiseReduce?'':'off'}" id="tNr"></button>`;
-        nr.querySelector('#tNr').onclick = () => { c.noiseReduce = !c.noiseReduce; renderInspector(); };
-        body.appendChild(nr);
+        const subs = [['basic','Basic'],['vc','Voice changer']];
+        if (!subs.some((s)=>s[0]===state.inspSub)) state.inspSub = 'basic';
+        subs.forEach(([id, lbl]) => { const b = document.createElement('button'); b.className = `sub-pill ${state.inspSub===id?'active':''}`; b.textContent = lbl; b.onclick = () => { state.inspSub = id; renderInspector(); }; pillsEl.appendChild(b); });
+        if (state.inspSub === 'basic') {
+          body.innerHTML = `<div class="sec-head"><span>Audio Basic</span><button class="btn-ui" id="btnSepAud" style="height:22px;font-size:10.5px;">Separate Audio → A1</button></div>`;
+          body.querySelector('#btnSepAud').onclick = () => {
+            const w = makeSynthWav('whoosh');
+            addClip({ type:'audio', name:`${c.name} (Audio)`, url: c.type==='video'?c.url:w.url, duration:c.duration }, 'A1', c.startTime);
+            c.volume = 0; toast('Separated audio onto A1');
+          };
+          body.appendChild(makeSlider('Volume', c.volume??100, 0, 200, 1, '%', 100, (v)=>{ c.volume=v; syncMediaPlayback(); }));
+          body.appendChild(makeSlider('Fade in', c.fadeIn||0, 0, 5, 0.1, 's', 0, (v)=>c.fadeIn=v));
+          body.appendChild(makeSlider('Fade out', c.fadeOut||0, 0, 5, 0.1, 's', 0, (v)=>c.fadeOut=v));
+          [['Normalize loudness','normLoud'],['Enhance voice','enhVoice'],['Reduce noise (afftdn)','noiseReduce']].forEach(([lbl, key]) => {
+            const r = document.createElement('div'); r.className='prop-line'; r.style.justifyContent='space-between';
+            r.innerHTML=`<span>${lbl}</span><button class="toggle-switch ${c[key]?'':'off'}"></button>`;
+            r.querySelector('button').onclick=()=>{ c[key]=!c[key]; renderInspector(); }; body.appendChild(r);
+          });
+          const ch = document.createElement('div'); ch.className='prop-line';
+          ch.innerHTML = `<span class="prop-lbl">Vocal channel</span><select class="cc-inp" style="flex:1;"><option>Stereo</option><option>Mono</option><option>Fill Left</option><option>Fill Right</option></select>`;
+          body.appendChild(ch);
+        } else {
+          body.innerHTML = `<div class="sec-head"><span>Voice Changer</span></div><div class="grid-2">${['None','Deep','High / Chipmunk','Robot','Echo','Megaphone','Mic Hog'].map((v)=>`<button class="btn-ui ${c.voiceChar===v?'active':''}" data-vc="${v}">${v}</button>`).join('')}</div>`;
+          body.querySelectorAll('[data-vc]').forEach((b)=>b.onclick=()=>{ c.voiceChar=b.dataset.vc; toast(`Voice: ${c.voiceChar}`); renderInspector(); });
+        }
       } else if (state.inspTab === 'speed') {
-        body.innerHTML = `<div class="sec-head"><span>Speed (setpts / atempo)</span></div>`;
-        body.appendChild(makeSlider('Rate', c.speed||1, 0.2, 5, 0.1, 'x', 1, (v)=>{ c.speed=v; syncMediaPlayback(); renderTimeline(); }));
+        const subs = [['std','Standard'],['curve','Curve'],['vel','Velocity']];
+        if (!subs.some((s)=>s[0]===state.inspSub)) state.inspSub = 'std';
+        subs.forEach(([id, lbl]) => { const b = document.createElement('button'); b.className = `sub-pill ${state.inspSub===id?'active':''}`; b.textContent = lbl; b.onclick = () => { state.inspSub = id; renderInspector(); }; pillsEl.appendChild(b); });
+        if (state.inspSub === 'std') {
+          body.innerHTML = `<div class="sec-head"><span>Standard Speed</span></div>`;
+          body.appendChild(makeSlider('Speed', c.speed||1, 0.1, 10, 0.1, 'x', 1, (v)=>{ c.speed=v; syncMediaPlayback(); renderTimeline(); }));
+          body.appendChild(makeSlider('Duration', c.duration, 0.5, 60, 0.1, 's', 4, (v)=>{ c.duration=v; if(c.track==='V1'&&state.magnet)applyMagnet(); renderTimeline(); }));
+        } else if (state.inspSub === 'curve') {
+          body.innerHTML = `<div class="sec-head"><span>Speed Curve</span></div><div class="grid-2">${['None','One touch','Hero','Bullet','Jump cut','Fade in','Fade out'].map((cv)=>`<button class="btn-ui ${c.speedCurve===cv?'active':''}" data-cv="${cv}">${cv}</button>`).join('')}</div>`;
+          body.querySelectorAll('[data-cv]').forEach((b)=>b.onclick=()=>{ c.speedCurve=b.dataset.cv; toast(`Curve: ${c.speedCurve}`); renderInspector(); });
+        } else {
+          body.innerHTML = `<div class="sec-head"><span>Auto Velocity</span></div>`;
+          body.appendChild(makeSlider('Beat Intensity', c.velocity||50, 0, 100, 1, '%', 50, (v)=>c.velocity=v));
+        }
       } else if (state.inspTab === 'anim') {
-        body.innerHTML = `<div class="sec-head"><span>In Animation</span></div><div class="grid-2">${[['none','None'],['fade','Fade In'],['zoom','Zoom In'],['slideUp','Slide Up'],['spin','Spin In']].map(([id,l])=>`<button class="btn-ui ${c.animIn===id?'active':''}" data-in="${id}">${l}</button>`).join('')}</div>`;
-        body.querySelectorAll('[data-in]').forEach((b)=>b.onclick=()=>{ c.animIn=b.dataset.in; state.playhead=c.startTime+0.2; renderInspector(); renderFrame(); });
-        body.appendChild(makeSlider('In Dur', c.animInDur||0.5, 0.1, 3, 0.1, 's', 0.5, (v)=>c.animInDur=v));
-        const oH = document.createElement('div'); oH.innerHTML = `<div class="sec-head" style="margin-top:6px;"><span>Combo</span></div><div class="grid-2">${[['none','None'],['pulse','Pulse'],['kenburns','Ken Burns']].map(([id,l])=>`<button class="btn-ui ${c.animCombo===id?'active':''}" data-cb="${id}">${l}</button>`).join('')}</div>`;
-        oH.querySelectorAll('[data-cb]').forEach((b)=>b.onclick=()=>{ c.animCombo=b.dataset.cb; renderInspector(); renderFrame(); });
-        body.appendChild(oH);
+        const subs = [['in','In'],['out','Out'],['combo','Combo']];
+        if (!subs.some((s)=>s[0]===state.inspSub)) state.inspSub = 'in';
+        subs.forEach(([id, lbl]) => { const b = document.createElement('button'); b.className = `sub-pill ${state.inspSub===id?'active':''}`; b.textContent = lbl; b.onclick = () => { state.inspSub = id; renderInspector(); }; pillsEl.appendChild(b); });
+        if (state.inspSub === 'in') {
+          body.innerHTML = `<div class="grid-2">${[['none','None'],['fade','Fade In'],['zoom','Zoom In'],['slideUp','Slide Up'],['spin','Spin In']].map(([id,l])=>`<button class="btn-ui ${c.animIn===id?'active':''}" data-in="${id}">${l}</button>`).join('')}</div>`;
+          body.querySelectorAll('[data-in]').forEach((b)=>b.onclick=()=>{ c.animIn=b.dataset.in; state.playhead=c.startTime+0.2; renderInspector(); renderFrame(); });
+          body.appendChild(makeSlider('In Dur', c.animInDur||0.5, 0.1, 3, 0.1, 's', 0.5, (v)=>c.animInDur=v));
+        } else if (state.inspSub === 'out') {
+          body.innerHTML = `<div class="grid-2">${[['none','None'],['fade','Fade Out'],['zoom','Zoom Out']].map(([id,l])=>`<button class="btn-ui ${c.animOut===id?'active':''}" data-out="${id}">${l}</button>`).join('')}</div>`;
+          body.querySelectorAll('[data-out]').forEach((b)=>b.onclick=()=>{ c.animOut=b.dataset.out; renderInspector(); renderFrame(); });
+        } else {
+          body.innerHTML = `<div class="grid-2">${[['none','None'],['pulse','Pulse'],['kenburns','Ken Burns']].map(([id,l])=>`<button class="btn-ui ${c.animCombo===id?'active':''}" data-cb="${id}">${l}</button>`).join('')}</div>`;
+          body.querySelectorAll('[data-cb]').forEach((b)=>b.onclick=()=>{ c.animCombo=b.dataset.cb; renderInspector(); renderFrame(); });
+        }
       } else if (state.inspTab === 'adjust') {
-        c.adj = c.adj || { brightness:100, contrast:100, saturation:100, hue:0, vignette:0 };
-        body.innerHTML = `<div class="sec-head"><span>FFmpeg Color Adjust</span></div>`;
-        body.appendChild(makeSlider('Brightness', c.adj.brightness, 30, 170, 1, '%', 100, (v)=>c.adj.brightness=v));
-        body.appendChild(makeSlider('Contrast', c.adj.contrast, 30, 170, 1, '%', 100, (v)=>c.adj.contrast=v));
-        body.appendChild(makeSlider('Saturation', c.adj.saturation, 0, 200, 1, '%', 100, (v)=>c.adj.saturation=v));
-        body.appendChild(makeSlider('Temp / Hue', c.adj.hue, -180, 180, 1, '°', 0, (v)=>c.adj.hue=v));
-        body.appendChild(makeSlider('Vignette', c.adj.vignette||0, 0, 100, 1, '%', 0, (v)=>c.adj.vignette=v));
-      }
-      if (c.type === 'text') {
-        const te = document.createElement('div'); te.innerHTML = `<div class="sec-head" style="margin-top:6px;"><span>Text</span></div><textarea id="tEd" class="cc-inp" style="height:48px;padding:6px;">${c.text}</textarea>`;
-        te.querySelector('#tEd').oninput = (e) => { c.text = e.target.value; renderTimeline(); renderFrame(); };
-        body.appendChild(te);
+        c.adj = c.adj || { brightness:100, contrast:100, saturation:100, hue:0, vignette:0, temp:0, tint:0, exposure:0, highlight:0, shadow:0, whites:0, blacks:0, brilliance:0, sharpen:0, clarity:0, fade:0 };
+        body.innerHTML = `<div class="sec-head"><span>Color & Light</span><button class="btn-ui" id="btnAutoAdj" style="height:22px;font-size:10.5px;">✨ Auto Adjust</button></div>`;
+        body.querySelector('#btnAutoAdj').onclick = () => { c.adj.brightness=105; c.adj.contrast=112; c.adj.saturation=115; renderInspector(); renderFrame(); toast('Auto adjusted'); };
+        [['Temp','temp',-50,50,0],['Tint','tint',-50,50,0],['Saturation','saturation',0,200,100],['Brightness','brightness',30,170,100],['Exposure','exposure',-50,50,0],['Contrast','contrast',30,170,100],['Highlight','highlight',-50,50,0],['Shadow','shadow',-50,50,0],['Whites','whites',-50,50,0],['Blacks','blacks',-50,50,0],['Brilliance','brilliance',-50,50,0]].forEach(([lbl,k,mn,mx,df]) => {
+          body.appendChild(makeSlider(lbl, c.adj[k]??df, mn, mx, 1, '', df, (v)=>c.adj[k]=v));
+        });
+        const effH = document.createElement('div'); effH.className='sec-head'; effH.textContent='Effects'; body.appendChild(effH);
+        [['Sharpen','sharpen',0,100,0],['Clarity','clarity',0,100,0],['Fade','fade',0,100,0],['Vignette','vignette',0,100,0]].forEach(([lbl,k,mn,mx,df]) => {
+          body.appendChild(makeSlider(lbl, c.adj[k]??df, mn, mx, 1, '%', df, (v)=>c.adj[k]=v));
+        });
       }
     }
 
@@ -1411,8 +1526,19 @@
     });
 
     tlScroll.addEventListener('wheel', (e) => {
-      if (e.ctrlKey || e.metaKey) { e.preventDefault(); state.pxPerSec = Math.max(8, Math.min(700, state.pxPerSec + (e.deltaY<0?25:-25))); document.getElementById('zSlider').value = state.pxPerSec; renderTimeline(); }
-      else tlScroll.scrollLeft += e.deltaY + e.deltaX;
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        state.pxPerSec = Math.max(8, Math.min(700, state.pxPerSec + (e.deltaY < 0 ? 25 : -25)));
+        document.getElementById('zSlider').value = state.pxPerSec;
+        renderTimeline();
+      } else if (Math.abs(e.deltaX) > 0) {
+        e.preventDefault();
+        tlScroll.scrollLeft += e.deltaX;
+      } else if (e.shiftKey) {
+        e.preventDefault();
+        tlScroll.scrollLeft += e.deltaY;
+      }
+      // Normal vertical wheel (deltaY without Shift/Ctrl) naturally scrolls .tl-body vertically without moving horizontally!
     }, { passive: false });
 
     document.getElementById('btnPlay').onclick = () => {

@@ -674,12 +674,16 @@
   </div>
 
   <div id="hfModal" class="modal hidden"><div class="modal-card" style="width:640px;"><div class="modal-head"><h3 id="hfTitle">⚡ EditQuik — HyperFrames / FFmpeg</h3><button id="btnCloseHf" class="btn-ui">✕</button></div><pre id="hfPre" class="cc-pre"></pre></div></div>
-  <div id="scModal" class="modal hidden"><div class="modal-card"><div class="modal-head"><h3>⌨ EditQuik Shortcuts</h3><button id="btnCloseSc" class="btn-ui">✕</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px;line-height:1.6;">
-    <div><b>Double Click Media</b>: Add to Timeline</div><div><b>Drag Clip → Media</b>: Remove from Timeline</div>
-    <div><b>Space</b>: Play / Pause</div><div><b>← / →</b>: Step 1 Frame</div>
-    <div><b>Ctrl+B / C</b>: Split</div><div><b>Q / W</b>: Trim Left / Right</div>
-    <div><b>Hold Left Click</b>: Scrub Timeline</div><div><b>Ctrl+Scroll</b>: Zoom to Frame Level</div>
-    <div><b>P / N / L</b>: Magnet / Snap / Linkage</div><div><b>Del</b>: Delete Clip</div>
+  <div id="scModal" class="modal hidden"><div class="modal-card" style="width:620px;"><div class="modal-head"><h3>EditQuik — CapCut Desktop Shortcuts</h3><button id="btnCloseSc" class="btn-ui">✕</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;font-size:11px;line-height:1.55;">
+    <div><b>Ctrl+B</b> (Cmd+B): Split clip at playhead</div><div><b>Ctrl+Shift+B</b>: Split ALL tracks at playhead</div>
+    <div><b>A / B</b>: Select Mode / Blade Split Mode</div><div><b>Q / W</b>: Trim Left / Right of playhead</div>
+    <div><b>Ctrl+C / Ctrl+X / Ctrl+V</b>: Copy / Cut / Paste clip</div><div><b>Del / Backspace</b>: Delete selected clip</div>
+    <div><b>Ctrl+Z / Ctrl+Shift+Z</b>: Undo / Redo</div><div><b>Ctrl+I</b>: Import media to top-left bin</div>
+    <div><b>Space</b>: Play / Pause</div><div><b>← / →</b>: Previous / Next Frame</div>
+    <div><b>↑ / ↓</b>: Jump to Previous / Next Cut</div><div><b>Home / End</b>: Jump to Start / End</div>
+    <div><b>Shift+Z</b>: Fit Timeline to Window</div><div><b>Ctrl + Scroll</b>: Zoom Timeline at Playhead</div>
+    <div><b>P / N / L</b>: Magnet / Snap / Linkage</div><div><b>V</b>: Enable / Disable (Hide) clip</div>
+    <div><b>Ctrl+Shift+F</b>: Fullscreen Preview</div><div><b>Scroll over Monitor</b>: Zoom Monitor & Rulers</div>
   </div></div></div>
   <div id="aiModal" class="modal hidden"><div class="modal-card"><div class="modal-head"><h3>🤖 EditQuik Pilot — RAG 10-Step AI Editor</h3><button id="btnCloseAi" class="btn-ui">✕</button></div>
     <textarea id="aiPr" class="cc-inp" style="height:56px;padding:6px 8px;">12s vertical highlight reel with input footage, Openverse music & whoosh SFX, Whisper captions</textarea>
@@ -877,7 +881,7 @@
       if (cache.has(c.url)) return cache.get(c.url);
       if (c.type === 'video') {
         const v = document.createElement('video'); v.src = c.url; v.muted = true; v.playsInline = true; v.preload = 'auto';
-        v.onloadeddata = renderFrame; const e = { type:'video', el:v }; cache.set(c.url, e); return e;
+        v.onloadeddata = renderFrame; v.onseeked = renderFrame; const e = { type:'video', el:v }; cache.set(c.url, e); return e;
       }
       const im = new Image(); im.crossOrigin = 'anonymous'; im.src = c.url; im.onload = renderFrame;
       const e = { type:'image', el:im }; cache.set(c.url, e); return e;
@@ -907,17 +911,17 @@
         if (!ac.url) continue;
         let el = cache.get('aud_' + ac.id);
         if (!el) { el = new Audio(ac.url); el.preload = 'auto'; cache.set('aud_' + ac.id, el); }
-        el.muted = state.trackMeta[ac.track]?.m || false;
+        el.muted = state.trackMeta[ac.track]?.m || ac.disabled || false;
         const localT = Math.max(0, t - ac.startTime), remT = Math.max(0, ac.startTime + ac.duration - t);
         let vol = ((ac.volume ?? 100) / 100) * (ac.normLoud ? 1.25 : 1) * (ac.enhVoice ? 1.15 : 1);
         if (ac.fadeIn > 0 && localT < ac.fadeIn) vol *= localT / ac.fadeIn;
         if (ac.fadeOut > 0 && remT < ac.fadeOut) vol *= remT / ac.fadeOut;
         el.volume = Math.max(0, Math.min(1, vol));
         el.playbackRate = Math.max(0.25, Math.min(4, (ac.speed || 1) * getCurveMult(ac, localT) * vcRate(ac.voiceChar)));
-        const active = state.isPlaying && t >= ac.startTime && t < ac.startTime + ac.duration;
+        const active = state.isPlaying && !ac.disabled && t >= ac.startTime && t < ac.startTime + ac.duration;
         if (active) {
-          const lt = Math.max(0, (t - ac.startTime + (ac.trimStart || 0)) * (ac.speed || 1));
-          if (Math.abs(el.currentTime - lt) > 0.28) el.currentTime = lt;
+          const lt = Math.max(0, (ac.trimStart || 0) + (t - ac.startTime) * (ac.speed || 1));
+          if (Math.abs(el.currentTime - lt) > 0.25) el.currentTime = lt;
           if (el.paused) el.play().catch(() => {});
         } else if (!el.paused) el.pause();
       }
@@ -930,17 +934,17 @@
         if (vc.fadeOut > 0 && remT < vc.fadeOut) vol *= remT / vc.fadeOut;
         v.volume = Math.max(0, Math.min(1, vol));
         v.playbackRate = Math.max(0.25, Math.min(4, (vc.speed || 1) * getCurveMult(vc, localT) * vcRate(vc.voiceChar)));
-        v.muted = state.trackMeta[vc.track]?.m || (vc.volume === 0);
-        const active = state.isPlaying && t >= vc.startTime && t < vc.startTime + vc.duration;
+        v.muted = state.trackMeta[vc.track]?.m || vc.disabled || (vc.volume === 0);
+        const active = state.isPlaying && !vc.disabled && t >= vc.startTime && t < vc.startTime + vc.duration;
         if (active) {
-          const lt = Math.max(0, (t - vc.startTime + (vc.trimStart || 0)) * (vc.speed || 1));
-          if (Math.abs(v.currentTime - lt) > 0.35) v.currentTime = lt;
+          const lt = Math.max(0, (vc.trimStart || 0) + (t - vc.startTime) * (vc.speed || 1));
+          if (Math.abs(v.currentTime - lt) > 0.3) v.currentTime = lt;
           if (v.paused) v.play().catch(() => {});
         } else {
           if (!v.paused) v.pause();
           if (!state.isPlaying && t >= vc.startTime && t < vc.startTime + vc.duration) {
-            const lt = Math.max(0, (t - vc.startTime + (vc.trimStart || 0)) * (vc.speed || 1));
-            if (Math.abs(v.currentTime - lt) > 0.08) v.currentTime = lt;
+            const lt = Math.max(0, (vc.trimStart || 0) + (t - vc.startTime) * (vc.speed || 1));
+            if (Math.abs(v.currentTime - lt) > 0.02) v.currentTime = lt;
           }
         }
       }
@@ -1029,7 +1033,7 @@
       const videoTracks = ['V1', ...state.trackOrder.filter((n) => n !== 'V1' && state.trackMeta[n]?.kind === 'video').reverse()];
       for (const trk of videoTracks) {
         if (state.trackMeta[trk]?.h) continue;
-        for (const c of state.clips.filter((x) => x.track === trk && t >= x.startTime && t < x.startTime + x.duration)) {
+        for (const c of state.clips.filter((x) => !x.disabled && x.track === trk && t >= x.startTime && t < x.startTime + x.duration)) {
           const e = getEl(c); if (!e) continue;
           const el = e.el;
           if (e.type === 'video' && el.readyState < 2) continue;
@@ -1142,7 +1146,7 @@
 
       for (const trk of state.trackOrder.filter((n) => state.trackMeta[n]?.kind === 'text')) {
         if (state.trackMeta[trk]?.h) continue;
-        for (const tc of state.clips.filter((x) => x.track === trk && t >= x.startTime && t < x.startTime + x.duration)) {
+        for (const tc of state.clips.filter((x) => !x.disabled && x.track === trk && t >= x.startTime && t < x.startTime + x.duration)) {
           const localT = t - tc.startTime;
           const tkf = evalKeyframes(tc, localT);
           const motX = tc.trackingMode === 'motion' ? Math.sin(t * 2.2) * 18 : 0;
@@ -1459,8 +1463,20 @@
           };
           window.addEventListener('mousemove', onM); window.addEventListener('mouseup', onU);
         };
-        lh.onmousedown = (e) => { e.stopPropagation(); pushH(); const sx = e.clientX, os = c.startTime, oe = c.startTime+c.duration; const onM = (ev) => { c.startTime = Number(Math.min(oe-0.4, Math.max(0, os+(ev.clientX-sx)/state.pxPerSec)).toFixed(2)); c.duration = Number((oe-c.startTime).toFixed(2)); renderAll(); }; const onU = () => { window.removeEventListener('mousemove',onM); window.removeEventListener('mouseup',onU); }; window.addEventListener('mousemove',onM); window.addEventListener('mouseup',onU); };
-        rh.onmousedown = (e) => { e.stopPropagation(); pushH(); const sx = e.clientX, od = c.duration; const onM = (ev) => { c.duration = Math.max(0.4, Number((od+(ev.clientX-sx)/state.pxPerSec).toFixed(2))); if (c.track==='V1'&&state.magnet) applyMagnet(); renderAll(); }; const onU = () => { window.removeEventListener('mousemove',onM); window.removeEventListener('mouseup',onU); }; window.addEventListener('mousemove',onM); window.addEventListener('mouseup',onU); };
+        lh.onmousedown = (e) => {
+          e.stopPropagation(); pushH();
+          const sx = e.clientX, os = c.startTime, oe = c.startTime+c.duration, ot = c.trimStart||0;
+          const onM = (ev) => {
+            const ns = Number(Math.min(oe-0.4, Math.max(0, os+(ev.clientX-sx)/state.pxPerSec)).toFixed(2));
+            c.trimStart = Math.max(0, Number((ot + (ns - os) * (c.speed || 1)).toFixed(3)));
+            c.startTime = ns;
+            c.duration = Number((oe - ns).toFixed(2));
+            syncMediaPlayback(); renderAll();
+          };
+          const onU = () => { window.removeEventListener('mousemove',onM); window.removeEventListener('mouseup',onU); };
+          window.addEventListener('mousemove',onM); window.addEventListener('mouseup',onU);
+        };
+        rh.onmousedown = (e) => { e.stopPropagation(); pushH(); const sx = e.clientX, od = c.duration; const onM = (ev) => { c.duration = Math.max(0.4, Number((od+(ev.clientX-sx)/state.pxPerSec).toFixed(2))); if (c.track==='V1'&&state.magnet) applyMagnet(); syncMediaPlayback(); renderAll(); }; const onU = () => { window.removeEventListener('mousemove',onM); window.removeEventListener('mouseup',onU); }; window.addEventListener('mousemove',onM); window.addEventListener('mouseup',onU); };
         lane.appendChild(el);
       }
 
@@ -1486,13 +1502,40 @@
       tlCanvas.onmousedown = (e) => { if (!e.target.closest('.clip') && !e.target.closest('.cover-btn')) startScrub(e); };
     }
 
+    function splitClipObj(c, t) {
+      const ld = Number((t - c.startTime).toFixed(2)), rd = Number((c.duration - ld).toFixed(2));
+      const oldKfs = (c.keyframes || []).slice();
+      c.duration = ld;
+      c.keyframes = oldKfs.filter((k) => k.time <= ld);
+      const rc = JSON.parse(JSON.stringify(c));
+      rc.id = uid();
+      rc.startTime = Number(t.toFixed(2));
+      rc.duration = rd;
+      rc.trimStart = Number(((c.trimStart || 0) + ld * (c.speed || 1)).toFixed(3));
+      rc.keyframes = oldKfs.filter((k) => k.time > ld).map((k) => ({ ...k, time: Number((k.time - ld).toFixed(2)) }));
+      state.clips.push(rc);
+      return rc;
+    }
+
     function splitAt(t, cid = null) {
       const c = (cid && state.clips.find((x)=>x.id===cid && t>x.startTime+0.15 && t<x.startTime+x.duration-0.15)) ||
-                state.clips.find((x)=>x.id===state.selectedId && t>x.startTime+0.15 && t<x.startTime+x.duration-0.15);
-      if (!c) return toast('Place playhead inside selected clip');
-      pushH(); const ld = Number((t-c.startTime).toFixed(2)), rd = Number((c.duration-ld).toFixed(2));
-      c.duration = ld; const rc = JSON.parse(JSON.stringify(c)); rc.id = uid(); rc.startTime = Number(t.toFixed(2)); rc.duration = rd;
-      state.clips.push(rc); state.selectedId = rc.id; renderAll(); toast('Split clip');
+                state.clips.find((x)=>x.id===state.selectedId && t>x.startTime+0.15 && t<x.startTime+x.duration-0.15) ||
+                state.clips.find((x)=>t>x.startTime+0.15 && t<x.startTime+x.duration-0.15);
+      if (!c) return toast('Place playhead inside a clip');
+      pushH();
+      const rc = splitClipObj(c, t);
+      state.selectedId = rc.id;
+      syncMediaPlayback(); renderAll(); toast('Split clip');
+    }
+
+    function splitAllAt(t) {
+      const targets = state.clips.filter((x) => !state.trackMeta[x.track]?.l && t > x.startTime + 0.15 && t < x.startTime + x.duration - 0.15);
+      if (!targets.length) return toast('No unlocked clips under playhead');
+      pushH();
+      let last = null;
+      targets.forEach((c) => { last = splitClipObj(c, t); });
+      if (last) state.selectedId = last.id;
+      syncMediaPlayback(); renderAll(); toast(`Split ${targets.length} track(s)`);
     }
 
     const SUBS = {
@@ -1514,8 +1557,10 @@
         state.inputMedia.unshift(it);
         if (type === 'video' || type === 'audio') {
           const probe = document.createElement(type); probe.src = url;
-          probe.onloadedmetadata = () => { it.duration = Math.max(1, Number((probe.duration || 5).toFixed(2))); renderLeft(); addClip(it); };
-        } else { renderLeft(); addClip(it); }
+          probe.onloadedmetadata = () => { it.duration = Math.max(1, Number((probe.duration || 5).toFixed(2))); renderLeft(); };
+        }
+        renderLeft();
+        toast(`Imported "${f.name}" to Media (double-click or drag to timeline)`);
       }
     }
 
@@ -2274,8 +2319,8 @@
     document.getElementById('btnModeSel').onclick = (e) => { state.mode = state.mode==='select'?'blade':'select'; e.currentTarget.classList.toggle('active', state.mode==='blade'); toast(state.mode==='blade'?'Blade Split Mode (B)':'Select Mode (A)'); };
     document.getElementById('btnUndo').onclick = undo; document.getElementById('btnRedo').onclick = redo;
     document.getElementById('btnSplit').onclick = () => splitAt(state.playhead);
-    document.getElementById('btnTrimL').onclick = () => { const c = state.clips.find((x)=>x.id===state.selectedId); if(c && state.playhead>c.startTime && state.playhead<c.startTime+c.duration){ pushH(); c.duration = Number((c.startTime+c.duration-state.playhead).toFixed(2)); c.startTime = Number(state.playhead.toFixed(2)); if(c.track==='V1'&&state.magnet) applyMagnet(); renderAll(); } };
-    document.getElementById('btnTrimR').onclick = () => { const c = state.clips.find((x)=>x.id===state.selectedId); if(c && state.playhead>c.startTime && state.playhead<c.startTime+c.duration){ pushH(); c.duration = Number((state.playhead-c.startTime).toFixed(2)); if(c.track==='V1'&&state.magnet) applyMagnet(); renderAll(); } };
+    document.getElementById('btnTrimL').onclick = () => { const c = state.clips.find((x)=>x.id===state.selectedId) || state.clips.find((x)=>state.playhead>x.startTime&&state.playhead<x.startTime+x.duration); if(c && state.playhead>c.startTime && state.playhead<c.startTime+c.duration){ pushH(); const dt = Number((state.playhead-c.startTime).toFixed(2)); c.trimStart = Number(((c.trimStart||0) + dt * (c.speed||1)).toFixed(3)); c.duration = Number((c.startTime+c.duration-state.playhead).toFixed(2)); c.startTime = Number(state.playhead.toFixed(2)); if(c.track==='V1'&&state.magnet) applyMagnet(); syncMediaPlayback(); renderAll(); toast('Trimmed Left (Q)'); } };
+    document.getElementById('btnTrimR').onclick = () => { const c = state.clips.find((x)=>x.id===state.selectedId) || state.clips.find((x)=>state.playhead>x.startTime&&state.playhead<x.startTime+x.duration); if(c && state.playhead>c.startTime && state.playhead<c.startTime+c.duration){ pushH(); c.duration = Number((state.playhead-c.startTime).toFixed(2)); if(c.track==='V1'&&state.magnet) applyMagnet(); syncMediaPlayback(); renderAll(); toast('Trimmed Right (W)'); } };
     document.getElementById('btnDel').onclick = () => { if(!state.selectedId) return; pushH(); state.clips = state.clips.filter((c)=>c.id!==state.selectedId); state.selectedId=null; if(state.magnet) applyMagnet(); renderAll(); };
     document.getElementById('btnMarker').onclick = () => { const c = state.clips.find((x)=>x.id===state.selectedId); if(c) toggleKeyframe(c); else toast('Select a clip to add marker/keyframe'); };
     document.getElementById('btnMagnet').onclick = (e) => { state.magnet=!state.magnet; e.currentTarget.classList.toggle('active',state.magnet); if(state.magnet){applyMagnet();} renderAll(); };
@@ -2571,22 +2616,61 @@
       requestAnimationFrame(step);
     };
 
+    let clipClipboard = null;
     window.addEventListener('keydown', (e) => {
       if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) return;
-      const k = e.key.toLowerCase();
+      const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
       if (e.code === 'Space') { e.preventDefault(); document.getElementById('btnPlay').click(); }
-      else if ((e.ctrlKey||e.metaKey) && k==='b') { e.preventDefault(); splitAt(state.playhead); }
-      else if (k==='c' && !e.ctrlKey) splitAt(state.playhead);
-      else if (k==='q') document.getElementById('btnTrimL').click();
-      else if (k==='w') document.getElementById('btnTrimR').click();
-      else if (e.key==='Delete' || e.key==='Backspace') document.getElementById('btnDel').click();
-      else if ((e.ctrlKey||e.metaKey) && k==='z') { e.preventDefault(); undo(); }
-      else if ((e.ctrlKey||e.metaKey) && k==='y') { e.preventDefault(); redo(); }
-      else if (k==='p') document.getElementById('btnMagnet').click();
-      else if (k==='n') document.getElementById('btnSnap').click();
-      else if (k==='l') document.getElementById('btnLinkage').click();
-      else if (e.key==='ArrowLeft') { state.playhead = Math.max(0, state.playhead - 1/state.fps); syncMediaPlayback(); renderFrame(); }
-      else if (e.key==='ArrowRight') { state.playhead += 1/state.fps; syncMediaPlayback(); renderFrame(); }
+      else if (mod && e.shiftKey && k === 'b') { e.preventDefault(); splitAllAt(state.playhead); }
+      else if (mod && k === 'b') { e.preventDefault(); splitAt(state.playhead); }
+      else if (mod && e.shiftKey && k === 'z') { e.preventDefault(); redo(); }
+      else if (mod && k === 'z') { e.preventDefault(); undo(); }
+      else if (mod && k === 'y') { e.preventDefault(); redo(); }
+      else if (mod && k === 'c') {
+        const c = state.clips.find((x) => x.id === state.selectedId);
+        if (c) { e.preventDefault(); clipClipboard = JSON.parse(JSON.stringify(c)); toast(`Copied "${c.name}"`); }
+      }
+      else if (mod && k === 'x') {
+        const c = state.clips.find((x) => x.id === state.selectedId);
+        if (c) { e.preventDefault(); clipClipboard = JSON.parse(JSON.stringify(c)); document.getElementById('btnDel').click(); toast(`Cut "${c.name}"`); }
+      }
+      else if (mod && k === 'v') {
+        if (clipClipboard) {
+          e.preventDefault(); pushH();
+          const p = JSON.parse(JSON.stringify(clipClipboard));
+          p.id = uid(); p.startTime = Number(state.playhead.toFixed(2));
+          state.clips.push(p); state.selectedId = p.id;
+          if (p.track === 'V1' && state.magnet) applyMagnet();
+          renderAll(); toast(`Pasted "${p.name}"`);
+        }
+      }
+      else if (mod && k === 'i') { e.preventDefault(); document.getElementById('inUp')?.click(); }
+      else if (mod && e.shiftKey && k === 'f') { e.preventDefault(); canvas.requestFullscreen?.(); }
+      else if (mod && (e.key === '=' || e.key === '+')) { e.preventDefault(); setTimelineZoom(state.pxPerSec + 45); }
+      else if (mod && e.key === '-') { e.preventDefault(); setTimelineZoom(state.pxPerSec - 30); }
+      else if (e.shiftKey && k === 'z') { e.preventDefault(); document.getElementById('btnZFit').click(); }
+      else if (!mod && k === 'a') { state.mode = 'select'; document.getElementById('btnModeSel').classList.remove('active'); toast('Select Mode (A)'); }
+      else if (!mod && k === 'b') { state.mode = 'blade'; document.getElementById('btnModeSel').classList.add('active'); toast('Blade Split Mode (B)'); }
+      else if (!mod && k === 'q') document.getElementById('btnTrimL').click();
+      else if (!mod && k === 'w') document.getElementById('btnTrimR').click();
+      else if (!mod && k === 'v') {
+        const c = state.clips.find((x) => x.id === state.selectedId);
+        if (c) { pushH(); c.disabled = !c.disabled; syncMediaPlayback(); renderAll(); toast(c.disabled ? 'Clip Disabled (V)' : 'Clip Enabled (V)'); }
+      }
+      else if (e.key === 'Delete' || e.key === 'Backspace') document.getElementById('btnDel').click();
+      else if (!mod && k === 'p') document.getElementById('btnMagnet').click();
+      else if (!mod && k === 'n') document.getElementById('btnSnap').click();
+      else if (!mod && k === 'l') document.getElementById('btnLinkage').click();
+      else if (e.key === 'ArrowLeft') { state.playhead = Math.max(0, state.playhead - 1/state.fps); syncMediaPlayback(); renderFrame(); }
+      else if (e.key === 'ArrowRight') { state.playhead += 1/state.fps; syncMediaPlayback(); renderFrame(); }
+      else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        const cuts = Array.from(new Set([0, ...state.clips.flatMap((c) => [c.startTime, Number((c.startTime + c.duration).toFixed(2))])])).sort((a, b) => a - b);
+        const target = e.key === 'ArrowUp' ? cuts.filter((x) => x < state.playhead - 0.02).pop() : cuts.find((x) => x > state.playhead + 0.02);
+        if (target !== undefined) { state.playhead = target; syncMediaPlayback(); renderFrame(); }
+      }
+      else if (e.key === 'Home') { state.playhead = 0; syncMediaPlayback(); renderFrame(); }
+      else if (e.key === 'End') { state.playhead = state.clips.reduce((m, c) => Math.max(m, c.startTime + c.duration), 0); syncMediaPlayback(); renderFrame(); }
     });
 
     window.addEventListener('resize', () => { renderMonitorRulers(); renderGuides(); });

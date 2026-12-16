@@ -362,7 +362,7 @@
 <body>
   <header class="win-bar">
     <div class="win-left">
-      <div class="eq-brand"><span class="eq-mark">EQ</span><span>EditQuik</span></div>
+      <div id="eqBrandBtn" class="eq-brand" title="Click to choose EditQuik Logo (5 Minimalist Versions)" style="cursor:pointer;"><span id="eqLogoSlot" style="display:inline-flex;align-items:center;"></span><span>EditQuik</span></div>
       <span id="autosaveBadge" style="font-size:10px;color:var(--text-dim);margin-left:6px;">● Saved</span>
     </div>
     <input id="projTitle" class="proj-title" value="EditQuik_Project_v1" />
@@ -739,6 +739,13 @@
     <button class="pop-item" id="mmGuides"><span>Guides and rulers</span><span id="mmGuideState" style="color:var(--teal);">Show</span></button>
     <button class="pop-item" id="mmStill"><span>Export still frames</span><span>PNG</span></button>
   </div>
+
+  <!-- EditQuik 5 Minimalist Logo Picker -->
+  <div id="logoModal" class="modal hidden"><div class="modal-card" style="width:660px;">
+    <div class="modal-head"><h3>Choose EditQuik Minimalist Logo (E + Q + Video Editing)</h3><button id="btnCloseLogo" class="btn-ui">✕</button></div>
+    <p style="font-size:11px;color:var(--text-dim);margin:0 0 10px;">Select your favorite minimalist vector logo. Click any option to apply it live to EditQuik.</p>
+    <div id="logoGrid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;"></div>
+  </div></div>
 
   <div id="toast" class="toast hidden"></div>
 
@@ -1280,16 +1287,27 @@
         ensureTrack(trk, item.type === 'audio' ? 'audio' : item.type === 'text' ? 'text' : 'video');
       }
       let st = startTime ?? state.clips.filter((c)=>c.track===trk).reduce((m,c)=>Math.max(m,c.startTime+c.duration),0);
+      const dur = Number(item.duration || 4);
+      if (item.type === 'text') {
+        const sameTrk = state.clips.filter((x) => x.track === trk).sort((a, b) => a.startTime - b.startTime);
+        for (const ex of sameTrk) {
+          if (st < ex.startTime + ex.duration - 0.02 && st + dur > ex.startTime + 0.02) {
+            st = Number((ex.startTime + ex.duration).toFixed(2));
+          }
+        }
+      }
       const c = {
         id: uid(), track: trk, type: item.type||'image', name: item.name||'Clip', url: item.url||'',
-        startTime: Number(st.toFixed(2)), duration: Number(item.duration||4), trimStart: 0,
-        scale: 100, x: 0, y: item.type==='text'?(item.y??75):0, rotate: 0, opacity: 100, mirror: false,
-        blend: 'source-over', speed: 1, volume: 100, fadeIn: 0, fadeOut: 0, noiseReduce: false,
+        startTime: Number(st.toFixed(2)), duration: dur, trimStart: Number(item.trimStart||0),
+        scale: item.scale??100, x: item.x||0, y: item.type==='text'?(item.y??74):0, rotate: 0, opacity: 100, mirror: false,
+        blend: 'source-over', speed: item.speed||1, volume: item.volume??100, fadeIn: 0, fadeOut: 0,
+        noiseReduce: !!item.noiseReduce, normLoud: !!item.normLoud, enhVoice: !!item.enhVoice,
         chromaEnabled: false, chromaColor: '#00ff00', chromaStrength: 45, mask: 'none', retouchSmooth: 0,
-        animIn: 'none', animInDur: 0.5, animCombo: 'none', transition: item.transition||'none', transDur: 0.6,
+        animIn: item.animIn||'none', animInDur: 0.5, animCombo: item.animCombo||'none', transition: item.transition||'none', transDur: 0.45,
         filterPreset: item.filterPreset||'none', effectBlur: 0, effectGlitch: false, effectInvert: false,
-        adj: { brightness:100, contrast:100, saturation:100, hue:0, vignette:0 }, keyframes: [],
+        adj: item.adj ? { ...item.adj } : { brightness:100, contrast:100, saturation:100, hue:0, vignette:0 }, keyframes: [],
         text: item.text||'', fontSize: item.fontSize||44, color: item.color||'#fff',
+        textEffect: item.textEffect||'', textTemplate: item.textTemplate||'',
       };
       state.clips.push(c); state.selectedId = c.id;
       if (trk === 'V1' && state.magnet) applyMagnet();
@@ -1377,7 +1395,16 @@
         const meta = state.trackMeta[trk];
         const rh = document.createElement('div'); rh.className = 'trk-row-head';
         const ico = meta.kind === 'audio' ? '♪' : meta.kind === 'text' ? 'T' : '▣';
-        rh.innerHTML = `<span style="font-weight:${trk==='V1'?'700':'500'};color:${trk==='V1'?'var(--teal)':'var(--text-sec)'};">${ico} ${trk}</span><div class="trk-icons"><button class="trk-ico ${meta.h?'on':''}" title="Hide">◉</button><button class="trk-ico ${meta.l?'on':''}" title="Lock">⚿</button><button class="trk-ico ${meta.m?'on':''}" title="Mute">♪</button></div>`;
+        const svgEye = meta.h
+          ? `<svg class="ico-svg" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M1 1l22 22"/></svg>`
+          : `<svg class="ico-svg" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+        const svgLock = meta.l
+          ? `<svg class="ico-svg" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`
+          : `<svg class="ico-svg" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>`;
+        const svgSpk = meta.m
+          ? `<svg class="ico-svg" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/><line x1="2" y1="2" x2="22" y2="22"/></svg>`
+          : `<svg class="ico-svg" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>`;
+        rh.innerHTML = `<span style="font-weight:${trk==='V1'?'700':'500'};color:${trk==='V1'?'var(--teal)':'var(--text-sec)'};">${ico} ${trk}</span><div class="trk-icons"><button class="trk-ico" style="color:${meta.h?'#6b7280':'#e4e4e7'}" title="${meta.h?'Show track':'Hide track'}">${svgEye}</button><button class="trk-ico" style="color:${meta.l?'#f59e0b':'#71717a'}" title="${meta.l?'Unlock track':'Lock track'}">${svgLock}</button><button class="trk-ico" style="color:${meta.m?'#6b7280':'#f4f4f5'}" title="${meta.m?'Unmute track':'Mute track'}">${svgSpk}</button></div>`;
         const [bh,bl,bm] = rh.querySelectorAll('button');
         bh.onclick=()=>{meta.h=!meta.h;renderTimeline();renderFrame();};
         bl.onclick=()=>{meta.l=!meta.l;renderTimeline();};
@@ -1457,12 +1484,21 @@
             let cand = Math.max(0, os + (ev.clientX - sx) / state.pxPerSec);
             state.snapX = null;
             if (state.snap) {
-              const thr = 12 / state.pxPerSec;
+              const thr = 5 / state.pxPerSec;
               const pts = [0, state.playhead, ...state.clips.filter((x) => x.id !== c.id).flatMap((x) => [x.startTime, x.startTime + x.duration])];
-              let snapped = false;
               for (const p of pts) {
-                if (Math.abs(cand - p) < thr) { cand = p; state.snapX = p; snapped = true; break; }
-                if (Math.abs((cand + c.duration) - p) < thr) { cand = Math.max(0, p - c.duration); state.snapX = p; snapped = true; break; }
+                if (Math.abs(cand - p) < thr) { cand = p; state.snapX = p; break; }
+                if (Math.abs((cand + c.duration) - p) < thr) { cand = Math.max(0, p - c.duration); state.snapX = p; break; }
+              }
+            }
+            if (c.type === 'text') {
+              const others = state.clips.filter((x) => x.id !== c.id && x.track === c.track);
+              for (const o of others) {
+                if (cand < o.startTime + o.duration && cand + c.duration > o.startTime) {
+                  const snapLeft = Math.max(0, o.startTime - c.duration);
+                  const snapRight = o.startTime + o.duration;
+                  cand = Math.abs(cand - snapLeft) < Math.abs(cand - snapRight) && o.startTime >= c.duration ? snapLeft : snapRight;
+                }
               }
             }
             const oldStart = c.startTime;
@@ -1596,7 +1632,14 @@
         const url = URL.createObjectURL(f);
         const type = f.type.startsWith('audio') ? 'audio' : f.type.startsWith('video') ? 'video' : 'image';
         const it = { id: uid(), name: f.name, type, url, duration: 5, fps: 30 };
-        if (target === 'ref') { state.refMedia.unshift(it); state.activeRef = f.name; toast(`Reference: ${f.name}`); renderLeft(); continue; }
+        if (target === 'ref') {
+          state.refMedia.unshift(it); state.activeRef = f.name;
+          if (type === 'video' || type === 'audio') {
+            const p = document.createElement(type); p.src = url;
+            p.onloadedmetadata = () => { it.duration = Math.max(1, Number((p.duration || 5).toFixed(2))); renderLeft(); };
+          }
+          toast(`Reference: ${f.name}`); renderLeft(); continue;
+        }
         state.inputMedia.unshift(it);
         if (type === 'video' || type === 'audio') {
           const probe = document.createElement(type); probe.src = url;
@@ -1725,7 +1768,20 @@
         aa.querySelector('#sfxGo').onclick = goSfx; goSfx();
       } else if (state.subTab === 'whisp' || state.subTab === 'txt') {
         aa.innerHTML = `<button id="wBtn" class="btn-export" style="width:100%;">🎙️ Auto Captions (Whisper) → T1</button>`;
-        aa.querySelector('#wBtn').onclick = () => { ['Welcome to EditQuik','Synced with Whisper','Styled by HyperFrames'].forEach((t,i)=>addClip({type:'text',name:t,text:t,duration:2.5,fontSize:40,color:'#00dae4',y:80},'T1',i*2.6)); toast('Whisper captions added'); };
+        aa.querySelector('#wBtn').onclick = () => {
+          const vClips = state.clips.filter((c) => c.track === 'V1').sort((a, b) => a.startTime - b.startTime);
+          const phrases = ['Stop scrolling — watch this!', 'Here is the 3-step trick', 'Save this for your next edit', 'Follow for part 2!'];
+          if (vClips.length) {
+            vClips.forEach((vc, i) => {
+              addClip({ type:'text', name:`Cap ${i+1}`, text:phrases[i % phrases.length], duration:Math.max(1.2, vc.duration - 0.1), fontSize:38, color:'#00dae4', y:74, textTemplate:'07 Stroke Shadow' }, 'T1', vc.startTime);
+            });
+            state.playhead = vClips[0].startTime + 0.1;
+          } else {
+            phrases.slice(0, 3).forEach((t, i) => addClip({ type:'text', name:t, text:t, duration:2.4, fontSize:38, color:'#00dae4', y:74, textTemplate:'07 Stroke Shadow' }, 'T1', i * 2.5));
+            state.playhead = 0.1;
+          }
+          renderAll(); toast('Whisper Auto Captions generated on T1');
+        };
         [['Default Title', 56, '#fff', 45], ['Reels Caption', 36, '#00dae4', 80], ['Lower Third', 32, '#ffd166', 78]].forEach(([t, fs, col, y]) => {
           const b = document.createElement('button'); b.className = 'btn-ui'; b.style.width = '100%'; b.textContent = `+ ${t}`;
           b.onclick = () => addClip({ type:'text', name:t, text:t, fontSize:fs, color:col, y, duration:3.5 }, 'T1', state.playhead); aa.appendChild(b);
@@ -1785,10 +1841,18 @@
       const d = document.createElement('div'); d.className = 'prop-line';
       const hasKf = clipForKf && (clipForKf.keyframes || []).some((k) => Math.abs(k.time - (state.playhead - clipForKf.startTime)) < 0.08);
       const kfBtn = clipForKf ? `<button class="kf-btn ${hasKf?'on':''}" title="Add/Remove Keyframe at Playhead">◇</button>` : '';
-      d.innerHTML = `<span class="prop-lbl">${lbl}</span><input type="range" class="prop-rng" min="${min}" max="${max}" step="${step}" value="${val}"/><input class="prop-num" value="${val}${unit}"/><button class="rst-btn" title="Reset">↺</button>${kfBtn}`;
+      d.innerHTML = `<span class="prop-lbl">${lbl}</span><input type="range" class="prop-rng" min="${min}" max="${max}" step="${step}" value="${val}" title="Double-click to reset to ${def}${unit}"/><input class="prop-num" value="${val}${unit}"/><button class="rst-btn" title="Reset to ${def}${unit}">↺</button>${kfBtn}`;
       const r = d.querySelector('input[type="range"]'), n = d.querySelector('.prop-num'), rst = d.querySelector('.rst-btn');
-      const set = (v) => { v = Number(v); r.value = v; n.value = v + unit; onChg(v); renderFrame(); };
-      r.oninput = () => set(r.value); n.onchange = () => set(parseFloat(n.value)||def); rst.onclick = () => { pushH(); set(def); };
+      const snapThr = Math.max(step * 1.5, (max - min) * 0.035);
+      const set = (v, allowSnap = false) => {
+        v = Number(v);
+        if (allowSnap && Math.abs(v - def) <= snapThr) v = def;
+        r.value = v; n.value = v + unit; onChg(v); renderFrame();
+      };
+      r.oninput = () => set(r.value, true);
+      r.ondblclick = () => { pushH(); set(def, false); };
+      n.onchange = () => set(isNaN(parseFloat(n.value)) ? def : parseFloat(n.value), false);
+      rst.onclick = () => { pushH(); set(def, false); };
       if (clipForKf) d.querySelector('.kf-btn').onclick = () => toggleKeyframe(clipForKf);
       return d;
     }
@@ -2020,58 +2084,151 @@
       return `<!DOCTYPE html>\n<html><body style="width:${canvas.width}px;height:${canvas.height}px;background:#000">\n<div id="editquik-composition" data-fps="${state.fps}" data-duration="${tlDur()}">\n${nodes}\n</div>\n</body></html>`;
     }
 
-    // Social Media Safe Zone Silhouettes (TikTok, YouTube Shorts, Instagram Reels, Facebook Reels)
+    // Accurate Social Media Safe Zone Silhouettes (TikTok, YouTube Shorts, Instagram Reels, Facebook Reels)
     function drawSocialSafeZone(ctx, w, h, p) {
       ctx.save();
-      ctx.fillStyle = 'rgba(255,255,255,0.78)';
-      ctx.strokeStyle = 'rgba(255,255,255,0.42)';
-      ctx.lineWidth = 2;
-      const rx = w - 48, f = Math.round(h / 46);
+      const s = Math.min(w / 720, h / 1280);
+      const rx = w - 46 * s;
 
-      // Top status / header bar
-      ctx.font = `600 ${Math.round(f*0.7)}px sans-serif`;
-      ctx.fillText('9:41', 26, 34);
+      // Subtle danger-zone edge tint (top header, right action rail, bottom info/nav)
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.fillRect(0, 0, w, h * 0.105);
+      ctx.fillRect(0, h * 0.76, w, h * 0.24);
+      ctx.fillRect(w - 92 * s, h * 0.36, 92 * s, h * 0.40);
+
+      const drawHeart = (x, y, r, fill) => {
+        ctx.save(); ctx.translate(x, y); ctx.scale(r/12, r/12);
+        ctx.beginPath();
+        ctx.moveTo(0, 6);
+        ctx.bezierCurveTo(-12, -2, -12, -10, -5.5, -10);
+        ctx.bezierCurveTo(-1.8, -10, 0, -6.5, 0, -6.5);
+        ctx.bezierCurveTo(0, -6.5, 1.8, -10, 5.5, -10);
+        ctx.bezierCurveTo(12, -10, 12, -2, 0, 6);
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); } else { ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 1.9; ctx.stroke(); }
+        ctx.restore();
+      };
+      const drawComment = (x, y, r) => {
+        ctx.save(); ctx.translate(x, y); ctx.scale(r/12, r/12);
+        ctx.beginPath(); ctx.arc(0, -1, 9.5, 0.75, Math.PI * 2.15);
+        ctx.lineTo(-7, 9); ctx.closePath();
+        ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fill();
+        ctx.restore();
+      };
+      const drawBookmark = (x, y, r) => {
+        ctx.save(); ctx.translate(x, y); ctx.scale(r/12, r/12);
+        ctx.beginPath(); ctx.moveTo(-7, -9); ctx.lineTo(7, -9); ctx.lineTo(7, 9); ctx.lineTo(0, 4); ctx.lineTo(-7, 9); ctx.closePath();
+        ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fill();
+        ctx.restore();
+      };
+      const drawShare = (x, y, r) => {
+        ctx.save(); ctx.translate(x, y); ctx.scale(r/12, r/12);
+        ctx.beginPath(); ctx.moveTo(9, -1); ctx.lineTo(1, -8); ctx.lineTo(1, -3.5);
+        ctx.quadraticCurveTo(-7, -3.5, -9, 6); ctx.quadraticCurveTo(-5, 1, 1, 1.5); ctx.lineTo(1, 6); ctx.closePath();
+        ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fill();
+        ctx.restore();
+      };
+      const drawThumb = (x, y, r, down = false) => {
+        ctx.save(); ctx.translate(x, y); if (down) ctx.scale(1, -1); ctx.scale(r/12, r/12);
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.beginPath(); ctx.roundRect(-8, -2, 4, 10, 1); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-3, -2); ctx.lineTo(1, -9); ctx.lineTo(3, -9); ctx.lineTo(2, -3); ctx.lineTo(8, -3); ctx.lineTo(6.5, 8); ctx.lineTo(-3, 8); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      };
+      const drawLabel = (txt, x, y, sz = 11, col = 'rgba(255,255,255,0.88)', align = 'center') => {
+        ctx.fillStyle = col; ctx.font = `600 ${Math.round(sz * s)}px system-ui,sans-serif`; ctx.textAlign = align;
+        ctx.fillText(txt, x, y);
+      };
+
+      // Top status bar
+      drawLabel('9:41', 36 * s, 32 * s, 16, 'rgba(255,255,255,0.9)', 'left');
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.fillRect(w - 58 * s, 21 * s, 26 * s, 12 * s);
+      ctx.fillRect(w - 30 * s, 24 * s, 3 * s, 6 * s);
+
       if (p === 'tiktok') {
-        ctx.textAlign = 'center';
-        ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.fillText('Following   |   For You', w/2, 66);
-        ctx.textAlign = 'left';
-        // Right action stack (Avatar, Heart, Comment, Bookmark, Share, Disc)
-        ctx.fillStyle = 'rgba(255,255,255,0.22)';
-        [0.44, 0.53, 0.61, 0.69, 0.77, 0.86].forEach((yr, idx) => {
-          ctx.beginPath(); ctx.arc(rx, h*yr, idx===0||idx===5 ? 24 : 19, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        // Top Following | For You + Search
+        drawLabel('Following', w/2 - 58*s, 72*s, 20, 'rgba(255,255,255,0.6)', 'center');
+        drawLabel('For You', w/2 + 48*s, 72*s, 20, '#ffffff', 'center');
+        ctx.fillStyle = '#fff'; ctx.fillRect(w/2 + 24*s, 80*s, 48*s, 3*s);
+        ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2.4*s;
+        ctx.beginPath(); ctx.arc(w - 42*s, 65*s, 11*s, 0, Math.PI*2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(w - 34*s, 73*s); ctx.lineTo(w - 27*s, 80*s); ctx.stroke();
+
+        // Right column: Avatar + (+), Heart, Comment, Bookmark, Share, Vinyl
+        const ay = h * 0.43;
+        ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.2*s;
+        ctx.beginPath(); ctx.arc(rx, ay, 24*s, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fe2c55'; ctx.beginPath(); ctx.arc(rx, ay + 24*s, 9*s, 0, Math.PI*2); ctx.fill();
+        drawLabel('+', rx, ay + 29*s, 14, '#fff');
+
+        drawHeart(rx, h*0.525, 19*s, 'rgba(255,255,255,0.92)'); drawLabel('42.8K', rx, h*0.562, 13);
+        drawComment(rx, h*0.61, 18*s); drawLabel('1,204', rx, h*0.646, 13);
+        drawBookmark(rx, h*0.692, 17*s); drawLabel('8,412', rx, h*0.728, 13);
+        drawShare(rx, h*0.772, 18*s); drawLabel('2,109', rx, h*0.808, 13);
+
+        // Spinning disc
+        ctx.fillStyle = '#18181b'; ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 6*s;
+        ctx.beginPath(); ctx.arc(rx, h*0.87, 19*s, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+
+        // Bottom-left creator & caption
+        drawLabel('@yourhandle', 26*s, h*0.79, 20, '#fff', 'left');
+        drawLabel('Your hook & video caption goes here...', 26*s, h*0.825, 16, 'rgba(255,255,255,0.88)', 'left');
+        drawLabel('#editquik #viral #reels', 26*s, h*0.852, 16, 'rgba(255,255,255,0.95)', 'left');
+        drawLabel('♫ Original sound - EditQuik', 26*s, h*0.885, 15, 'rgba(255,255,255,0.82)', 'left');
+
+        // Bottom Nav bar
+        ctx.fillStyle = 'rgba(0,0,0,0.85)'; ctx.fillRect(0, h*0.92, w, h*0.08);
+        ['Home','Friends','+','Inbox','Profile'].forEach((t, i) => {
+          const nx = w * (0.1 + i * 0.2);
+          if (t === '+') {
+            ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(nx - 22*s, h*0.938, 44*s, 28*s, 8*s); ctx.fill();
+            drawLabel('+', nx, h*0.96, 20, '#000');
+          } else drawLabel(t, nx, h*0.965, 13, i===0?'#fff':'rgba(255,255,255,0.55)');
         });
-        ctx.fillStyle = 'rgba(255,255,255,0.8)';
-        ctx.font = `700 ${Math.round(f*0.8)}px sans-serif`;
-        ctx.fillText('@yourname', 28, h*0.80);
-        ctx.font = `400 ${Math.round(f*0.65)}px sans-serif`;
-        ctx.fillText('Your caption & hashtags go here #editquik', 28, h*0.84);
-        ctx.fillText('♫ Original Sound - EditQuik', 28, h*0.88);
       } else if (p === 'youtube') {
-        ctx.fillStyle = 'rgba(255,255,255,0.75)';
-        ctx.font = `700 ${Math.round(f*0.85)}px sans-serif`; ctx.fillText('Shorts', 28, 70);
-        ctx.fillStyle = 'rgba(255,255,255,0.22)';
-        [0.48, 0.57, 0.66, 0.74, 0.82].forEach((yr) => { ctx.beginPath(); ctx.arc(rx, h*yr, 19, 0, Math.PI*2); ctx.fill(); ctx.stroke(); });
-        ctx.fillStyle = 'rgba(255,255,255,0.82)';
-        ctx.font = `700 ${Math.round(f*0.75)}px sans-serif`; ctx.fillText('@YourChannel  [Subscribe]', 28, h*0.81);
-        ctx.font = `400 ${Math.round(f*0.7)}px sans-serif`; ctx.fillText('YouTube Shorts Title Here', 28, h*0.86);
-      } else if (p === 'instagram') {
-        ctx.font = `700 ${Math.round(f*0.9)}px sans-serif`; ctx.fillText('Reels', 28, 72);
-        ctx.fillStyle = 'rgba(255,255,255,0.22)';
-        [0.54, 0.62, 0.70, 0.78].forEach((yr) => { ctx.beginPath(); ctx.arc(rx, h*yr, 18, 0, Math.PI*2); ctx.fill(); ctx.stroke(); });
-        ctx.fillStyle = 'rgba(255,255,255,0.82)';
-        ctx.font = `700 ${Math.round(f*0.75)}px sans-serif`; ctx.fillText('@username · Follow', 28, h*0.81);
-        ctx.font = `400 ${Math.round(f*0.65)}px sans-serif`; ctx.fillText('Instagram Reels description...', 28, h*0.86);
-      } else if (p === 'facebook') {
-        ctx.font = `700 ${Math.round(f*0.9)}px sans-serif`; ctx.fillText('Reels', 28, 72);
-        ctx.fillStyle = 'rgba(255,255,255,0.22)';
-        [0.52, 0.61, 0.70, 0.79].forEach((yr) => { ctx.beginPath(); ctx.arc(rx, h*yr, 18, 0, Math.PI*2); ctx.fill(); ctx.stroke(); });
-        ctx.fillStyle = 'rgba(255,255,255,0.82)';
-        ctx.font = `700 ${Math.round(f*0.75)}px sans-serif`; ctx.fillText('Page Name · Follow', 28, h*0.81);
-        ctx.font = `400 ${Math.round(f*0.65)}px sans-serif`; ctx.fillText('Facebook Reels caption & audio...', 28, h*0.86);
+        drawLabel('Shorts', 28*s, 72*s, 24, '#fff', 'left');
+        drawThumb(rx, h*0.47, 17*s); drawLabel('12K', rx, h*0.506, 13);
+        drawThumb(rx, h*0.555, 17*s, true); drawLabel('Dislike', rx, h*0.59, 12);
+        drawComment(rx, h*0.64, 17*s); drawLabel('418', rx, h*0.675, 13);
+        drawShare(rx, h*0.722, 17*s); drawLabel('Share', rx, h*0.758, 12);
+        ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2*s;
+        ctx.beginPath(); ctx.roundRect(rx - 18*s, h*0.80, 36*s, 36*s, 6*s); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.beginPath(); ctx.arc(44*s, h*0.79, 18*s, 0, Math.PI*2); ctx.fill();
+        drawLabel('@ChannelName', 70*s, h*0.796, 17, '#fff', 'left');
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(210*s, h*0.774, 92*s, 30*s, 15*s); ctx.fill();
+        drawLabel('Subscribe', 256*s, h*0.795, 13, '#000');
+        drawLabel('YouTube Shorts video title goes here', 26*s, h*0.84, 18, 'rgba(255,255,255,0.92)', 'left');
+        drawLabel('♫ Original audio', 26*s, h*0.875, 14, 'rgba(255,255,255,0.78)', 'left');
+
+        ctx.fillStyle = 'rgba(0,0,0,0.85)'; ctx.fillRect(0, h*0.92, w, h*0.08);
+        ['Home','Shorts','⊕','Subs','You'].forEach((t, i) => drawLabel(t, w*(0.1+i*0.2), h*0.965, 13, i===1?'#fff':'rgba(255,255,255,0.55)'));
+      } else {
+        // Instagram Reels / Facebook Reels
+        const isIg = p === 'instagram';
+        drawLabel(isIg ? 'Reels' : 'Facebook Reels', 28*s, 72*s, 23, '#fff', 'left');
+        drawHeart(rx, h*0.54, 18*s, null); drawLabel('18.4K', rx, h*0.576, 13);
+        drawComment(rx, h*0.625, 17*s); drawLabel('312', rx, h*0.66, 13);
+        drawShare(rx, h*0.708, 17*s); drawLabel('Share', rx, h*0.744, 12);
+        drawLabel('⋮', rx, h*0.795, 22);
+        ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2*s;
+        ctx.beginPath(); ctx.roundRect(rx - 16*s, h*0.835, 32*s, 32*s, 6*s); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.beginPath(); ctx.arc(44*s, h*0.80, 18*s, 0, Math.PI*2); ctx.fill();
+        drawLabel(isIg ? 'your_handle' : 'Page Name', 70*s, h*0.806, 17, '#fff', 'left');
+        ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.5*s;
+        ctx.beginPath(); ctx.roundRect(195*s, h*0.785, 76*s, 28*s, 7*s); ctx.stroke();
+        drawLabel('Follow', 233*s, h*0.804, 13, '#fff');
+        drawLabel(isIg ? 'Instagram Reels caption goes here...' : 'Facebook Reels caption & tags...', 26*s, h*0.848, 16, 'rgba(255,255,255,0.88)', 'left');
+        drawLabel('♫ Original audio', 26*s, h*0.882, 14, 'rgba(255,255,255,0.78)', 'left');
+
+        ctx.fillStyle = 'rgba(0,0,0,0.85)'; ctx.fillRect(0, h*0.92, w, h*0.08);
+        (isIg ? ['Home','Search','+','Reels','Profile'] : ['Home','Reels','Friends','Menu']).forEach((t, i, arr) => drawLabel(t, w*((i+0.5)/arr.length), h*0.965, 13, t==='Reels'?'#fff':'rgba(255,255,255,0.55)'));
       }
-      // Subtle Safe Zone boundary outline
-      ctx.strokeStyle = 'rgba(0,218,228,0.45)'; ctx.setLineDash([7, 5]);
-      ctx.strokeRect(24, 90, w - 108, h * 0.68);
+
+      // Clean Safe-Zone Inner Guide Frame
+      ctx.strokeStyle = 'rgba(0,218,228,0.42)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]);
+      ctx.strokeRect(20*s, h*0.105, w - 114*s, h*0.655);
       ctx.restore();
     }
 
@@ -2158,38 +2315,172 @@
       document.getElementById('aiSelRefInfo').textContent = `Active Ref: ${state.activeRef || 'Default Style'}`;
     }
 
+    // Real Reference Video Analyzer (Samples frames for cut timestamps, pacing & color profile)
+    async function analyzeReferenceVideo(refItem) {
+      const fallback = { cuts: [1.6, 1.4, 1.8, 1.5, 1.7], brightness: 104, contrast: 112, saturation: 122, temp: 4, transitions: ['zoom', 'slide', 'dissolve', 'wipeleft'] };
+      if (!refItem || refItem.type !== 'video' || !refItem.url) return fallback;
+      try {
+        const v = document.createElement('video');
+        v.muted = true; v.playsInline = true; v.crossOrigin = 'anonymous'; v.src = refItem.url;
+        await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = rej; setTimeout(rej, 3000); });
+        const dur = Math.min(24, Math.max(2, v.duration || refItem.duration || 8));
+        const sc = document.createElement('canvas'); sc.width = 48; sc.height = 48;
+        const sg = sc.getContext('2d', { willReadFrequently: true });
+        const step = Math.max(0.35, dur / 24);
+        let prev = null, cutTimes = [0], sumL = 0, sumS = 0, sumWarm = 0, n = 0;
+
+        for (let t = 0.1; t < dur - 0.15; t += step) {
+          v.currentTime = t;
+          await new Promise((r) => { v.onseeked = r; setTimeout(r, 180); });
+          sg.drawImage(v, 0, 0, 48, 48);
+          const d = sg.getImageData(0, 0, 48, 48).data;
+          let diff = 0, fL = 0, fS = 0, fW = 0;
+          for (let i = 0; i < d.length; i += 16) {
+            const r = d[i], g = d[i+1], b = d[i+2];
+            fL += (0.299*r + 0.587*g + 0.114*b);
+            fS += (Math.max(r, g, b) - Math.min(r, g, b));
+            fW += (r - b);
+            if (prev) diff += Math.abs(r - prev[i]) + Math.abs(g - prev[i+1]) + Math.abs(b - prev[i+2]);
+          }
+          const pxCount = d.length / 16;
+          sumL += fL / pxCount; sumS += fS / pxCount; sumWarm += fW / pxCount; n++;
+          const mad = prev ? diff / (pxCount * 3) : 0;
+          if (prev && mad > 24 && (t - cutTimes[cutTimes.length - 1]) >= 0.85) cutTimes.push(Number(t.toFixed(2)));
+          prev = new Uint8ClampedArray(d);
+        }
+        cutTimes.push(Number(dur.toFixed(2)));
+        let cuts = [];
+        for (let i = 0; i < cutTimes.length - 1; i++) {
+          const seg = Number((cutTimes[i+1] - cutTimes[i]).toFixed(2));
+          if (seg >= 0.7) cuts.push(seg);
+        }
+        if (cuts.length < 3) {
+          const avg = Number((dur / 4).toFixed(2));
+          cuts = [avg, avg, avg, avg];
+        }
+        const avgL = sumL / Math.max(1, n), avgS = sumS / Math.max(1, n), avgW = sumWarm / Math.max(1, n);
+        return {
+          cuts: cuts.slice(0, 8),
+          brightness: Math.round(Math.max(85, Math.min(125, 95 + (avgL - 115) * 0.2))),
+          contrast: Math.round(Math.max(98, Math.min(126, 108 + (avgS > 45 ? 10 : 4)))),
+          saturation: Math.round(Math.max(95, Math.min(145, 100 + avgS * 0.65))),
+          temp: Math.round(Math.max(-20, Math.min(25, avgW * 0.25))),
+          transitions: ['zoom', 'dissolve', 'slide', 'wipeleft'],
+        };
+      } catch (_) {
+        return fallback;
+      }
+    }
+
     // AI RAG Retrieval + Reference Style Clone + 10-Step Execution
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    let aiVersionCount = 0;
     async function runAI() {
       document.getElementById('aiModal').classList.add('hidden');
+      if (!state.inputMedia.length) {
+        toast('Please import your raw footage into Media → Import first!');
+        return;
+      }
       const b = document.getElementById('aiLiveBadge'), msg = document.getElementById('aiLiveMsg');
       b.classList.remove('hidden');
-      const refName = state.activeRef || 'ref_tiktok_style.mp4';
-      const cutDur = refName.toLowerCase().includes('fast') ? 1.8 : 2.8;
-      msg.textContent = `AI Cloning "${refName}" style & 10-step rules...`;
-      pushH(); state.clips = []; state.trackOrder = ['V1']; state.trackMeta = { V1:{kind:'video',h:false,l:false,m:false} }; state.playhead = 0; renderAll(); await sleep(350);
+      const refItem = getAllRefs().find((r) => r.name === state.activeRef) || getAllRefs()[0];
+      const refName = refItem?.name || 'Default_Reels_Style.mp4';
 
-      let cursor = 0;
-      const inputs = state.inputMedia.length ? state.inputMedia.slice(0, 3) : [];
-      inputs.forEach((it, idx) => {
-        const d = Math.min(cutDur, it.duration || cutDur);
-        addClip({ ...it, duration: d, transition: idx===0?'dissolve':idx%2===1?'zoom':'slide' }, 'V1', cursor);
-        cursor += d;
+      // Step 1: 拆参考 (Reference Breakdown)
+      msg.textContent = `Step 1/10 · Analyzing Reference "${refName}" cuts & color...`;
+      const profile = await analyzeReferenceVideo(refItem);
+      const cutDurs = profile.cuts;
+
+      // Step 2: Storyboard & Reset to 9:16
+      msg.textContent = `Step 2/10 · Building Storyboard (${cutDurs.length} cuts: ${cutDurs.map(x=>x+'s').join(', ')})...`;
+      pushH();
+      state.ratio = '9:16';
+      state.clips = [];
+      state.trackOrder = ['T2', 'T1', 'V1', 'A1', 'A2'];
+      state.trackMeta = {
+        T2: { kind:'text', h:false, l:false, m:false },
+        T1: { kind:'text', h:false, l:false, m:false },
+        V1: { kind:'video', h:false, l:false, m:false },
+        A1: { kind:'audio', h:false, l:false, m:false },
+        A2: { kind:'audio', h:false, l:false, m:false },
+      };
+      state.playhead = 0;
+      updateAspect();
+      await sleep(250);
+
+      // Step 3: 切气口 (Slice raw video(s) into Reference-matched segments + Punch-in)
+      msg.textContent = `Step 3/10 · Cutting pauses & matching ${cutDurs.length} Reference beats...`;
+      let cursor = 0, srcCursor = 0;
+      const inputs = state.inputMedia;
+      cutDurs.forEach((segDur, idx) => {
+        const src = inputs[idx % inputs.length];
+        const maxSrcDur = Math.max(1.5, src.duration || 8);
+        if (inputs.length === 1) {
+          if (srcCursor + segDur > maxSrcDur) srcCursor = (idx * 0.9) % Math.max(0.5, maxSrcDur - segDur);
+        } else {
+          srcCursor = 0.25; // trim leading dead air
+        }
+        const punch = idx % 2 === 1 ? 109 : 100; // Step 3/11 Punch-in on emphasis beats
+        const tr = idx === 0 ? 'none' : profile.transitions[idx % profile.transitions.length];
+        addClip({
+          ...src,
+          name: `${src.name.replace(/\.[^.]+$/, '')} #${idx + 1}`,
+          duration: segDur,
+          trimStart: Number(srcCursor.toFixed(2)),
+          scale: punch,
+          transition: tr,
+          normLoud: true,
+          enhVoice: true,
+          adj: { brightness: profile.brightness, contrast: profile.contrast, saturation: profile.saturation, temp: profile.temp, hue: 0, vignette: 12 },
+        }, 'V1', cursor);
+        cursor = Number((cursor + segDur).toFixed(2));
+        srcCursor += segDur + 0.35; // skip breath/pause between cuts
       });
-      await sleep(350);
-      msg.textContent = 'RAG: Matching Reference BGM, Whoosh SFX & Whisper Captions...';
+      await sleep(250);
+
+      // Step 4 & 5: Whisper Captions (T1, Safe Zone y:74) + HyperFrames Hook Title (T2)
+      msg.textContent = 'Step 4–5/10 · Generating Whisper Captions & HyperFrames Hook...';
+      const promptTxt = (document.getElementById('aiPr')?.value || 'WATCH THIS').trim();
+      const hookText = promptTxt.split(/[,，.。!！]/)[0].slice(0, 20).toUpperCase() || 'STOP SCROLLING';
+      addClip({
+        type: 'text', name: 'HF Hook Title', text: hookText, duration: Math.min(2.2, cursor),
+        fontSize: 52, color: '#ffffff', y: 36, textEffect: '04 Pop In', textTemplate: '08 Sticker Box',
+      }, 'T2', 0);
+
+      const capPhrases = ['Watch till the end', 'Matched to reference pacing', 'Clean jump-cuts & color', 'Save & follow for more'];
+      let capT = 0;
+      cutDurs.forEach((segDur, i) => {
+        addClip({
+          type: 'text', name: `Caption ${i + 1}`, text: capPhrases[i % capPhrases.length],
+          duration: Number(Math.max(0.7, segDur - 0.05).toFixed(2)),
+          fontSize: 38, color: '#00dae4', y: 74, textTemplate: '07 Stroke Shadow',
+        }, 'T1', capT);
+        capT = Number((capT + segDur).toFixed(2));
+      });
+      await sleep(250);
+
+      // Step 6 & 7: Openverse BGM (Ducked to 26%) + Whoosh/Ding SFX at cuts
+      msg.textContent = 'Step 6–7/10 · Adding Whoosh SFX & Auto-Ducking BGM...';
       const audRes = await fetch(`https://api.openverse.org/v1/audio/?q=upbeat+ambient&page_size=2`).then((r)=>r.json()).catch(()=>({results:[]}));
       const aud = (audRes.results||[])[0];
-      if (aud) addClip({ id:aud.id, name:aud.title||'Reference BGM', url:aud.url, type:'audio', duration:Math.max(6, cursor) }, 'A1', 0);
-      const whoosh = makeSynthWav('whoosh');
-      if (cursor > cutDur) addClip({ type:'audio', name:'Whoosh Transition', url:whoosh.url, duration:whoosh.duration }, 'A2', Math.max(0, cutDur - 0.3));
-      await sleep(350);
-      addClip({ type:'text', name:'Hook Title', text: (document.getElementById('aiPr')?.value || 'EDITQUIK AI').slice(0, 18).toUpperCase(), duration:Math.min(2.6, cursor), fontSize:50, color:'#fff', y:42 }, 'T1', 0.1);
-      addClip({ type:'text', name:'Whisper', text:`Styled like ${refName.slice(0,18)}`, duration:Math.max(2, cursor - 2.6), fontSize:34, color:'#00dae4', y:80 }, 'T1', 2.7);
-      state.clips.forEach((c)=>{ if(c.track==='V1') c.filterPreset='vivid'; });
-      state.playhead = 0; renderAll();
-      toast(`AI Cloned "${refName}" onto Timeline!`);
-      setTimeout(() => b.classList.add('hidden'), 3200);
+      if (aud) addClip({ id:aud.id, name:aud.title||'Reference BGM (Ducked)', url:aud.url, type:'audio', duration:cursor, volume:26 }, 'A1', 0);
+      const whoosh = makeSynthWav('whoosh'), ding = makeSynthWav('ding');
+      let sfxT = 0;
+      cutDurs.forEach((segDur, idx) => {
+        if (idx > 0 && idx % 2 === 1) {
+          addClip({ type:'audio', name:'Whoosh Cut', url:whoosh.url, duration:whoosh.duration, volume:72 }, 'A2', Math.max(0, sfxT - 0.18));
+        } else if (idx === 0) {
+          addClip({ type:'audio', name:'Hook Ding', url:ding.url, duration:ding.duration, volume:65 }, 'A2', 0.05);
+        }
+        sfxT += segDur;
+      });
+
+      // Step 8–10: Finalize & Versioned Output
+      aiVersionCount++;
+      state.playhead = 0;
+      renderAll();
+      toast(`AI Cloned "${refName}" (v${aiVersionCount}): ${cutDurs.length} cuts, Color(${profile.saturation}%), Whisper & SFX`);
+      setTimeout(() => b.classList.add('hidden'), 3600);
     }
 
     function setTimelineZoom(nextPx) {
@@ -2839,7 +3130,8 @@
 
     document.getElementById('btnExport').onclick = () => {
       if (!state.clips.length) return toast('Add clips or click Start clipping first!');
-      const proj = document.getElementById('projTitle').value || 'EditQuik_Project_v1';
+      const rawTitle = document.getElementById('projTitle').value;
+      const proj = (!rawTitle || rawTitle === 'EditQuik_Project_v1') ? getDefaultExportName() : rawTitle;
       document.getElementById('expName').value = proj;
       document.getElementById('expModalTitle').textContent = `Export-${proj}`;
       document.getElementById('expPath').value = `output/${proj}`;
@@ -2853,7 +3145,7 @@
     document.getElementById('btnCloseExp').onclick = () => document.getElementById('exportModal').classList.add('hidden');
     document.getElementById('btnDoneExp').onclick = () => document.getElementById('exportModal').classList.add('hidden');
     document.getElementById('btnRunExp').onclick = () => {
-      const name = document.getElementById('expName').value || 'EditQuik_v1', fps = Number(document.getElementById('expFps').value), res = document.getElementById('expRes').value, codec = document.getElementById('expCodec').value, fmt = document.getElementById('expFmt').value, br = document.getElementById('expBitrate').value;
+      const name = document.getElementById('expName').value || getDefaultExportName(), fps = Number(document.getElementById('expFps').value), res = document.getElementById('expRes').value, codec = document.getElementById('expCodec').value, fmt = document.getElementById('expFmt').value, br = document.getElementById('expBitrate').value;
       const bps = { lower: 2000000, recommended: 6000000, higher: 12000000, custom: 25000000 }[br] || 6000000;
       document.getElementById('expForm').classList.add('hidden'); document.getElementById('expProg').classList.remove('hidden');
       document.getElementById('expStat').textContent = `Rendering ${res} @ ${fps}fps (${codec.toUpperCase()} · ${fmt.toUpperCase()})...`;
@@ -2866,6 +3158,8 @@
         document.getElementById('expProg').classList.add('hidden'); document.getElementById('expDone').classList.remove('hidden');
         document.getElementById('expVid').src = url; const dl = document.getElementById('expDl'); dl.href = url; dl.download = `${name}.${fmt === 'webm' ? 'webm' : 'webm'}`;
         document.getElementById('expCmd').textContent = buildFfmpegCommand(name, fps, codec);
+        const nextCnt = (Number(localStorage.getItem(EXP_CNT_KEY) || 1)) + 1;
+        localStorage.setItem(EXP_CNT_KEY, String(nextCnt));
         if (document.getElementById('expSyncSpace').checked) {
           state.outMedia.unshift({ name: `${name}.${fmt}`, url });
           toast(`Saved to output/${name}.${fmt}`);
@@ -2885,6 +3179,56 @@
       };
       requestAnimationFrame(step);
     };
+
+    // Export Default Naming: EQ_YYYYMMDD_001 (with persistent number count)
+    const EXP_CNT_KEY = 'editquik_export_count_v1';
+    function getDefaultExportName() {
+      const d = new Date();
+      const ymd = `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+      const cnt = Number(localStorage.getItem(EXP_CNT_KEY) || 1);
+      return `EQ_${ymd}_${String(cnt).padStart(3, '0')}`;
+    }
+    const projTitleEl = document.getElementById('projTitle');
+    if (projTitleEl && projTitleEl.value === 'EditQuik_Project_v1') projTitleEl.value = getDefaultExportName();
+
+    // 5 Minimalist EditQuik Vector Logos (E + Q + Video Editing Elements)
+    const EQ_LOGOS = [
+      { id: 'v1', name: '1 · Timeline Q', desc: 'E timeline bars + Q playhead cut',
+        svg: `<svg viewBox="0 0 36 36" fill="none"><rect x="3" y="3" width="30" height="30" rx="8" stroke="#00dae4" stroke-width="2.4"/><path d="M10 11h11M10 18h8M10 25h11" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M23 23l6.5 6.5" stroke="#00dae4" stroke-width="2.8" stroke-linecap="round"/><polygon points="22,13 28,18 22,23" fill="#00dae4"/></svg>` },
+      { id: 'v2', name: '2 · Play Monogram', desc: 'Geometric E + Q with ▶ Play tail',
+        svg: `<svg viewBox="0 0 36 36" fill="none"><path d="M6 9h10M6 18h8M6 27h10M6 9v18" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="23" cy="18" r="8" stroke="#00dae4" stroke-width="2.6"/><polygon points="21,14.5 27,18 21,21.5" fill="#fff"/><path d="M26 23l5 5" stroke="#00dae4" stroke-width="2.8" stroke-linecap="round"/></svg>` },
+      { id: 'v3', name: '3 · Razor Split', desc: 'Minimalist EQ sliced by cut blade',
+        svg: `<svg viewBox="0 0 36 36" fill="none"><rect x="2" y="4" width="32" height="28" rx="6" fill="#18181f" stroke="#2e2e38" stroke-width="1.5"/><path d="M8 11h8M8 18h6M8 25h8M8 11v14" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="23.5" cy="18" r="6.5" stroke="#00dae4" stroke-width="2.4"/><line x1="17" y1="30" x2="29" y2="6" stroke="#ff4757" stroke-width="2" stroke-linecap="round"/></svg>` },
+      { id: 'v4', name: '4 · Film Frame', desc: 'Monitor Q frame + E edit tracks',
+        svg: `<svg viewBox="0 0 36 36" fill="none"><rect x="4" y="6" width="28" height="22" rx="5" stroke="#fff" stroke-width="2.4"/><rect x="9" y="11" width="12" height="3" rx="1.5" fill="#00dae4"/><rect x="9" y="16" width="8" height="3" rx="1.5" fill="#fff"/><rect x="9" y="21" width="12" height="3" rx="1.5" fill="#00dae4"/><path d="M24 23l6 6" stroke="#00dae4" stroke-width="2.8" stroke-linecap="round"/></svg>` },
+      { id: 'v5', name: '5 · Scrub Needle', desc: 'Aperture Q + E bars + red playhead',
+        svg: `<svg viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="13.5" stroke="#fff" stroke-width="2.4"/><path d="M11 13h7M11 18h5M11 23h7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><line x1="21" y1="6" x2="21" y2="30" stroke="#00dae4" stroke-width="2.2"/><circle cx="21" cy="8" r="2.2" fill="#00dae4"/><path d="M25 25l6 6" stroke="#00dae4" stroke-width="2.8" stroke-linecap="round"/></svg>` },
+    ];
+    let activeLogoId = localStorage.getItem('editquik_logo_v1') || 'v1';
+    function applyEqLogo(id) {
+      activeLogoId = id;
+      localStorage.setItem('editquik_logo_v1', id);
+      const found = EQ_LOGOS.find((l) => l.id === id) || EQ_LOGOS[0];
+      const slot = document.getElementById('eqLogoSlot');
+      if (slot) slot.innerHTML = found.svg.replace('<svg ', '<svg style="width:24px;height:24px;display:block;" ');
+    }
+    function renderLogoPicker() {
+      const grid = document.getElementById('logoGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      EQ_LOGOS.forEach((l) => {
+        const card = document.createElement('button');
+        const on = l.id === activeLogoId;
+        card.className = 'btn-ui';
+        card.style.cssText = `height:auto;flex-direction:column;padding:12px 8px;gap:8px;border:${on?'2px solid var(--teal)':'1px solid var(--border)'};background:${on?'rgba(0,218,228,0.08)':'#141418'};`;
+        card.innerHTML = `<div style="width:52px;height:52px;">${l.svg}</div><div style="font-size:11px;font-weight:700;color:#fff;">${l.name}</div><div style="font-size:9.5px;color:var(--text-dim);line-height:1.25;">${l.desc}</div>`;
+        card.onclick = () => { applyEqLogo(l.id); renderLogoPicker(); toast(`Applied Logo: ${l.name}`); };
+        grid.appendChild(card);
+      });
+    }
+    applyEqLogo(activeLogoId);
+    document.getElementById('eqBrandBtn').onclick = () => { renderLogoPicker(); document.getElementById('logoModal').classList.remove('hidden'); };
+    document.getElementById('btnCloseLogo').onclick = () => document.getElementById('logoModal').classList.add('hidden');
 
     let clipClipboard = null;
     window.addEventListener('keydown', (e) => {

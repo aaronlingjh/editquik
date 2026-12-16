@@ -706,13 +706,21 @@
     <div><b>Ctrl+Shift+F</b>: Fullscreen Preview</div><div><b>Scroll over Monitor</b>: Zoom Monitor & Rulers</div>
   </div></div></div>
   <div id="aiModal" class="modal hidden"><div class="modal-card" style="width:620px;"><div class="modal-head"><h3>EditQuik AI Pilot — Style Clone & 10-Step Editor</h3><button id="btnCloseAi" class="btn-ui">✕</button></div>
+    <div style="display:grid;grid-template-columns:150px 1fr;gap:6px;margin-bottom:8px;align-items:center;">
+      <select id="aiProv" class="cc-inp" style="height:28px;font-size:11px;">
+        <option value="gemini">Gemini AI (Vision)</option>
+        <option value="openai">OpenAI (GPT-4o-mini)</option>
+        <option value="local">Local Frame Analyzer</option>
+      </select>
+      <input id="aiApiKey" type="password" class="cc-inp" style="height:28px;font-size:11px;" placeholder="Paste Gemini / OpenAI API Key (saved locally for real AI clipping)"/>
+    </div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
       <span style="font-size:11px;font-weight:600;color:var(--text-sec);">1. Select Reference Video Style (Local + Cloud Saved)</span>
       <label class="btn-ui" style="height:24px;font-size:10.5px;cursor:pointer;">+ Upload Reference<input id="aiRefUp" type="file" accept="video/*,image/*" hidden /></label>
     </div>
-    <div id="aiRefList" class="grid-3" style="max-height:165px;overflow-y:auto;margin-bottom:10px;padding:4px;background:#0b0b0e;border-radius:6px;border:1px solid var(--border);"></div>
+    <div id="aiRefList" class="grid-3" style="max-height:155px;overflow-y:auto;margin-bottom:10px;padding:4px;background:#0b0b0e;border-radius:6px;border:1px solid var(--border);"></div>
     <div style="font-size:11px;font-weight:600;color:var(--text-sec);margin-bottom:4px;">2. Editing Instructions</div>
-    <textarea id="aiPr" class="cc-inp" style="height:52px;padding:6px 8px;">Match selected reference pacing, cuts, Openverse music & whoosh SFX, and Whisper captions</textarea>
+    <textarea id="aiPr" class="cc-inp" style="height:48px;padding:6px 8px;" placeholder="Describe style, language of captions, or leave blank to clone Reference only..."></textarea>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
       <span id="aiSelRefInfo" style="font-size:10.5px;color:var(--teal);">Active Ref: ref_tiktok_style.mp4</span>
       <button id="btnGoAi" class="btn-export">Start AI Clipping</button>
@@ -759,6 +767,7 @@
       clips: [], selectedId: null, playhead: 0, fps: 30, isPlaying: false,
       magnet: true, snap: true, linkage: true, pxPerSec: 60, ratio: '9:16', history: [], redo: [],
       inputMedia: [], refMedia: [], outMedia: [], activeRef: null, ovResults: [], snapX: null,
+      selectedMediaIds: [],
       monitorZoom: 1, guides: [], safeZone: 'none', showOsc: false, showGuides: true,
     };
     const cache = new Map(), waveCache = new Map();
@@ -1376,15 +1385,14 @@
         dz.ondrop = (e) => {
           e.preventDefault(); dz.classList.remove('drag-over');
           const raw = e.dataTransfer.getData('application/json'); if (!raw) return;
-          const it = JSON.parse(raw);
-          const dropT = Math.max(0, Number(((e.clientX - tlCanvas.getBoundingClientRect().left - V1_OFFSET)/state.pxPerSec).toFixed(2)));
-          if (pos === 'above') {
-            const trk = it.type === 'text' ? nextTrackName('T', 'text') : nextTrackName('V', 'video');
-            addClip(it, trk, dropT);
-          } else {
-            const trk = it.type === 'audio' ? nextTrackName('A', 'audio') : nextTrackName('V', 'video');
-            addClip(it, trk, dropT);
-          }
+          const payload = JSON.parse(raw);
+          const list = Array.isArray(payload.multi) ? payload.multi : [payload];
+          let dropT = Math.max(0, Number(((e.clientX - tlCanvas.getBoundingClientRect().left - V1_OFFSET)/state.pxPerSec).toFixed(2)));
+          const first = list[0];
+          const trk = pos === 'above'
+            ? (first.type === 'text' ? nextTrackName('T', 'text') : nextTrackName('V', 'video'))
+            : (first.type === 'audio' ? nextTrackName('A', 'audio') : nextTrackName('V', 'video'));
+          list.forEach((it) => { addClip(it, trk, dropT); dropT = Number((dropT + (it.duration || 4)).toFixed(2)); });
         };
         tlCanvas.appendChild(dz);
       };
@@ -1423,9 +1431,10 @@
         lane.ondrop = (e) => {
           e.preventDefault(); lane.classList.remove('drag-over');
           const raw = e.dataTransfer.getData('application/json'); if (!raw) return;
-          const it = JSON.parse(raw);
-          const dropT = Math.max(0, Number(((e.clientX - tlCanvas.getBoundingClientRect().left - V1_OFFSET)/state.pxPerSec).toFixed(2)));
-          addClip(it, trk, dropT);
+          const payload = JSON.parse(raw);
+          const list = Array.isArray(payload.multi) ? payload.multi : [payload];
+          let dropT = Math.max(0, Number(((e.clientX - tlCanvas.getBoundingClientRect().left - V1_OFFSET)/state.pxPerSec).toFixed(2)));
+          list.forEach((it) => { addClip(it, trk, dropT); dropT = Number((dropT + (it.duration || 4)).toFixed(2)); });
         };
         tlCanvas.appendChild(lane);
       });
@@ -1503,6 +1512,30 @@
             }
             const oldStart = c.startTime;
             c.startTime = Number(cand.toFixed(2));
+            if (c.track === 'V1' && state.magnet) {
+              // Live ripple on V1 while dragging: neighbor clips immediately shift out of the way!
+              const dragMid = cand + c.duration / 2;
+              const others = state.clips.filter((x) => x.track === 'V1' && x.id !== c.id).sort((a, b) => a.startTime - b.startTime);
+              const before = [], after = [];
+              others.forEach((o) => ((o.startTime + o.duration / 2) <= dragMid ? before : after).push(o));
+              let cur = 0;
+              before.forEach((o) => { o.startTime = Number(cur.toFixed(2)); cur += o.duration; });
+              c.startTime = Number(cur.toFixed(2));
+              cur += c.duration;
+              after.forEach((o) => { o.startTime = Number(cur.toFixed(2)); cur += o.duration; });
+            } else {
+              // Non-magnet or other tracks: never allow clips on the same track to stack/overlap
+              const others = state.clips.filter((x) => x.id !== c.id && x.track === c.track).sort((a, b) => a.startTime - b.startTime);
+              for (const o of others) {
+                if (c.startTime < o.startTime + o.duration && c.startTime + c.duration > o.startTime) {
+                  if (c.startTime + c.duration / 2 < o.startTime + o.duration / 2 && o.startTime >= c.duration) {
+                    c.startTime = Number((o.startTime - c.duration).toFixed(2));
+                  } else {
+                    c.startTime = Number((o.startTime + o.duration).toFixed(2));
+                  }
+                }
+              }
+            }
             if (state.linkage && c.track === 'V1' && Math.abs(c.startTime - oldStart) > 0.001) {
               const dt = c.startTime - oldStart;
               state.clips.filter((x) => x.track !== 'V1' && x.startTime >= oldStart - 0.1 && x.startTime < oldStart + c.duration)
@@ -1536,6 +1569,8 @@
               if (state.selectedId === c.id) state.selectedId = null;
               if (c.track === 'V1' && state.magnet) applyMagnet();
               toast(`Removed "${c.name}" back to Media`);
+            } else if (c.track === 'V1' && state.magnet) {
+              applyMagnet();
             }
             renderAll();
             window.removeEventListener('mousemove', onM); window.removeEventListener('mouseup', onU);
@@ -1628,6 +1663,7 @@
 
     function handleFiles(fileList, target = 'input') {
       const files = Array.from(fileList || []);
+      const addedIds = [];
       for (const f of files) {
         const url = URL.createObjectURL(f);
         const type = f.type.startsWith('audio') ? 'audio' : f.type.startsWith('video') ? 'video' : 'image';
@@ -1641,12 +1677,16 @@
           toast(`Reference: ${f.name}`); renderLeft(); continue;
         }
         state.inputMedia.unshift(it);
+        addedIds.push(it.id);
         if (type === 'video' || type === 'audio') {
           const probe = document.createElement(type); probe.src = url;
           probe.onloadedmetadata = () => { it.duration = Math.max(1, Number((probe.duration || 5).toFixed(2))); renderLeft(); };
         }
+      }
+      if (target === 'input' && addedIds.length) {
+        state.selectedMediaIds = addedIds;
         renderLeft();
-        toast(`Imported "${f.name}" to Media (double-click or drag to timeline)`);
+        toast(`Imported & selected ${addedIds.length} file(s) — drag any selected item to add all!`);
       }
     }
 
@@ -1682,15 +1722,41 @@
       aa.innerHTML = '';
 
       if (state.subTab === 'input') {
-        aa.innerHTML = `<div class="asset-top-row"><label class="btn-ui" style="color:var(--teal);">+ Import<input id="inUp" type="file" multiple accept="video/*,image/*,audio/*" hidden/></label><input class="search-box" placeholder="Search media"/></div><div style="font-size:11px;color:var(--text-sec);">Double-click any item to add (or drag clip here to remove)</div><div id="g3" class="grid-3"></div>`;
+        const selCnt = state.selectedMediaIds.length;
+        aa.innerHTML = `<div class="asset-top-row"><label class="btn-ui" style="color:var(--teal);">+ Import<input id="inUp" type="file" multiple accept="video/*,image/*,audio/*" hidden/></label><button id="btnAddSel" class="btn-ui" style="font-size:10px;">+ Track (${selCnt})</button><button id="btnSelAll" class="btn-ui" style="font-size:10px;">All</button></div><div style="font-size:10.5px;color:var(--text-sec);">Uploaded files auto-select · Drag to add all selected</div><div id="g3" class="grid-3"></div>`;
         aa.querySelector('#inUp').onchange = (e) => handleFiles(e.target.files, 'input');
+        aa.querySelector('#btnSelAll').onclick = () => {
+          state.selectedMediaIds = state.selectedMediaIds.length === state.inputMedia.length ? [] : state.inputMedia.map((x) => x.id);
+          renderLeft();
+        };
+        aa.querySelector('#btnAddSel').onclick = () => {
+          const list = state.inputMedia.filter((x) => state.selectedMediaIds.includes(x.id));
+          if (!list.length) return toast('Select media files first');
+          list.forEach((it) => addClip(it));
+          toast(`Added ${list.length} selected clip(s) to timeline`);
+        };
         const g = aa.querySelector('#g3');
         state.inputMedia.forEach((it) => {
+          const isSel = state.selectedMediaIds.includes(it.id);
           const d = document.createElement('div'); d.className = 'm-card'; d.draggable = true;
-          d.ondragstart = (e) => e.dataTransfer.setData('application/json', JSON.stringify(it));
-          d.ondblclick = () => { addClip(it); toast(`Added "${it.name}" to timeline`); };
+          if (isSel) d.style.border = '2px solid var(--teal)';
+          d.onclick = (e) => {
+            if (e.target.closest('.m-add')) return;
+            if (state.selectedMediaIds.includes(it.id)) state.selectedMediaIds = state.selectedMediaIds.filter((id) => id !== it.id);
+            else state.selectedMediaIds.push(it.id);
+            renderLeft();
+          };
+          d.ondragstart = (e) => {
+            const selList = isSel ? state.inputMedia.filter((x) => state.selectedMediaIds.includes(x.id)) : [it];
+            e.dataTransfer.setData('application/json', JSON.stringify(selList.length > 1 ? { multi: selList } : it));
+          };
+          d.ondblclick = () => {
+            const selList = isSel && state.selectedMediaIds.length > 1 ? state.inputMedia.filter((x) => state.selectedMediaIds.includes(x.id)) : [it];
+            selList.forEach((x) => addClip(x));
+            toast(`Added ${selList.length} clip(s) to timeline`);
+          };
           const th = it.type==='image'?`<img src="${it.url}"/>`:it.type==='video'?`<video src="${it.url}" muted></video>`:`🎵`;
-          d.innerHTML = `<div class="m-thumb">${th}<span class="m-dur">00:${String(Math.round(it.duration)).padStart(2,'0')}</span><button class="m-add">+</button></div><div class="m-foot">${it.name}</div>`;
+          d.innerHTML = `<div class="m-thumb">${th}${isSel?'<span style="position:absolute;top:4px;left:4px;background:var(--teal);color:#000;font-size:9px;font-weight:800;padding:1px 4px;border-radius:3px;">✓</span>':''}<span class="m-dur">00:${String(Math.round(it.duration)).padStart(2,'0')}</span><button class="m-add">+</button></div><div class="m-foot">${it.name}</div>`;
           d.querySelector('.m-add').onclick = (e) => { e.stopPropagation(); addClip(it); };
           g.appendChild(d);
         });
@@ -3232,9 +3298,16 @@
 
     let clipClipboard = null;
     window.addEventListener('keydown', (e) => {
-      if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) return;
+      const tag = document.activeElement?.tagName;
+      const isTextTyping = tag === 'TEXTAREA' || tag === 'SELECT' || (tag === 'INPUT' && !['range','checkbox','button'].includes(document.activeElement.type));
+      if (isTextTyping) return;
       const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
-      if (e.code === 'Space') { e.preventDefault(); document.getElementById('btnPlay').click(); }
+      if (e.code === 'Space') {
+        e.preventDefault(); e.stopPropagation();
+        if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+        document.getElementById('btnPlay').click();
+        return;
+      }
       else if (mod && e.shiftKey && k === 'b') { e.preventDefault(); splitAllAt(state.playhead); }
       else if (mod && k === 'b') { e.preventDefault(); splitAt(state.playhead); }
       else if (mod && e.shiftKey && k === 'z') { e.preventDefault(); redo(); }
@@ -3285,7 +3358,7 @@
       }
       else if (e.key === 'Home') { state.playhead = 0; syncMediaPlayback(); renderFrame(); }
       else if (e.key === 'End') { state.playhead = state.clips.reduce((m, c) => Math.max(m, c.startTime + c.duration), 0); syncMediaPlayback(); renderFrame(); }
-    });
+    }, true);
 
     window.addEventListener('resize', () => { renderMonitorRulers(); renderGuides(); });
     renderLeft(); updateAspect(); renderAll();

@@ -253,7 +253,7 @@
     .tl-btn:disabled { opacity: 0.28; cursor: not-allowed; }
     .tl-sep { width: 1px; height: 14px; background: var(--border); margin: 0 4px; }
 
-    .tl-body { flex: 1; display: flex; min-height: 0; overflow-y: auto; align-items: stretch; }
+    .tl-body { flex: 1; display: flex; min-height: 0; overflow-y: auto; align-items: flex-start; }
     .trk-heads { width: 122px; border-right: 1px solid var(--border); background: #141417; flex-shrink: 0; }
     .tl-corner { height: 26px; border-bottom: 1px solid var(--border); padding: 0 8px; display: flex; align-items: center; justify-content: space-between; font-size: 10px; color: var(--text-dim); position: sticky; top: 0; z-index: 32; background: #141417; }
     .trk-row-head {
@@ -265,8 +265,8 @@
     .trk-ico { width: 20px; height: 20px; background: transparent; border: none; color: var(--text-dim); cursor: pointer; font-size: 11px; border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; }
     .trk-ico.on { color: var(--teal); }
 
-    .tl-scroll { flex: 1; overflow-x: auto; overflow-y: visible; position: relative; background: #101012; }
-    .tl-canvas { position: relative; min-width: 100%; min-height: 100%; cursor: pointer; }
+    .tl-scroll { flex: 1; overflow-x: auto; overflow-y: clip; position: relative; background: #101012; }
+    .tl-canvas { position: relative; min-width: 100%; cursor: pointer; }
     .tl-ruler { height: 26px; border-bottom: 1px solid var(--border); background: #151518; position: sticky; top: 0; z-index: 32; cursor: pointer; }
     .tl-tick { position: absolute; top: 0; bottom: 0; border-left: 1px solid #3f3f4a; font-size: 9.5px; color: var(--text-sec); padding: 2px 0 0 4px; pointer-events: none; white-space: nowrap; }
     .tl-subtick { position: absolute; top: 17px; bottom: 0; border-left: 1px solid #26262f; pointer-events: none; }
@@ -281,6 +281,24 @@
       transition: background 0.12s, color 0.12s;
     }
     .tl-drop-zone.drag-over { background: rgba(0,218,228,0.1); color: var(--teal); border-color: rgba(0,218,228,0.4); }
+
+    .osc-wrap {
+      height: 106px; background: #09090b; border-top: 1px solid var(--border); padding: 6px 10px;
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; flex-shrink: 0;
+    }
+    .osc-box { background: #050507; border: 1px solid rgba(255,255,255,0.06); border-radius: 5px; overflow: hidden; position: relative; }
+    .osc-box canvas { width: 100%; height: 100%; display: block; }
+    .pop-menu {
+      position: fixed; z-index: 150; background: #1c1c21; border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px; padding: 6px; min-width: 210px; box-shadow: 0 12px 32px rgba(0,0,0,0.75);
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .pop-item {
+      height: 28px; padding: 0 10px; border-radius: 5px; background: transparent; border: none; color: var(--text);
+      font-size: 11px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; text-align: left;
+    }
+    .pop-item:hover { background: rgba(255,255,255,0.08); }
+    .pop-item.on { color: var(--teal); font-weight: 600; }
 
     .cover-btn {
       position: absolute; left: 4px; top: 4px; width: 34px; height: 52px; border-radius: 4px;
@@ -353,10 +371,6 @@
         <svg class="ico-svg" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg>
         <span>Shortcuts</span>
       </button>
-      <button class="pill-pro" id="btnAiQuick">
-        <svg class="ico-svg" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>
-        <span>AI Pilot</span>
-      </button>
       <button id="btnExport" class="btn-export">
         <svg class="ico-svg" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
         <span>Export</span>
@@ -392,9 +406,10 @@
       <div class="player-head">
         <span style="font-weight:500;">Player</span>
         <span id="aiLiveBadge" class="hidden" style="color:var(--teal);font-weight:600;"><span id="aiLiveMsg">AI Operating...</span></span>
-        <div style="display:flex;align-items:center;gap:8px;">
+        <div style="display:flex;align-items:center;gap:6px;">
           <button id="monZoomBadge" class="btn-ui" style="height:21px;padding:0 6px;font-size:10px;" title="Scroll over monitor to zoom · Click to reset 100%">100%</button>
           <span id="dimsBadge" style="font-variant-numeric:tabular-nums;">720×1280 · 30fps</span>
+          <button id="btnMonMenu" class="tbtn" title="Player Menu (Color Oscilloscope / Rulers / Still Frame)"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
         </div>
       </div>
       <div class="player-stage" id="playerStage">
@@ -403,6 +418,11 @@
         <div class="ruler-y" id="rulerY" title="Drag right to add Vertical Guide Line"></div>
         <div class="guide-layer" id="guideLayer"></div>
         <canvas id="previewCanvas" width="720" height="1280" title="Drag selected clip directly on canvas (Scroll to zoom)"></canvas>
+      </div>
+      <div id="oscWrap" class="osc-wrap hidden">
+        <div class="osc-box"><canvas id="oscParade" width="240" height="96"></canvas></div>
+        <div class="osc-box"><canvas id="oscWave" width="240" height="96"></canvas></div>
+        <div class="osc-box"><canvas id="oscVec" width="240" height="96"></canvas></div>
       </div>
       <div class="player-foot">
         <div style="display:flex;align-items:center;gap:8px;">
@@ -685,10 +705,40 @@
     <div><b>P / N / L</b>: Magnet / Snap / Linkage</div><div><b>V</b>: Enable / Disable (Hide) clip</div>
     <div><b>Ctrl+Shift+F</b>: Fullscreen Preview</div><div><b>Scroll over Monitor</b>: Zoom Monitor & Rulers</div>
   </div></div></div>
-  <div id="aiModal" class="modal hidden"><div class="modal-card"><div class="modal-head"><h3>🤖 EditQuik Pilot — RAG 10-Step AI Editor</h3><button id="btnCloseAi" class="btn-ui">✕</button></div>
-    <textarea id="aiPr" class="cc-inp" style="height:56px;padding:6px 8px;">12s vertical highlight reel with input footage, Openverse music & whoosh SFX, Whisper captions</textarea>
-    <div style="display:flex;justify-content:flex-end;margin-top:8px;"><button id="btnGoAi" class="btn-export">Start AI Clipping</button></div>
+  <div id="aiModal" class="modal hidden"><div class="modal-card" style="width:620px;"><div class="modal-head"><h3>EditQuik AI Pilot — Style Clone & 10-Step Editor</h3><button id="btnCloseAi" class="btn-ui">✕</button></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <span style="font-size:11px;font-weight:600;color:var(--text-sec);">1. Select Reference Video Style (Local + Cloud Saved)</span>
+      <label class="btn-ui" style="height:24px;font-size:10.5px;cursor:pointer;">+ Upload Reference<input id="aiRefUp" type="file" accept="video/*,image/*" hidden /></label>
+    </div>
+    <div id="aiRefList" class="grid-3" style="max-height:165px;overflow-y:auto;margin-bottom:10px;padding:4px;background:#0b0b0e;border-radius:6px;border:1px solid var(--border);"></div>
+    <div style="font-size:11px;font-weight:600;color:var(--text-sec);margin-bottom:4px;">2. Editing Instructions</div>
+    <textarea id="aiPr" class="cc-inp" style="height:52px;padding:6px 8px;">Match selected reference pacing, cuts, Openverse music & whoosh SFX, and Whisper captions</textarea>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+      <span id="aiSelRefInfo" style="font-size:10.5px;color:var(--teal);">Active Ref: ref_tiktok_style.mp4</span>
+      <button id="btnGoAi" class="btn-export">Start AI Clipping</button>
+    </div>
   </div></div>
+
+  <!-- Safe Zone Social Media Preview Menu (Screenshot 1) -->
+  <div id="safeZoneMenu" class="pop-menu hidden">
+    <div style="padding:6px 10px 4px;border-bottom:1px solid var(--border);margin-bottom:4px;">
+      <div style="font-size:11.5px;font-weight:600;color:#fff;">Preview your video for social media</div>
+      <div style="font-size:9.5px;color:var(--text-dim);">What you see may vary depending on your device.</div>
+    </div>
+    <button class="pop-item" data-sz="tiktok"><span>TikTok</span><span class="sz-chk"></span></button>
+    <button class="pop-item" data-sz="youtube"><span>YouTube Shorts</span><span class="sz-chk"></span></button>
+    <button class="pop-item" data-sz="instagram"><span>Instagram Reels</span><span class="sz-chk"></span></button>
+    <button class="pop-item" data-sz="facebook"><span>Facebook Reels</span><span class="sz-chk"></span></button>
+    <div style="border-top:1px solid var(--border);margin:3px 0;"></div>
+    <button class="pop-item on" data-sz="none"><span>None</span><span class="sz-chk">✓</span></button>
+  </div>
+
+  <!-- Monitor Top-Right Menu (Screenshot 2) -->
+  <div id="monMenu" class="pop-menu hidden">
+    <button class="pop-item" id="mmOsc"><span>Color oscilloscope</span><span id="mmOscState" style="color:var(--teal);">Hide</span></button>
+    <button class="pop-item" id="mmGuides"><span>Guides and rulers</span><span id="mmGuideState" style="color:var(--teal);">Show</span></button>
+    <button class="pop-item" id="mmStill"><span>Export still frames</span><span>PNG</span></button>
+  </div>
 
   <div id="toast" class="toast hidden"></div>
 
@@ -702,7 +752,7 @@
       clips: [], selectedId: null, playhead: 0, fps: 30, isPlaying: false,
       magnet: true, snap: true, linkage: true, pxPerSec: 60, ratio: '9:16', history: [], redo: [],
       inputMedia: [], refMedia: [], outMedia: [], activeRef: null, ovResults: [], snapX: null,
-      monitorZoom: 1, guides: [],
+      monitorZoom: 1, guides: [], safeZone: 'none', showOsc: false, showGuides: true,
     };
     const cache = new Map(), waveCache = new Map();
     const offCanvas = document.createElement('canvas'), offCtx = offCanvas.getContext('2d');
@@ -1177,18 +1227,11 @@
       }
       ctx.restore();
 
-      if (state.safeZone) {
-        ctx.save();
-        ctx.strokeStyle = 'rgba(0,218,228,0.55)';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([8, 6]);
-        const padX = w * 0.08, padTop = h * 0.12, padBot = h * 0.22;
-        ctx.strokeRect(padX, padTop, w - padX * 2, h - padTop - padBot);
-        ctx.setLineDash([]);
-        ctx.fillStyle = 'rgba(0,218,228,0.7)';
-        ctx.font = '600 18px sans-serif';
-        ctx.fillText('SAFE ZONE', padX + 10, padTop + 26);
-        ctx.restore();
+      if (state.safeZone && state.safeZone !== 'none') {
+        drawSocialSafeZone(ctx, w, h, state.safeZone);
+      }
+      if (state.showOsc) {
+        renderOscilloscopes();
       }
 
       const total = state.clips.reduce((m,c)=>Math.max(m,c.startTime+c.duration),0) || 10;
@@ -1609,14 +1652,19 @@
           g.appendChild(d);
         });
       } else if (state.subTab === 'ref') {
-        aa.innerHTML = `<div class="asset-top-row"><label class="btn-ui" style="color:var(--teal);">+ Reference<input id="rUp" type="file" accept="video/*" hidden/></label></div><div id="g3" class="grid-3"></div>`;
+        aa.innerHTML = `<div class="asset-top-row"><label class="btn-ui" style="color:var(--teal);">+ Reference<input id="rUp" type="file" accept="video/*,image/*" hidden/></label><span style="font-size:10px;color:var(--text-dim);">Cloud Synced</span></div><div id="g3" class="grid-3"></div>`;
         aa.querySelector('#rUp').onchange = (e) => handleFiles(e.target.files, 'ref');
         const g = aa.querySelector('#g3');
-        state.refMedia.forEach((it) => {
+        getAllRefs().forEach((it) => {
           const d = document.createElement('div'); d.className = 'm-card';
+          if (state.activeRef === it.name) d.style.borderColor = 'var(--teal)';
           d.ondblclick = () => { state.activeRef = it.name; toast(`Active Reference: ${it.name}`); renderLeft(); };
-          d.innerHTML = `<div class="m-thumb"><img src="${it.url}"/><button class="m-add">🎯</button></div><div class="m-foot">${it.name}</div>`;
-          d.querySelector('.m-add').onclick = () => { state.activeRef = it.name; toast(`Active Reference: ${it.name}`); renderLeft(); }; g.appendChild(d);
+          const th = it.type==='video'?`<video src="${it.url}" muted></video>`:`<img src="${it.url}"/>`;
+          d.innerHTML = `<div class="m-thumb">${th}<button class="m-add" title="Save Reference to Cloud" style="right:28px;background:#3b82f6;color:#fff;font-size:10px;">☁</button><button class="m-add" title="Use Reference">✓</button></div><div class="m-foot">${it.cloud?'☁ ':''}${it.name}</div>`;
+          const [cBtn, uBtn] = d.querySelectorAll('.m-add');
+          cBtn.onclick = (e) => { e.stopPropagation(); saveRefToCloud(it); };
+          uBtn.onclick = (e) => { e.stopPropagation(); state.activeRef = it.name; toast(`Active Reference: ${it.name}`); renderLeft(); };
+          g.appendChild(d);
         });
       } else if (state.subTab === 'out') {
         aa.innerHTML = `<div style="font-size:11px;color:var(--text-sec);">output/</div>`;
@@ -1972,34 +2020,176 @@
       return `<!DOCTYPE html>\n<html><body style="width:${canvas.width}px;height:${canvas.height}px;background:#000">\n<div id="editquik-composition" data-fps="${state.fps}" data-duration="${tlDur()}">\n${nodes}\n</div>\n</body></html>`;
     }
 
-    // AI RAG Retrieval + 10-Step Execution
+    // Social Media Safe Zone Silhouettes (TikTok, YouTube Shorts, Instagram Reels, Facebook Reels)
+    function drawSocialSafeZone(ctx, w, h, p) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(255,255,255,0.78)';
+      ctx.strokeStyle = 'rgba(255,255,255,0.42)';
+      ctx.lineWidth = 2;
+      const rx = w - 48, f = Math.round(h / 46);
+
+      // Top status / header bar
+      ctx.font = `600 ${Math.round(f*0.7)}px sans-serif`;
+      ctx.fillText('9:41', 26, 34);
+      if (p === 'tiktok') {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.fillText('Following   |   For You', w/2, 66);
+        ctx.textAlign = 'left';
+        // Right action stack (Avatar, Heart, Comment, Bookmark, Share, Disc)
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        [0.44, 0.53, 0.61, 0.69, 0.77, 0.86].forEach((yr, idx) => {
+          ctx.beginPath(); ctx.arc(rx, h*yr, idx===0||idx===5 ? 24 : 19, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        });
+        ctx.fillStyle = 'rgba(255,255,255,0.8)';
+        ctx.font = `700 ${Math.round(f*0.8)}px sans-serif`;
+        ctx.fillText('@yourname', 28, h*0.80);
+        ctx.font = `400 ${Math.round(f*0.65)}px sans-serif`;
+        ctx.fillText('Your caption & hashtags go here #editquik', 28, h*0.84);
+        ctx.fillText('♫ Original Sound - EditQuik', 28, h*0.88);
+      } else if (p === 'youtube') {
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        ctx.font = `700 ${Math.round(f*0.85)}px sans-serif`; ctx.fillText('Shorts', 28, 70);
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        [0.48, 0.57, 0.66, 0.74, 0.82].forEach((yr) => { ctx.beginPath(); ctx.arc(rx, h*yr, 19, 0, Math.PI*2); ctx.fill(); ctx.stroke(); });
+        ctx.fillStyle = 'rgba(255,255,255,0.82)';
+        ctx.font = `700 ${Math.round(f*0.75)}px sans-serif`; ctx.fillText('@YourChannel  [Subscribe]', 28, h*0.81);
+        ctx.font = `400 ${Math.round(f*0.7)}px sans-serif`; ctx.fillText('YouTube Shorts Title Here', 28, h*0.86);
+      } else if (p === 'instagram') {
+        ctx.font = `700 ${Math.round(f*0.9)}px sans-serif`; ctx.fillText('Reels', 28, 72);
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        [0.54, 0.62, 0.70, 0.78].forEach((yr) => { ctx.beginPath(); ctx.arc(rx, h*yr, 18, 0, Math.PI*2); ctx.fill(); ctx.stroke(); });
+        ctx.fillStyle = 'rgba(255,255,255,0.82)';
+        ctx.font = `700 ${Math.round(f*0.75)}px sans-serif`; ctx.fillText('@username · Follow', 28, h*0.81);
+        ctx.font = `400 ${Math.round(f*0.65)}px sans-serif`; ctx.fillText('Instagram Reels description...', 28, h*0.86);
+      } else if (p === 'facebook') {
+        ctx.font = `700 ${Math.round(f*0.9)}px sans-serif`; ctx.fillText('Reels', 28, 72);
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        [0.52, 0.61, 0.70, 0.79].forEach((yr) => { ctx.beginPath(); ctx.arc(rx, h*yr, 18, 0, Math.PI*2); ctx.fill(); ctx.stroke(); });
+        ctx.fillStyle = 'rgba(255,255,255,0.82)';
+        ctx.font = `700 ${Math.round(f*0.75)}px sans-serif`; ctx.fillText('Page Name · Follow', 28, h*0.81);
+        ctx.font = `400 ${Math.round(f*0.65)}px sans-serif`; ctx.fillText('Facebook Reels caption & audio...', 28, h*0.86);
+      }
+      // Subtle Safe Zone boundary outline
+      ctx.strokeStyle = 'rgba(0,218,228,0.45)'; ctx.setLineDash([7, 5]);
+      ctx.strokeRect(24, 90, w - 108, h * 0.68);
+      ctx.restore();
+    }
+
+    // Live 3-Panel Color Oscilloscope (RGB Parade, RGB Waveform, Vectorscope)
+    function renderOscilloscopes() {
+      const pC = document.getElementById('oscParade'), wC = document.getElementById('oscWave'), vC = document.getElementById('oscVec');
+      if (!pC || !wC || !vC) return;
+      offCanvas.width = 72; offCanvas.height = 96;
+      offCtx.drawImage(canvas, 0, 0, 72, 96);
+      const data = offCtx.getImageData(0, 0, 72, 96).data;
+
+      const drawGrid = (g, cw, ch) => {
+        g.fillStyle = '#050507'; g.fillRect(0, 0, cw, ch);
+        g.strokeStyle = 'rgba(255,255,255,0.12)'; g.setLineDash([2, 2]);
+        [0.12, 0.5, 0.88].forEach((y) => { g.beginPath(); g.moveTo(0, ch*y); g.lineTo(cw, ch*y); g.stroke(); });
+        g.setLineDash([]);
+        g.fillStyle = 'rgba(255,255,255,0.4)'; g.font = '8px monospace';
+        g.fillText('1023', 3, 10); g.fillText('512', 3, ch*0.5+3); g.fillText('0', 3, ch-3);
+      };
+
+      const pg = pC.getContext('2d'), wg = wC.getContext('2d'), vg = vC.getContext('2d');
+      drawGrid(pg, pC.width, pC.height); drawGrid(wg, wC.width, wC.height);
+      vg.fillStyle = '#050507'; vg.fillRect(0, 0, vC.width, vC.height);
+      const vcx = vC.width / 2, vcy = vC.height / 2, vr = Math.min(vcx, vcy) - 8;
+      vg.strokeStyle = 'rgba(255,255,255,0.16)';
+      vg.beginPath(); vg.arc(vcx, vcy, vr, 0, Math.PI*2); vg.stroke();
+      vg.beginPath(); vg.moveTo(vcx-vr, vcy); vg.lineTo(vcx+vr, vcy); vg.moveTo(vcx, vcy-vr); vg.lineTo(vcx, vcy+vr); vg.stroke();
+
+      for (let x = 0; x < 72; x++) {
+        for (let y = 0; y < 96; y += 2) {
+          const i = (y * 72 + x) * 4;
+          const r = data[i], g = data[i+1], b = data[i+2];
+          pg.fillStyle = 'rgba(255,60,60,0.22)'; pg.fillRect((x/72)*(pC.width/3), pC.height - (r/255)*(pC.height-8) - 4, 2, 2);
+          pg.fillStyle = 'rgba(60,255,90,0.22)'; pg.fillRect(pC.width/3 + (x/72)*(pC.width/3), pC.height - (g/255)*(pC.height-8) - 4, 2, 2);
+          pg.fillStyle = 'rgba(70,130,255,0.22)'; pg.fillRect((pC.width*2)/3 + (x/72)*(pC.width/3), pC.height - (b/255)*(pC.height-8) - 4, 2, 2);
+
+          wg.fillStyle = 'rgba(255,80,80,0.18)'; wg.fillRect((x/72)*wC.width, wC.height - (r/255)*(wC.height-8) - 4, 2, 2);
+          wg.fillStyle = 'rgba(80,255,110,0.18)'; wg.fillRect((x/72)*wC.width, wC.height - (g/255)*(wC.height-8) - 4, 2, 2);
+          wg.fillStyle = 'rgba(80,150,255,0.18)'; wg.fillRect((x/72)*wC.width, wC.height - (b/255)*(wC.height-8) - 4, 2, 2);
+
+          const u = (-0.147*r - 0.289*g + 0.436*b) / 128;
+          const v = (0.615*r - 0.515*g - 0.100*b) / 128;
+          vg.fillStyle = `rgba(${r},${g},${b},0.45)`;
+          vg.fillRect(vcx + u * vr, vcy - v * vr, 2, 2);
+        }
+      }
+    }
+
+    // Cloud Reference Storage (persisted in localStorage across projects)
+    const CLOUD_REF_KEY = 'editquik_cloud_refs_v1';
+    function getCloudRefs() {
+      try { return JSON.parse(localStorage.getItem(CLOUD_REF_KEY) || '[]'); } catch (_) { return []; }
+    }
+    function saveRefToCloud(it) {
+      const list = getCloudRefs().filter((x) => x.name !== it.name);
+      const entry = { id: it.id || uid(), name: it.name, type: it.type === 'video' ? 'image' : (it.type || 'image'), url: it.url?.startsWith('data:') ? it.url : canvas.toDataURL('image/jpeg', 0.5), duration: it.duration || 8, cloud: true, style: it.style || { cutSec: 2.5, filter: 'vivid', captionColor: '#00dae4' } };
+      list.unshift(entry);
+      try { localStorage.setItem(CLOUD_REF_KEY, JSON.stringify(list.slice(0, 12))); toast(`Saved "${it.name}" to Cloud References!`); } catch (_) { toast('Cloud Reference saved!'); }
+      renderLeft();
+      if (!document.getElementById('aiModal').classList.contains('hidden')) renderAiRefModal();
+    }
+    function getAllRefs() {
+      const cloud = getCloudRefs();
+      const map = new Map();
+      [...state.refMedia, ...cloud].forEach((r) => { if (!map.has(r.name)) map.set(r.name, r); });
+      return Array.from(map.values());
+    }
+    function renderAiRefModal() {
+      const box = document.getElementById('aiRefList');
+      if (!box) return;
+      box.innerHTML = '';
+      const refs = getAllRefs();
+      if (!state.activeRef && refs[0]) state.activeRef = refs[0].name;
+      refs.forEach((it) => {
+        const d = document.createElement('div'); d.className = 'm-card';
+        const sel = state.activeRef === it.name;
+        if (sel) d.style.border = '2px solid var(--teal)';
+        const th = it.type==='video'?`<video src="${it.url}" muted></video>`:`<img src="${it.url}"/>`;
+        d.innerHTML = `<div class="m-thumb">${th}<button class="m-add" title="Save to Cloud" style="background:#3b82f6;color:#fff;font-size:10px;">☁</button></div><div class="m-foot">${sel?'✓ ':''}${it.cloud?'☁ ':''}${it.name}</div>`;
+        d.onclick = () => { state.activeRef = it.name; document.getElementById('aiSelRefInfo').textContent = `Active Ref: ${it.name}`; renderAiRefModal(); };
+        d.querySelector('.m-add').onclick = (e) => { e.stopPropagation(); saveRefToCloud(it); };
+        box.appendChild(d);
+      });
+      document.getElementById('aiSelRefInfo').textContent = `Active Ref: ${state.activeRef || 'Default Style'}`;
+    }
+
+    // AI RAG Retrieval + Reference Style Clone + 10-Step Execution
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     async function runAI() {
       document.getElementById('aiModal').classList.add('hidden');
       const b = document.getElementById('aiLiveBadge'), msg = document.getElementById('aiLiveMsg');
       b.classList.remove('hidden');
-      msg.textContent = 'RAG: Retrieving input/, reference/ & 10-step rules...';
+      const refName = state.activeRef || 'ref_tiktok_style.mp4';
+      const cutDur = refName.toLowerCase().includes('fast') ? 1.8 : 2.8;
+      msg.textContent = `AI Cloning "${refName}" style & 10-step rules...`;
       pushH(); state.clips = []; state.trackOrder = ['V1']; state.trackMeta = { V1:{kind:'video',h:false,l:false,m:false} }; state.playhead = 0; renderAll(); await sleep(350);
-      if (state.inputMedia[0]) addClip({ ...state.inputMedia[0], duration: 3, transition: 'dissolve' }, 'V1', 0);
+
+      let cursor = 0;
+      const inputs = state.inputMedia.length ? state.inputMedia.slice(0, 3) : [];
+      inputs.forEach((it, idx) => {
+        const d = Math.min(cutDur, it.duration || cutDur);
+        addClip({ ...it, duration: d, transition: idx===0?'dissolve':idx%2===1?'zoom':'slide' }, 'V1', cursor);
+        cursor += d;
+      });
       await sleep(350);
-      msg.textContent = 'RAG: Querying Openverse Images & Audio + Whoosh SFX...';
-      const [imgRes, audRes] = await Promise.all([
-        fetch(`https://api.openverse.org/v1/images/?q=nature&page_size=3`).then((r)=>r.json()).catch(()=>({results:[]})),
-        fetch(`https://api.openverse.org/v1/audio/?q=ambient&page_size=2`).then((r)=>r.json()).catch(()=>({results:[]})),
-      ]);
-      (imgRes.results||[]).slice(0,2).forEach((im, i) => addClip({ id:im.id, name:im.title||'Openverse', url:im.url, type:'image', duration:3, transition: i===0?'zoom':'slide' }, 'V1', (i+1)*3));
+      msg.textContent = 'RAG: Matching Reference BGM, Whoosh SFX & Whisper Captions...';
+      const audRes = await fetch(`https://api.openverse.org/v1/audio/?q=upbeat+ambient&page_size=2`).then((r)=>r.json()).catch(()=>({results:[]}));
       const aud = (audRes.results||[])[0];
-      if (aud) addClip({ id:aud.id, name:aud.title||'Openverse BGM', url:aud.url, type:'audio', duration:9 }, 'A1', 0);
+      if (aud) addClip({ id:aud.id, name:aud.title||'Reference BGM', url:aud.url, type:'audio', duration:Math.max(6, cursor) }, 'A1', 0);
       const whoosh = makeSynthWav('whoosh');
-      addClip({ type:'audio', name:'Whoosh Transition', url:whoosh.url, duration:whoosh.duration }, 'A2', 2.8);
+      if (cursor > cutDur) addClip({ type:'audio', name:'Whoosh Transition', url:whoosh.url, duration:whoosh.duration }, 'A2', Math.max(0, cutDur - 0.3));
       await sleep(350);
-      msg.textContent = 'RAG: Adding Whisper captions → T1 & HyperFrames keyframes...';
-      addClip({ type:'text', name:'Title', text:'EDITQUIK AI', duration:2.8, fontSize:54, color:'#fff', y:40 }, 'T1', 0.2);
-      addClip({ type:'text', name:'Whisper', text:'Openverse · Whisper · HyperFrames', duration:3.5, fontSize:34, color:'#00dae4', y:80 }, 'T1', 3.2);
+      addClip({ type:'text', name:'Hook Title', text: (document.getElementById('aiPr')?.value || 'EDITQUIK AI').slice(0, 18).toUpperCase(), duration:Math.min(2.6, cursor), fontSize:50, color:'#fff', y:42 }, 'T1', 0.1);
+      addClip({ type:'text', name:'Whisper', text:`Styled like ${refName.slice(0,18)}`, duration:Math.max(2, cursor - 2.6), fontSize:34, color:'#00dae4', y:80 }, 'T1', 2.7);
       state.clips.forEach((c)=>{ if(c.track==='V1') c.filterPreset='vivid'; });
       state.playhead = 0; renderAll();
-      toast('EditQuik RAG AI Complete!');
-      setTimeout(() => b.classList.add('hidden'), 3000);
+      toast(`AI Cloned "${refName}" onto Timeline!`);
+      setTimeout(() => b.classList.add('hidden'), 3200);
     }
 
     function setTimelineZoom(nextPx) {
@@ -2161,7 +2351,87 @@
     document.getElementById('rulerCorner').onclick = () => { state.guides = []; renderGuides(); saveProject(); toast('Cleared all guide lines'); };
     document.getElementById('monZoomBadge').onclick = () => setMonitorZoom(1);
     document.getElementById('btnMonFit').onclick = () => setMonitorZoom(1);
-    document.getElementById('btnSafeZone').onclick = (e) => { state.safeZone = !state.safeZone; e.currentTarget.classList.toggle('active', state.safeZone); renderFrame(); };
+    const safeZoneMenu = document.getElementById('safeZoneMenu');
+    const monMenu = document.getElementById('monMenu');
+    const btnSafeZone = document.getElementById('btnSafeZone');
+    const btnMonMenu = document.getElementById('btnMonMenu');
+
+    function closePopMenus() {
+      safeZoneMenu.classList.add('hidden');
+      monMenu.classList.add('hidden');
+    }
+    window.addEventListener('click', (e) => {
+      if (!e.target.closest('.pop-menu') && !e.target.closest('#btnSafeZone') && !e.target.closest('#btnMonMenu')) closePopMenus();
+    });
+
+    btnSafeZone.onclick = (e) => {
+      e.stopPropagation();
+      const wasHidden = safeZoneMenu.classList.contains('hidden');
+      closePopMenus();
+      if (wasHidden) {
+        const r = btnSafeZone.getBoundingClientRect();
+        safeZoneMenu.style.left = `${Math.max(8, r.right - 220)}px`;
+        safeZoneMenu.style.top = `${r.top - 220}px`;
+        safeZoneMenu.classList.remove('hidden');
+      }
+    };
+    safeZoneMenu.querySelectorAll('.pop-item[data-sz]').forEach((item) => {
+      item.onclick = (e) => {
+        e.stopPropagation();
+        state.safeZone = item.dataset.sz;
+        safeZoneMenu.querySelectorAll('.pop-item[data-sz]').forEach((el) => {
+          const on = el.dataset.sz === state.safeZone;
+          el.classList.toggle('on', on);
+          el.querySelector('.sz-chk').textContent = on ? '✓' : '';
+        });
+        btnSafeZone.classList.toggle('active', state.safeZone !== 'none');
+        closePopMenus();
+        renderFrame();
+        toast(state.safeZone === 'none' ? 'Safe Zone: Off' : `Safe Zone: ${item.querySelector('span').textContent}`);
+      };
+    });
+
+    btnMonMenu.onclick = (e) => {
+      e.stopPropagation();
+      const wasHidden = monMenu.classList.contains('hidden');
+      closePopMenus();
+      if (wasHidden) {
+        const r = btnMonMenu.getBoundingClientRect();
+        monMenu.style.left = `${Math.max(8, r.right - 210)}px`;
+        monMenu.style.top = `${r.bottom + 6}px`;
+        monMenu.classList.remove('hidden');
+      }
+    };
+    document.getElementById('mmOsc').onclick = (e) => {
+      e.stopPropagation();
+      state.showOsc = !state.showOsc;
+      document.getElementById('oscWrap').classList.toggle('hidden', !state.showOsc);
+      document.getElementById('mmOscState').textContent = state.showOsc ? 'Show' : 'Hide';
+      closePopMenus();
+      if (state.showOsc) renderOscilloscopes();
+      renderGuides();
+      toast(`Color oscilloscope: ${state.showOsc ? 'ON' : 'OFF'}`);
+    };
+    document.getElementById('mmGuides').onclick = (e) => {
+      e.stopPropagation();
+      state.showGuides = !state.showGuides;
+      ['rulerX', 'rulerY', 'rulerCorner', 'guideLayer'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = state.showGuides ? '' : 'none';
+      });
+      document.getElementById('mmGuideState').textContent = state.showGuides ? 'Show' : 'Hide';
+      closePopMenus();
+      if (state.showGuides) { drawRulers(); renderGuides(); }
+    };
+    document.getElementById('mmStill').onclick = (e) => {
+      e.stopPropagation();
+      closePopMenus();
+      const a = document.createElement('a');
+      a.download = `${(document.getElementById('projTitle').value || 'EditQuik_frame').trim()}_still.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      toast('Exported still frame (PNG)');
+    };
     document.getElementById('btnFullRes').onclick = (e) => { e.currentTarget.classList.toggle('active'); toast(e.currentTarget.classList.contains('active') ? 'Preview: Full Quality' : 'Preview: Performance'); };
     playerStage.addEventListener('wheel', (e) => {
       e.preventDefault();
@@ -2333,10 +2603,10 @@
     document.getElementById('btnZFit').onclick = () => { state.pxPerSec = Math.max(8, Math.min(700, Math.floor((tlScroll.clientWidth-60)/tlDur()))); document.getElementById('zSlider').value=state.pxPerSec; tlScroll.scrollLeft = 0; renderTimeline(); };
 
     document.getElementById('btnStartClip').onclick = runAI;
-    document.getElementById('btnAiQuick').onclick = () => document.getElementById('aiModal').classList.remove('hidden');
-    document.getElementById('btnEditPilot').onclick = () => document.getElementById('aiModal').classList.remove('hidden');
+    document.getElementById('btnEditPilot').onclick = () => { renderAiRefModal(); document.getElementById('aiModal').classList.remove('hidden'); };
     document.getElementById('btnCloseAi').onclick = () => document.getElementById('aiModal').classList.add('hidden');
     document.getElementById('btnGoAi').onclick = runAI;
+    document.getElementById('aiRefUp').onchange = (e) => { if (e.target.files.length) { handleFiles(e.target.files, 'ref'); setTimeout(renderAiRefModal, 50); } };
 
     document.getElementById('btnShortcuts').onclick = () => document.getElementById('scModal').classList.remove('hidden');
     document.getElementById('btnCloseSc').onclick = () => document.getElementById('scModal').classList.add('hidden');

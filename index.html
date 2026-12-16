@@ -705,25 +705,46 @@
     <div><b>P / N / L</b>: Magnet / Snap / Linkage</div><div><b>V</b>: Enable / Disable (Hide) clip</div>
     <div><b>Ctrl+Shift+F</b>: Fullscreen Preview</div><div><b>Scroll over Monitor</b>: Zoom Monitor & Rulers</div>
   </div></div></div>
-  <div id="aiModal" class="modal hidden"><div class="modal-card" style="width:620px;"><div class="modal-head"><h3>EditQuik AI Pilot — Style Clone & 10-Step Editor</h3><button id="btnCloseAi" class="btn-ui">✕</button></div>
-    <div style="display:grid;grid-template-columns:150px 1fr;gap:6px;margin-bottom:8px;align-items:center;">
-      <select id="aiProv" class="cc-inp" style="height:28px;font-size:11px;">
-        <option value="gemini">Gemini AI (Vision)</option>
-        <option value="openai">OpenAI (GPT-4o-mini)</option>
-        <option value="local">Local Frame Analyzer</option>
-      </select>
-      <input id="aiApiKey" type="password" class="cc-inp" style="height:28px;font-size:11px;" placeholder="Paste Gemini / OpenAI API Key (saved locally for real AI clipping)"/>
+  <div id="aiModal" class="modal hidden"><div class="modal-card" style="width:720px;"><div class="modal-head"><h3>EditQuik AI Pilot — Editkin EditGraph (Inspect → Plan & Audit → Apply)</h3><button id="btnCloseAi" class="btn-ui">✕</button></div>
+    <div id="aiSetupView">
+      <div style="display:grid;grid-template-columns:185px 1fr;gap:6px;margin-bottom:8px;align-items:center;">
+        <select id="aiProv" class="cc-inp" style="height:28px;font-size:11px;">
+          <option value="gemini">Gemini (Full Video + Audio)</option>
+          <option value="openai">OpenAI (GPT-4o-mini Vision)</option>
+          <option value="local">Local Beat + Frame Analyzer</option>
+        </select>
+        <input id="aiApiKey" type="password" class="cc-inp" style="height:28px;font-size:11px;" placeholder="Paste Gemini / OpenAI API Key (saved locally for real AI video cloning)"/>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:11px;font-weight:600;color:var(--text-sec);">1. Select Reference Video Style (Local + Cloud Saved)</span>
+        <label class="btn-ui" style="height:24px;font-size:10.5px;cursor:pointer;">+ Upload Reference<input id="aiRefUp" type="file" accept="video/*,image/*" hidden /></label>
+      </div>
+      <div id="aiRefList" class="grid-3" style="max-height:145px;overflow-y:auto;margin-bottom:10px;padding:4px;background:#0b0b0e;border-radius:6px;border:1px solid var(--border);"></div>
+      <div style="font-size:11px;font-weight:600;color:var(--text-sec);margin-bottom:4px;">2. Editing Instructions</div>
+      <textarea id="aiPr" class="cc-inp" style="height:46px;padding:6px 8px;" placeholder="Describe style, caption language, or leave blank to clone Reference pacing & beats..."></textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;">
+        <span id="aiSelRefInfo" style="font-size:10.5px;color:var(--teal);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Active Ref: Default</span>
+        <label class="btn-ui" style="height:28px;font-size:10.5px;cursor:pointer;">Import Plan JSON<input id="aiPlanIn" type="file" accept=".json,application/json" hidden /></label>
+        <button id="btnGoAi" class="btn-export">Inspect & Prepare Plan →</button>
+      </div>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-      <span style="font-size:11px;font-weight:600;color:var(--text-sec);">1. Select Reference Video Style (Local + Cloud Saved)</span>
-      <label class="btn-ui" style="height:24px;font-size:10.5px;cursor:pointer;">+ Upload Reference<input id="aiRefUp" type="file" accept="video/*,image/*" hidden /></label>
-    </div>
-    <div id="aiRefList" class="grid-3" style="max-height:155px;overflow-y:auto;margin-bottom:10px;padding:4px;background:#0b0b0e;border-radius:6px;border:1px solid var(--border);"></div>
-    <div style="font-size:11px;font-weight:600;color:var(--text-sec);margin-bottom:4px;">2. Editing Instructions</div>
-    <textarea id="aiPr" class="cc-inp" style="height:48px;padding:6px 8px;" placeholder="Describe style, language of captions, or leave blank to clone Reference only..."></textarea>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
-      <span id="aiSelRefInfo" style="font-size:10.5px;color:var(--teal);">Active Ref: ref_tiktok_style.mp4</span>
-      <button id="btnGoAi" class="btn-export">Start AI Clipping</button>
+    <div id="aiPlanView" class="hidden">
+      <div id="aiAuditBox" style="padding:8px 10px;border-radius:6px;background:#0e1718;border:1px solid #164e54;font-size:11px;margin-bottom:8px;color:#d4d4d8;"></div>
+      <div style="max-height:240px;overflow-y:auto;border:1px solid var(--border);border-radius:6px;background:#0b0b0e;">
+        <table style="width:100%;border-collapse:collapse;font-size:10.5px;text-align:left;">
+          <thead style="background:#141419;color:var(--text-sec);position:sticky;top:0;">
+            <tr><th style="padding:6px;">#</th><th>Source</th><th>Start</th><th>Dur(s)</th><th>Scale</th><th>Trans</th><th>Caption (Editable)</th></tr>
+          </thead>
+          <tbody id="aiPlanRows"></tbody>
+        </table>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+        <button id="btnAiBack" class="btn-ui">← Back</button>
+        <div style="display:flex;gap:8px;">
+          <button id="btnExportPlan" class="btn-ui">Export EditGraph JSON</button>
+          <button id="btnApplyPlan" class="btn-export">✓ Apply Plan to Timeline</button>
+        </div>
+      </div>
     </div>
   </div></div>
 
@@ -2438,116 +2459,299 @@
       }
     }
 
-    // AI RAG Retrieval + Reference Style Clone + 10-Step Execution
-    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-    let aiVersionCount = 0;
-    async function runAI() {
-      document.getElementById('aiModal').classList.add('hidden');
-      if (!state.inputMedia.length) {
-        toast('Please import your raw footage into Media → Import first!');
-        return;
+    // Web Audio Beat & Silence Analyzer (Detects real beat peaks & silent breath gaps)
+    async function analyzeAudioBeats(url) {
+      try {
+        if (!url) return { beats: [], silences: [] };
+        const buf = await fetch(url).then((r) => r.arrayBuffer());
+        const ctxA = new (window.AudioContext || window.webkitAudioContext)();
+        const audio = await ctxA.decodeAudioData(buf);
+        const ch = audio.getChannelData(0), sr = audio.sampleRate, win = Math.floor(sr * 0.1);
+        const rms = [];
+        for (let i = 0; i < ch.length; i += win) {
+          let s = 0;
+          for (let j = i; j < Math.min(ch.length, i + win); j += 4) s += ch[j] * ch[j];
+          rms.push(Math.sqrt(s / Math.max(1, win / 4)));
+        }
+        const avg = rms.reduce((a, b) => a + b, 0) / Math.max(1, rms.length);
+        const beats = [], silences = [];
+        let silStart = null;
+        rms.forEach((v, idx) => {
+          const t = Number((idx * 0.1).toFixed(2));
+          if (v > avg * 1.45 && (!beats.length || t - beats[beats.length - 1] >= 0.45)) beats.push(t);
+          if (v < avg * 0.22) { if (silStart === null) silStart = t; }
+          else if (silStart !== null) { if (t - silStart >= 0.35) silences.push([silStart, t]); silStart = null; }
+        });
+        ctxA.close?.();
+        return { beats: beats.slice(0, 16), silences };
+      } catch (_) { return { beats: [], silences: [] }; }
+    }
+
+    async function sampleMediaFrames(item, count = 4) {
+      if (!item || !item.url) return [];
+      try {
+        if (item.type === 'image') {
+          const im = new Image(); im.crossOrigin = 'anonymous'; im.src = item.url;
+          await new Promise((r) => { im.onload = r; im.onerror = r; setTimeout(r, 1500); });
+          const c = document.createElement('canvas'); c.width = 240; c.height = 320;
+          c.getContext('2d').drawImage(im, 0, 0, 240, 320);
+          return [c.toDataURL('image/jpeg', 0.65).split(',')[1]];
+        }
+        if (item.type !== 'video') return [];
+        const v = document.createElement('video');
+        v.muted = true; v.playsInline = true; v.crossOrigin = 'anonymous'; v.src = item.url;
+        await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = rej; setTimeout(rej, 3500); });
+        const dur = Math.max(1, v.duration || item.duration || 6);
+        const c = document.createElement('canvas'); c.width = 240; c.height = Math.round(240 * (v.videoHeight || 16) / Math.max(1, v.videoWidth || 9));
+        const g = c.getContext('2d'), frames = [];
+        for (let i = 0; i < count; i++) {
+          v.currentTime = Math.min(dur - 0.1, (dur * (i + 0.5)) / count);
+          await new Promise((r) => { v.onseeked = () => setTimeout(r, 40); setTimeout(r, 900); });
+          g.drawImage(v, 0, 0, c.width, c.height);
+          frames.push(c.toDataURL('image/jpeg', 0.6).split(',')[1]);
+        }
+        return frames;
+      } catch (_) { return []; }
+    }
+
+    // Gemini Files API Resumable Upload for Full Reference Video (Video + Audio)
+    async function uploadGeminiFile(blob, mimeType, apiKey) {
+      const startRes = await fetch(`https://generativelanguage.googleapis.com/upload/v1beta/files?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: {
+          'X-Goog-Upload-Protocol': 'resumable',
+          'X-Goog-Upload-Command': 'start',
+          'X-Goog-Upload-Header-Content-Length': String(blob.size),
+          'X-Goog-Upload-Header-Content-Type': mimeType || 'video/mp4',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ file: { display_name: 'editquik_reference_video' } }),
+      });
+      const uploadUrl = startRes.headers.get('X-Goog-Upload-URL');
+      if (!uploadUrl) throw new Error('Gemini upload init failed');
+      const upRes = await fetch(uploadUrl, {
+        method: 'POST',
+        headers: { 'Content-Length': String(blob.size), 'X-Goog-Upload-Offset': '0', 'X-Goog-Upload-Command': 'upload, finalize' },
+        body: blob,
+      });
+      const upJson = await upRes.json();
+      let file = upJson.file;
+      for (let i = 0; i < 15 && file?.state === 'PROCESSING'; i++) {
+        await new Promise((r) => setTimeout(r, 1200));
+        file = await fetch(`https://generativelanguage.googleapis.com/v1beta/${file.name}?key=${encodeURIComponent(apiKey)}`).then((r) => r.json());
       }
+      return file;
+    }
+
+    async function callAiDirector(prov, apiKey, refItem, profile, inputs, userPrompt, beatInfo) {
+      if (!apiKey || prov === 'local') return null;
+      const inFrames = await sampleMediaFrames(inputs[0], 4);
+      const sysPrompt = `You are EditQuik AI Director (EditGraph v4). Study the FULL REFERENCE video (visuals, cuts, audio beats, captions) and the RAW INPUT frames.
+Reference local analysis: ratio=${profile.ratio || '9:16'}, visual cuts=[${profile.cuts.join(',')}], audio beats=[${beatInfo.beats.join(',')}].
+Raw inputs: ${inputs.map((x,i)=>`#${i}:${x.name}(${x.duration}s)`).join(', ')}.
+User instruction: "${userPrompt || 'Clone reference pacing, cuts, transitions, captions and color'}".
+Return STRICT JSON ONLY (EditGraph v4):
+{"version":"4.0","ratio":"9:16","bgmQuery":"upbeat","color":{"brightness":104,"contrast":112,"saturation":122,"temp":4},"hookText":"","cuts":[{"clipIdx":0,"srcStart":0.0,"duration":1.5,"scale":100,"transition":"none","caption":""}]}`;
+
+      if (prov === 'gemini') {
+        const parts = [];
+        if (refItem?.type === 'video' && refItem?.url?.startsWith('blob:')) {
+          const blob = await fetch(refItem.url).then((r) => r.blob());
+          if (blob.size <= 30 * 1024 * 1024) {
+            const gf = await uploadGeminiFile(blob, blob.type || 'video/mp4', apiKey);
+            if (gf?.uri) parts.push({ file_data: { mime_type: gf.mime_type || 'video/mp4', file_uri: gf.uri } });
+          }
+        }
+        if (!parts.length) (await sampleMediaFrames(refItem, 4)).forEach((b64) => parts.push({ inline_data: { mime_type: 'image/jpeg', data: b64 } }));
+        inFrames.forEach((b64) => parts.push({ inline_data: { mime_type: 'image/jpeg', data: b64 } }));
+        parts.push({ text: sysPrompt });
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: 'application/json' } }),
+        });
+        const j = await res.json();
+        const txt = j?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        return JSON.parse(txt.replace(/```json|```/g, '').trim());
+      } else if (prov === 'openai') {
+        const refFrames = await sampleMediaFrames(refItem, 4);
+        const content = [{ type: 'text', text: sysPrompt }];
+        [...refFrames, ...inFrames].forEach((b64) => content.push({ type: 'image_url', image_url: { url: `data:image/jpeg;base64,${b64}` } }));
+        const res = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+          body: JSON.stringify({ model: 'gpt-4o-mini', messages: [{ role: 'user', content }], response_format: { type: 'json_object' } }),
+        });
+        const j = await res.json();
+        return JSON.parse(j?.choices?.[0]?.message?.content || '{}');
+      }
+      return null;
+    }
+
+    // Editkin-Style Inspect -> Prepare Plan -> Audit -> Apply
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    let aiVersionCount = 0, pendingPlan = null;
+    const aiProvEl = document.getElementById('aiProv'), aiKeyEl = document.getElementById('aiApiKey');
+    if (aiProvEl) { aiProvEl.value = localStorage.getItem('editquik_ai_prov_v1') || 'gemini'; aiProvEl.onchange = () => localStorage.setItem('editquik_ai_prov_v1', aiProvEl.value); }
+    if (aiKeyEl) { aiKeyEl.value = localStorage.getItem('editquik_ai_key_v1') || ''; aiKeyEl.oninput = () => localStorage.setItem('editquik_ai_key_v1', aiKeyEl.value.trim()); }
+
+    function auditEditPlan(plan) {
+      const issues = [];
+      let total = 0;
+      (plan.cuts || []).forEach((c, i) => {
+        c.duration = Math.max(0.4, Number(c.duration || 1.5));
+        c.srcStart = Math.max(0, Number(c.srcStart || 0));
+        c.scale = Number(c.scale || 100);
+        const src = state.inputMedia[(c.clipIdx ?? i) % Math.max(1, state.inputMedia.length)];
+        if (src && c.srcStart + c.duration > (src.duration || 10)) {
+          c.srcStart = Number(Math.max(0, (src.duration || 10) - c.duration).toFixed(2));
+          issues.push(`#${i+1} trimmed srcStart`);
+        }
+        total += c.duration;
+      });
+      return { total: Number(total.toFixed(2)), issues };
+    }
+
+    function renderPlanView(plan) {
+      pendingPlan = plan;
+      const audit = auditEditPlan(plan);
+      document.getElementById('aiSetupView').classList.add('hidden');
+      document.getElementById('aiPlanView').classList.remove('hidden');
+      document.getElementById('aiAuditBox').innerHTML = `<b style="color:var(--teal);">✓ EditGraph v4 Audited</b> · Engine: <b>${plan.engine || 'Local'}</b> · Ratio: <b>${plan.ratio}</b> · Shots: <b>${plan.cuts.length}</b> · Total: <b>${audit.total}s</b> · Safe Zone: <b>y=74%</b> · BGM Duck: <b>26%</b>${audit.issues.length ? ` · Fixed: ${audit.issues.join(', ')}` : ''}`;
+      const tbody = document.getElementById('aiPlanRows');
+      tbody.innerHTML = '';
+      plan.cuts.forEach((seg, idx) => {
+        const src = state.inputMedia[(seg.clipIdx ?? idx) % Math.max(1, state.inputMedia.length)];
+        const tr = document.createElement('tr');
+        tr.style.borderBottom = '1px solid var(--border)';
+        tr.innerHTML = `<td style="padding:5px 6px;color:var(--teal);">${idx+1}</td>
+          <td style="max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${src ? src.name : 'Clip #'+(idx+1)}</td>
+          <td><input type="number" step="0.1" value="${seg.srcStart}" class="cc-inp p-st" style="width:52px;height:22px;font-size:10px;"/></td>
+          <td><input type="number" step="0.1" value="${seg.duration}" class="cc-inp p-dur" style="width:52px;height:22px;font-size:10px;"/></td>
+          <td><input type="number" step="5" value="${seg.scale}" class="cc-inp p-sc" style="width:52px;height:22px;font-size:10px;"/></td>
+          <td><select class="cc-inp p-tr" style="width:76px;height:22px;font-size:10px;">${['none','zoom','dissolve','slide','wipeleft'].map(t=>`<option value="${t}" ${seg.transition===t?'selected':''}>${t}</option>`).join('')}</select></td>
+          <td><input type="text" value="${(seg.caption||'').replace(/"/g,'&quot;')}" class="cc-inp p-cap" style="width:140px;height:22px;font-size:10px;" placeholder="Optional caption"/></td>`;
+        tr.querySelector('.p-st').onchange = (e) => { seg.srcStart = Number(e.target.value) || 0; };
+        tr.querySelector('.p-dur').onchange = (e) => { seg.duration = Math.max(0.4, Number(e.target.value) || 1.5); };
+        tr.querySelector('.p-sc').onchange = (e) => { seg.scale = Number(e.target.value) || 100; };
+        tr.querySelector('.p-tr').onchange = (e) => { seg.transition = e.target.value; };
+        tr.querySelector('.p-cap').oninput = (e) => { seg.caption = e.target.value; };
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function applyEditPlan(plan) {
+      if (!plan || !plan.cuts?.length) return;
+      if (!state.inputMedia.length) return toast('Import raw footage into Media → Import first!');
+      document.getElementById('aiModal').classList.add('hidden');
       const b = document.getElementById('aiLiveBadge'), msg = document.getElementById('aiLiveMsg');
       b.classList.remove('hidden');
-      const refItem = getAllRefs().find((r) => r.name === state.activeRef) || getAllRefs()[0];
-      const refName = refItem?.name || 'Default_Reels_Style.mp4';
-
-      // Step 1: 拆参考 (Reference Breakdown)
-      msg.textContent = `Step 1/10 · Analyzing Reference "${refName}" cuts & color...`;
-      const profile = await analyzeReferenceVideo(refItem);
-      const cutDurs = profile.cuts;
-
-      // Step 2: Storyboard & Reset to 9:16
-      msg.textContent = `Step 2/10 · Building Storyboard (${cutDurs.length} cuts: ${cutDurs.map(x=>x+'s').join(', ')})...`;
+      msg.textContent = `Applying EditGraph v4 (${plan.cuts.length} cuts) onto Timeline...`;
       pushH();
-      state.ratio = '9:16';
+      state.ratio = plan.ratio || '9:16';
       state.clips = [];
-      state.trackOrder = ['T2', 'T1', 'V1', 'A1', 'A2'];
-      state.trackMeta = {
-        T2: { kind:'text', h:false, l:false, m:false },
-        T1: { kind:'text', h:false, l:false, m:false },
-        V1: { kind:'video', h:false, l:false, m:false },
-        A1: { kind:'audio', h:false, l:false, m:false },
-        A2: { kind:'audio', h:false, l:false, m:false },
-      };
+      state.trackOrder = ['T1', 'V1', 'A1', 'A2'];
+      state.trackMeta = { T1:{kind:'text',h:false,l:false,m:false}, V1:{kind:'video',h:false,l:false,m:false}, A1:{kind:'audio',h:false,l:false,m:false}, A2:{kind:'audio',h:false,l:false,m:false} };
       state.playhead = 0;
       updateAspect();
-      await sleep(250);
 
-      // Step 3: 切气口 (Slice raw video(s) into Reference-matched segments + Punch-in)
-      msg.textContent = `Step 3/10 · Cutting pauses & matching ${cutDurs.length} Reference beats...`;
-      let cursor = 0, srcCursor = 0;
+      let cursor = 0;
       const inputs = state.inputMedia;
-      cutDurs.forEach((segDur, idx) => {
-        const src = inputs[idx % inputs.length];
-        const maxSrcDur = Math.max(1.5, src.duration || 8);
-        if (inputs.length === 1) {
-          if (srcCursor + segDur > maxSrcDur) srcCursor = (idx * 0.9) % Math.max(0.5, maxSrcDur - segDur);
-        } else {
-          srcCursor = 0.25; // trim leading dead air
-        }
-        const punch = idx % 2 === 1 ? 109 : 100; // Step 3/11 Punch-in on emphasis beats
-        const tr = idx === 0 ? 'none' : profile.transitions[idx % profile.transitions.length];
+      const col = plan.color || { brightness: 104, contrast: 112, saturation: 122, temp: 4 };
+      plan.cuts.forEach((seg, idx) => {
+        const src = inputs[(seg.clipIdx ?? idx) % inputs.length];
+        const segDur = Math.max(0.4, Number(seg.duration || 1.5));
         addClip({
-          ...src,
-          name: `${src.name.replace(/\.[^.]+$/, '')} #${idx + 1}`,
-          duration: segDur,
-          trimStart: Number(srcCursor.toFixed(2)),
-          scale: punch,
-          transition: tr,
-          normLoud: true,
-          enhVoice: true,
-          adj: { brightness: profile.brightness, contrast: profile.contrast, saturation: profile.saturation, temp: profile.temp, hue: 0, vignette: 12 },
+          ...src, name: `${src.name.replace(/\.[^.]+$/, '')} #${idx + 1}`,
+          duration: segDur, trimStart: Number(seg.srcStart || 0), scale: Number(seg.scale || 100),
+          transition: seg.transition || 'none', normLoud: true, enhVoice: true,
+          adj: { brightness: col.brightness, contrast: col.contrast, saturation: col.saturation, temp: col.temp, hue: 0, vignette: 10 },
         }, 'V1', cursor);
+        if (seg.caption) {
+          addClip({ type:'text', name:`Cap ${idx+1}`, text:seg.caption, duration:Number(Math.max(0.4, segDur-0.05).toFixed(2)), fontSize:38, color:'#00dae4', y:74, textTemplate:'07 Stroke Shadow' }, 'T1', cursor);
+        }
         cursor = Number((cursor + segDur).toFixed(2));
-        srcCursor += segDur + 0.35; // skip breath/pause between cuts
       });
-      await sleep(250);
-
-      // Step 4 & 5: Whisper Captions (T1, Safe Zone y:74) + HyperFrames Hook Title (T2)
-      msg.textContent = 'Step 4–5/10 · Generating Whisper Captions & HyperFrames Hook...';
-      const promptTxt = (document.getElementById('aiPr')?.value || 'WATCH THIS').trim();
-      const hookText = promptTxt.split(/[,，.。!！]/)[0].slice(0, 20).toUpperCase() || 'STOP SCROLLING';
-      addClip({
-        type: 'text', name: 'HF Hook Title', text: hookText, duration: Math.min(2.2, cursor),
-        fontSize: 52, color: '#ffffff', y: 36, textEffect: '04 Pop In', textTemplate: '08 Sticker Box',
-      }, 'T2', 0);
-
-      const capPhrases = ['Watch till the end', 'Matched to reference pacing', 'Clean jump-cuts & color', 'Save & follow for more'];
-      let capT = 0;
-      cutDurs.forEach((segDur, i) => {
-        addClip({
-          type: 'text', name: `Caption ${i + 1}`, text: capPhrases[i % capPhrases.length],
-          duration: Number(Math.max(0.7, segDur - 0.05).toFixed(2)),
-          fontSize: 38, color: '#00dae4', y: 74, textTemplate: '07 Stroke Shadow',
-        }, 'T1', capT);
-        capT = Number((capT + segDur).toFixed(2));
-      });
-      await sleep(250);
-
-      // Step 6 & 7: Openverse BGM (Ducked to 26%) + Whoosh/Ding SFX at cuts
-      msg.textContent = 'Step 6–7/10 · Adding Whoosh SFX & Auto-Ducking BGM...';
-      const audRes = await fetch(`https://api.openverse.org/v1/audio/?q=upbeat+ambient&page_size=2`).then((r)=>r.json()).catch(()=>({results:[]}));
+      if (plan.hookText) {
+        addClip({ type:'text', name:'AI Hook', text:plan.hookText, duration:Math.min(2.2, cursor), fontSize:48, color:'#fff', y:36, textTemplate:'08 Sticker Box' }, 'T2', 0);
+      }
+      const q = encodeURIComponent(plan.bgmQuery || 'upbeat ambient');
+      const audRes = await fetch(`https://api.openverse.org/v1/audio/?q=${q}&page_size=2`).then((r)=>r.json()).catch(()=>({results:[]}));
       const aud = (audRes.results||[])[0];
       if (aud) addClip({ id:aud.id, name:aud.title||'Reference BGM (Ducked)', url:aud.url, type:'audio', duration:cursor, volume:26 }, 'A1', 0);
       const whoosh = makeSynthWav('whoosh'), ding = makeSynthWav('ding');
       let sfxT = 0;
-      cutDurs.forEach((segDur, idx) => {
-        if (idx > 0 && idx % 2 === 1) {
-          addClip({ type:'audio', name:'Whoosh Cut', url:whoosh.url, duration:whoosh.duration, volume:72 }, 'A2', Math.max(0, sfxT - 0.18));
-        } else if (idx === 0) {
-          addClip({ type:'audio', name:'Hook Ding', url:ding.url, duration:ding.duration, volume:65 }, 'A2', 0.05);
-        }
-        sfxT += segDur;
+      plan.cuts.forEach((seg, idx) => {
+        if (idx > 0 && idx % 2 === 1) addClip({ type:'audio', name:'Whoosh Cut', url:whoosh.url, duration:whoosh.duration, volume:72 }, 'A2', Math.max(0, sfxT - 0.18));
+        else if (idx === 0) addClip({ type:'audio', name:'Hook Ding', url:ding.url, duration:ding.duration, volume:65 }, 'A2', 0.05);
+        sfxT += Number(seg.duration || 1.5);
       });
-
-      // Step 8–10: Finalize & Versioned Output
       aiVersionCount++;
-      state.playhead = 0;
-      renderAll();
-      toast(`AI Cloned "${refName}" (v${aiVersionCount}): ${cutDurs.length} cuts, Color(${profile.saturation}%), Whisper & SFX`);
-      setTimeout(() => b.classList.add('hidden'), 3600);
+      state.playhead = 0; renderAll();
+      toast(`Applied EditGraph Plan (v${aiVersionCount}): ${plan.cuts.length} cuts`);
+      setTimeout(() => b.classList.add('hidden'), 3500);
     }
+
+    async function runAI(directApply = false) {
+      if (!state.inputMedia.length) return toast('Please import your raw footage into Media → Import first!');
+      const b = document.getElementById('aiLiveBadge'), msg = document.getElementById('aiLiveMsg');
+      b.classList.remove('hidden');
+      const refItem = getAllRefs().find((r) => r.name === state.activeRef) || getAllRefs()[0];
+      const refName = refItem?.name || 'Default_Reels_Style.mp4';
+      const prov = aiProvEl?.value || 'local', apiKey = aiKeyEl?.value.trim() || '';
+      const userPrompt = (document.getElementById('aiPr')?.value || '').trim();
+
+      msg.textContent = `Inspecting Reference "${refName}" (Frames + Audio Beats)...`;
+      const [profile, beatInfo] = await Promise.all([analyzeReferenceVideo(refItem), analyzeAudioBeats(refItem?.url)]);
+      let aiPlan = null;
+      if (apiKey && prov !== 'local') {
+        msg.textContent = `Preparing EditGraph v4 via ${prov.toUpperCase()} (Full Video + Beats)...`;
+        try { aiPlan = await callAiDirector(prov, apiKey, refItem, profile, state.inputMedia, userPrompt, beatInfo); }
+        catch (err) { toast(`AI API fallback to Local Analyzer (${err.message || 'error'})`); }
+      }
+
+      let cuts = aiPlan?.cuts?.length ? aiPlan.cuts : null;
+      if (!cuts) {
+        const durs = beatInfo.beats.length >= 3
+          ? beatInfo.beats.slice(0, 8).map((bt, i, arr) => Number((i === 0 ? Math.max(0.8, bt) : Math.max(0.6, bt - arr[i - 1])).toFixed(2)))
+          : profile.cuts;
+        let sc = 0;
+        cuts = durs.map((d, idx) => {
+          const src = state.inputMedia[idx % state.inputMedia.length];
+          const maxD = Math.max(1.5, src.duration || 8);
+          if (sc + d > maxD) sc = (idx * 0.8) % Math.max(0.4, maxD - d);
+          const item = { clipIdx: idx % state.inputMedia.length, srcStart: Number(sc.toFixed(2)), duration: d, scale: idx % 2 === 1 ? 109 : 100, transition: idx === 0 ? 'none' : profile.transitions[idx % profile.transitions.length], caption: '' };
+          sc += d + 0.3;
+          return item;
+        });
+      }
+
+      const plan = {
+        version: '4.0',
+        engine: aiPlan ? `${prov.toUpperCase()} Video+Audio` : (beatInfo.beats.length >= 3 ? 'Local Beat+Frame' : 'Local Frame'),
+        ratio: aiPlan?.ratio || profile.ratio || '9:16',
+        bgmQuery: aiPlan?.bgmQuery || 'upbeat ambient',
+        color: aiPlan?.color || { brightness: profile.brightness, contrast: profile.contrast, saturation: profile.saturation, temp: profile.temp },
+        hookText: aiPlan?.hookText || '',
+        cuts,
+      };
+      b.classList.add('hidden');
+      if (directApply === true) await applyEditPlan(plan);
+      else renderPlanView(plan);
+    }
+
+    document.getElementById('btnAiBack').onclick = () => { document.getElementById('aiPlanView').classList.add('hidden'); document.getElementById('aiSetupView').classList.remove('hidden'); };
+    document.getElementById('btnApplyPlan').onclick = () => applyEditPlan(pendingPlan);
+    document.getElementById('btnExportPlan').onclick = () => {
+      if (!pendingPlan) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(pendingPlan, null, 2)], { type: 'application/json' }));
+      a.download = 'EQ_EditGraph_v4.json'; a.click();
+      toast('Exported EQ_EditGraph_v4.json');
+    };
+    document.getElementById('aiPlanIn').onchange = async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      try { const p = JSON.parse(await f.text()); renderPlanView(p); toast(`Loaded EditGraph Plan: ${f.name}`); }
+      catch (_) { toast('Invalid EditGraph JSON'); }
+    };
 
     function setTimelineZoom(nextPx) {
       const oldPx = state.pxPerSec;
@@ -2959,10 +3163,15 @@
     document.getElementById('btnZIn').onclick = () => { setTimelineZoom(state.pxPerSec + 45); };
     document.getElementById('btnZFit').onclick = () => { state.pxPerSec = Math.max(8, Math.min(700, Math.floor((tlScroll.clientWidth-60)/tlDur()))); document.getElementById('zSlider').value=state.pxPerSec; tlScroll.scrollLeft = 0; renderTimeline(); };
 
-    document.getElementById('btnStartClip').onclick = runAI;
-    document.getElementById('btnEditPilot').onclick = () => { renderAiRefModal(); document.getElementById('aiModal').classList.remove('hidden'); };
+    document.getElementById('btnStartClip').onclick = () => runAI(true);
+    document.getElementById('btnEditPilot').onclick = () => {
+      document.getElementById('aiPlanView').classList.add('hidden');
+      document.getElementById('aiSetupView').classList.remove('hidden');
+      renderAiRefModal();
+      document.getElementById('aiModal').classList.remove('hidden');
+    };
     document.getElementById('btnCloseAi').onclick = () => document.getElementById('aiModal').classList.add('hidden');
-    document.getElementById('btnGoAi').onclick = runAI;
+    document.getElementById('btnGoAi').onclick = () => runAI(false);
     document.getElementById('aiRefUp').onchange = (e) => { if (e.target.files.length) { handleFiles(e.target.files, 'ref'); setTimeout(renderAiRefModal, 50); } };
 
     document.getElementById('btnShortcuts').onclick = () => document.getElementById('scModal').classList.remove('hidden');

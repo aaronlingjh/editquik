@@ -3582,6 +3582,7 @@ Return STRICT JSON ONLY (EditGraph v4):
     document.getElementById('btnCloseLogo').onclick = () => document.getElementById('logoModal').classList.add('hidden');
 
     // Google Account OAuth + Auto-Create EditQuik/{Input,Reference,Output} Drive Folders
+    const GOOGLE_OAUTH_CLIENT_ID = localStorage.getItem('editquik_gdrive_cid_v1') || '';
     const gdState = {
       token: sessionStorage.getItem('editquik_gd_token') || '',
       user: JSON.parse(sessionStorage.getItem('editquik_gd_user') || 'null'),
@@ -3590,11 +3591,6 @@ Return STRICT JSON ONLY (EditGraph v4):
       selectedIds: new Set(),
       files: [],
     };
-    const gdCidEl = document.getElementById('gdriveClientId');
-    if (gdCidEl) {
-      gdCidEl.value = localStorage.getItem('editquik_gdrive_cid_v1') || '';
-      gdCidEl.oninput = () => localStorage.setItem('editquik_gdrive_cid_v1', gdCidEl.value.trim());
-    }
 
     function updateGoogleAuthUI() {
       const lbl = document.getElementById('gAuthLbl');
@@ -3649,16 +3645,14 @@ Return STRICT JSON ONLY (EditGraph v4):
     }
 
     function startGoogleLogin() {
-      const cid = (gdCidEl?.value || '').trim();
+      const cid = GOOGLE_OAUTH_CLIENT_ID;
       if (!cid) {
-        document.getElementById('loginModal').classList.remove('hidden');
-        gdCidEl?.focus();
-        return toast('Enter your Google OAuth Client ID to connect Google Drive');
+        return toast('Google OAuth Client ID is not configured yet for this site');
       }
       if (!window.google?.accounts?.oauth2) return toast('Google Sign-In script loading, try again in 1s');
       const client = google.accounts.oauth2.initTokenClient({
         client_id: cid,
-        scope: 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email',
+        scope: 'https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email',
         callback: async (resp) => {
           if (!resp?.access_token) return toast('Google sign-in cancelled');
           gdState.token = resp.access_token;

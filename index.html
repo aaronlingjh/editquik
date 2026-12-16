@@ -6,141 +6,138 @@
   <title>EditQuik — AI Video Editor (FFmpeg · Whisper · HyperFrames · Openverse)</title>
   <style>
     :root {
-      --bg-root: #111113; --bg-panel: #18181b; --bg-sub: #141417; --bg-card: #232328;
-      --bg-hover: #2e2e35; --bg-input: #0e0e11; --border: #2a2a31;
-      --text: #f3f3f6; --text-sec: #a1a1ad; --text-dim: #666672;
+      --bg-root: #0a0a0c; --bg-panel: #121215; --bg-sub: #0f0f12; --bg-card: #1a1a1f;
+      --bg-hover: #24242b; --bg-input: #0b0b0e; --border: rgba(255,255,255,0.075);
+      --text: #f4f4f6; --text-sec: #9898a6; --text-dim: #5e5e6c;
       --teal: #00dae4; --teal-dark: #00b8c2; --gold: #f59e0b;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-      background: var(--bg-root); color: var(--text);
-      height: 100vh; display: flex; flex-direction: column; overflow: hidden; user-select: none; font-size: 12px;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      background: var(--bg-root); color: var(--text); -webkit-font-smoothing: antialiased;
+      height: 100vh; display: flex; flex-direction: column; overflow: hidden; user-select: none; font-size: 11.5px;
     }
+    svg.ico-svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
     .hidden { display: none !important; }
-    ::-webkit-scrollbar { width: 5px; height: 5px; }
-    ::-webkit-scrollbar-thumb { background: #383842; border-radius: 3px; }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 99px; }
 
     /* 1. TOP WINDOW BAR */
     .win-bar {
-      height: 40px; background: #141416; border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; padding: 0 12px; flex-shrink: 0;
+      height: 42px; background: #0e0e11; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 14px; flex-shrink: 0;
     }
-    .win-left, .win-right { display: flex; align-items: center; gap: 8px; }
-    .eq-brand { display: inline-flex; align-items: center; gap: 7px; font-weight: 800; font-size: 14.5px; letter-spacing: -0.3px; }
+    .win-left, .win-right { display: flex; align-items: center; gap: 6px; }
+    .eq-brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13.5px; letter-spacing: -0.2px; }
     .eq-mark {
-      width: 24px; height: 24px; border-radius: 6px; background: linear-gradient(135deg, #00dae4, #6366f1); color: #050709;
-      display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900;
+      width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(135deg, #00dae4, #3b82f6); color: #050709;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900;
     }
     .btn-ui {
-      height: 28px; padding: 0 10px; border-radius: 5px; font-size: 11.5px; font-weight: 500;
-      background: var(--bg-card); border: 1px solid var(--border); color: var(--text-sec);
-      display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; white-space: nowrap;
+      height: 27px; padding: 0 9px; border-radius: 6px; font-size: 11px; font-weight: 500;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--text-sec);
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; white-space: nowrap; transition: all 0.12s;
     }
-    .btn-ui:hover:not(:disabled) { background: var(--bg-hover); color: var(--text); }
-    .btn-ui:disabled { opacity: 0.35; cursor: not-allowed; }
-    .btn-ui.active { border-color: var(--teal); color: var(--teal); background: rgba(0,218,228,0.1); }
+    .btn-ui:hover:not(:disabled) { background: rgba(255,255,255,0.09); color: var(--text); border-color: rgba(255,255,255,0.14); }
+    .btn-ui:disabled { opacity: 0.3; cursor: not-allowed; }
+    .btn-ui.active { border-color: rgba(0,218,228,0.5); color: var(--teal); background: rgba(0,218,228,0.1); }
     .proj-title {
-      height: 28px; background: transparent; border: 1px solid transparent; color: var(--text);
-      text-align: center; font-size: 12.5px; font-weight: 600; padding: 0 10px; border-radius: 5px; width: 170px;
+      height: 27px; background: transparent; border: 1px solid transparent; color: var(--text);
+      text-align: center; font-size: 12px; font-weight: 600; padding: 0 10px; border-radius: 6px; width: 180px;
     }
     .proj-title:hover, .proj-title:focus { border-color: var(--border); background: var(--bg-card); outline: none; }
     .pill-pro {
-      height: 28px; padding: 0 11px; border-radius: 5px; font-size: 11.5px; font-weight: 700;
-      background: linear-gradient(135deg, #6366f1, #a855f7); color: #fff; border: none; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 5px;
+      height: 27px; padding: 0 10px; border-radius: 6px; font-size: 11px; font-weight: 600;
+      background: rgba(99,102,241,0.16); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.35); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px; transition: all 0.12s;
     }
+    .pill-pro:hover { background: rgba(99,102,241,0.28); color: #fff; }
     .btn-export {
-      height: 28px; padding: 0 14px; border-radius: 6px; font-size: 12px; font-weight: 700;
-      background: var(--teal); color: #06080a; border: none; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; gap: 5px; text-decoration: none;
+      height: 27px; padding: 0 13px; border-radius: 6px; font-size: 11.5px; font-weight: 600;
+      background: var(--teal); color: #050709; border: none; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px; text-decoration: none; transition: background 0.12s;
     }
     .btn-export:hover { background: var(--teal-dark); }
 
     /* RESIZABLE SPLITTERS */
-    .resizer-v {
-      width: 5px; background: #0c0c0e; cursor: col-resize; flex-shrink: 0; transition: background 0.15s;
-    }
+    .resizer-v { width: 4px; background: #08080a; cursor: col-resize; flex-shrink: 0; transition: background 0.15s; }
     .resizer-v:hover, .resizer-v.dragging { background: var(--teal); }
-    .resizer-h {
-      height: 5px; background: #0c0c0e; cursor: row-resize; flex-shrink: 0; transition: background 0.15s;
-    }
+    .resizer-h { height: 4px; background: #08080a; cursor: row-resize; flex-shrink: 0; transition: background 0.15s; }
     .resizer-h:hover, .resizer-h.dragging { background: var(--teal); }
 
     /* 2. UPPER WORKSPACE */
-    .upper-ws { flex: 1; display: flex; min-height: 160px; background: #0c0c0e; }
+    .upper-ws { flex: 1; display: flex; min-height: 160px; background: #08080a; }
     .left-panel { width: 410px; min-width: 260px; max-width: 760px; background: var(--bg-panel); display: flex; flex-direction: column; flex-shrink: 0; min-height: 0; }
-    .left-panel.drop-remove { outline: 2px dashed #ef4444; background: rgba(239,68,68,0.08); }
+    .left-panel.drop-remove { outline: 1.5px dashed #ef4444; background: rgba(239,68,68,0.06); }
     .left-top-tabs {
       display: flex; align-items: center; overflow-x: auto; border-bottom: 1px solid var(--border);
-      padding: 4px 6px 0; gap: 2px; flex-shrink: 0;
+      padding: 4px 8px 0; gap: 4px; flex-shrink: 0;
     }
     .lt-tab {
-      background: transparent; border: none; color: var(--text-sec); padding: 6px 8px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-      font-size: 10.5px; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap;
+      background: transparent; border: none; color: var(--text-sec); padding: 6px 9px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      font-size: 10px; font-weight: 500; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; transition: color 0.12s;
     }
-    .lt-tab .ico { font-size: 14px; line-height: 1; }
     .lt-tab:hover { color: var(--text); }
     .lt-tab.active { color: var(--teal); border-bottom-color: var(--teal); font-weight: 600; }
 
     .left-body { flex: 1; display: flex; min-height: 0; }
     .sub-rail {
       width: 108px; background: var(--bg-sub); border-right: 1px solid var(--border);
-      padding: 8px 6px; display: flex; flex-direction: column; gap: 3px; overflow-y: auto; flex-shrink: 0;
+      padding: 8px 6px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; flex-shrink: 0;
     }
     .sub-group-hdr {
-      height: 28px; background: #1e1e23; border: none; color: var(--text); font-weight: 600;
-      padding: 0 8px; border-radius: 5px; font-size: 11px; cursor: pointer;
+      height: 26px; background: rgba(255,255,255,0.03); border: none; color: var(--text); font-weight: 600;
+      padding: 0 8px; border-radius: 5px; font-size: 10.5px; cursor: pointer;
       display: flex; align-items: center; justify-content: space-between; margin-top: 2px;
     }
     .sub-group-hdr.open { color: var(--teal); }
     .sub-btn {
       height: 26px; background: transparent; border: none; color: var(--text-sec); text-align: left;
-      padding: 0 10px; border-radius: 5px; font-size: 11px; cursor: pointer; display: flex; align-items: center; white-space: nowrap;
+      padding: 0 9px; border-radius: 5px; font-size: 11px; cursor: pointer; display: flex; align-items: center; white-space: nowrap;
     }
     .sub-btn:hover { background: var(--bg-hover); color: var(--text); }
-    .sub-btn.active { background: #262b30; color: var(--teal); font-weight: 600; }
+    .sub-btn.active { background: rgba(0,218,228,0.1); color: var(--teal); font-weight: 600; }
 
     .asset-area { flex: 1; padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
     .asset-top-row { display: flex; align-items: center; gap: 6px; }
     .search-box {
-      flex: 1; height: 28px; background: var(--bg-input); border: 1px solid var(--border); color: var(--text);
-      padding: 0 8px; border-radius: 5px; font-size: 11.5px; outline: none;
+      flex: 1; height: 27px; background: var(--bg-input); border: 1px solid var(--border); color: var(--text);
+      padding: 0 9px; border-radius: 6px; font-size: 11px; outline: none;
     }
-    .search-box:focus { border-color: var(--teal); }
+    .search-box:focus { border-color: rgba(0,218,228,0.5); }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; }
-    .m-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 5px; overflow: hidden; cursor: grab; position: relative; }
-    .m-card:hover { border-color: var(--teal); }
-    .m-thumb { height: 64px; background: #0b0b0d; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .m-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; cursor: grab; position: relative; transition: border-color 0.12s; }
+    .m-card:hover { border-color: rgba(0,218,228,0.55); }
+    .m-thumb { height: 64px; background: #09090b; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
     .m-thumb img, .m-thumb video { width: 100%; height: 100%; object-fit: cover; }
-    .m-dur { position: absolute; top: 3px; right: 3px; background: rgba(0,0,0,0.75); font-size: 9px; padding: 1px 4px; border-radius: 3px; }
+    .m-dur { position: absolute; top: 4px; right: 4px; background: rgba(0,0,0,0.72); font-size: 9px; padding: 1px 4px; border-radius: 3px; font-variant-numeric: tabular-nums; }
     .m-add {
       position: absolute; bottom: 4px; right: 4px; width: 20px; height: 20px; border-radius: 50%;
-      background: var(--teal); color: #000; border: none; font-weight: 800; font-size: 13px;
-      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      background: var(--teal); color: #050709; border: none; font-weight: 800; font-size: 13px;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0.9;
     }
     .m-foot { padding: 4px 6px; font-size: 10px; color: var(--text-sec); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .tfx-card {
       background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; padding: 10px 6px;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer;
-      min-height: 54px; text-align: center;
+      min-height: 52px; text-align: center;
     }
-    .tfx-card:hover { border-color: var(--teal); background: var(--bg-hover); }
-    .tfx-preview { font-weight: 800; font-size: 12px; transition: transform 0.25s; }
-    .tfx-card:hover .tfx-preview { transform: scale(1.1); }
-    .tfx-sub { font-size: 9.5px; color: var(--text-dim); }
+    .tfx-card:hover { border-color: rgba(0,218,228,0.5); background: var(--bg-hover); }
+    .tfx-preview { font-weight: 700; font-size: 11.5px; transition: transform 0.2s; }
+    .tfx-card:hover .tfx-preview { transform: scale(1.06); }
+    .tfx-sub { font-size: 9px; color: var(--text-dim); }
 
     .sfx-row {
-      background: var(--bg-card); border: 1px solid var(--border); border-radius: 5px; padding: 6px 8px;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px;
       display: flex; align-items: center; justify-content: space-between; gap: 6px; cursor: pointer;
     }
-    .sfx-row:hover { border-color: var(--teal); }
+    .sfx-row:hover { border-color: rgba(0,218,228,0.45); }
 
     .ai-clipper-bar {
-      height: 40px; border-top: 1px solid var(--border); background: #151518;
+      height: 38px; border-top: 1px solid var(--border); background: #0f0f12;
       padding: 0 10px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
     }
 
@@ -148,108 +145,113 @@
     .center-player { flex: 1; background: var(--bg-panel); display: flex; flex-direction: column; min-width: 240px; }
     .player-head {
       height: 32px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between;
-      font-size: 11.5px; color: var(--text-sec); border-bottom: 1px solid var(--border);
+      font-size: 11px; color: var(--text-sec); border-bottom: 1px solid var(--border);
     }
     .player-stage {
-      flex: 1; background: #0f0f11; position: relative; display: flex; align-items: center; justify-content: center;
+      flex: 1; background: #0a0a0c; position: relative; display: flex; align-items: center; justify-content: center;
       padding: 24px 16px 14px 28px; min-height: 0; overflow: hidden;
     }
     .ruler-x {
-      position: absolute; top: 0; left: 24px; right: 0; height: 20px; background: #16161a; border-bottom: 1px solid var(--border);
+      position: absolute; top: 0; left: 24px; right: 0; height: 20px; background: #121216; border-bottom: 1px solid var(--border);
       cursor: ns-resize; z-index: 15; overflow: hidden; user-select: none;
     }
     .ruler-y {
-      position: absolute; top: 20px; bottom: 0; left: 0; width: 24px; background: #16161a; border-right: 1px solid var(--border);
+      position: absolute; top: 20px; bottom: 0; left: 0; width: 24px; background: #121216; border-right: 1px solid var(--border);
       cursor: ew-resize; z-index: 15; overflow: hidden; user-select: none;
     }
     .ruler-corner {
-      position: absolute; top: 0; left: 0; width: 24px; height: 20px; background: #1c1c22;
+      position: absolute; top: 0; left: 0; width: 24px; height: 20px; background: #16161b;
       border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); z-index: 16;
-      display: flex; align-items: center; justify-content: center; font-size: 9px; color: var(--text-dim); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-size: 8.5px; color: var(--text-dim); cursor: pointer;
     }
-    .r-tick-x { position: absolute; bottom: 0; width: 1px; height: 6px; background: #4a4a56; pointer-events: none; }
-    .r-tick-x.maj { height: 11px; background: #71717a; }
-    .r-lbl-x { position: absolute; top: 1px; font-size: 8.5px; color: var(--text-sec); transform: translateX(3px); pointer-events: none; white-space: nowrap; }
-    .r-tick-y { position: absolute; right: 0; height: 1px; width: 6px; background: #4a4a56; pointer-events: none; }
-    .r-tick-y.maj { width: 11px; background: #71717a; }
-    .r-lbl-y { position: absolute; left: 2px; font-size: 8px; color: var(--text-sec); transform: translateY(2px); pointer-events: none; }
+    .r-tick-x { position: absolute; bottom: 0; width: 1px; height: 5px; background: #3d3d48; pointer-events: none; }
+    .r-tick-x.maj { height: 10px; background: #6b6b7a; }
+    .r-lbl-x { position: absolute; top: 2px; font-size: 8px; color: var(--text-sec); transform: translateX(3px); pointer-events: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .r-tick-y { position: absolute; right: 0; height: 1px; width: 5px; background: #3d3d48; pointer-events: none; }
+    .r-tick-y.maj { width: 10px; background: #6b6b7a; }
+    .r-lbl-y { position: absolute; left: 2px; font-size: 7.5px; color: var(--text-sec); transform: translateY(2px); pointer-events: none; font-variant-numeric: tabular-nums; }
     .guide-layer { position: absolute; inset: 0; pointer-events: none; z-index: 12; overflow: hidden; }
     .guide-line { position: absolute; pointer-events: auto; }
-    .guide-line.h { left: 24px; right: 0; height: 1px; background: #00dae4; cursor: ns-resize; box-shadow: 0 0 4px rgba(0,218,228,0.6); }
+    .guide-line.h { left: 24px; right: 0; height: 1px; background: #00dae4; cursor: ns-resize; box-shadow: 0 0 4px rgba(0,218,228,0.5); }
     .guide-line.h::before { content: ''; position: absolute; left: 0; right: 0; top: -4px; bottom: -4px; }
-    .guide-line.v { top: 20px; bottom: 0; width: 1px; background: #00dae4; cursor: ew-resize; box-shadow: 0 0 4px rgba(0,218,228,0.6); }
+    .guide-line.v { top: 20px; bottom: 0; width: 1px; background: #00dae4; cursor: ew-resize; box-shadow: 0 0 4px rgba(0,218,228,0.5); }
     .guide-line.v::before { content: ''; position: absolute; top: 0; bottom: 0; left: -4px; right: -4px; }
     .guide-tag {
       position: absolute; background: var(--teal); color: #050709; font-size: 9px; font-weight: 700;
       padding: 1px 4px; border-radius: 3px; white-space: nowrap; pointer-events: none;
     }
     #previewCanvas {
-      max-width: 100%; max-height: 100%; background: #000; border: 1px solid #35353d;
-      box-shadow: 0 8px 30px rgba(0,0,0,0.7); cursor: move; transform-origin: center center; transition: transform 0.05s ease-out;
+      max-width: 100%; max-height: 100%; background: #000; border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 12px 36px rgba(0,0,0,0.75); cursor: move; transform-origin: center center; transition: transform 0.05s ease-out;
     }
     .player-foot {
-      height: 38px; border-top: 1px solid var(--border); padding: 0 12px;
+      height: 38px; border-top: 1px solid var(--border); padding: 0 12px; position: relative;
       display: flex; align-items: center; justify-content: space-between;
     }
-    .tc-box { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; }
+    .tc-box { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-variant-numeric: tabular-nums; }
     .tc-teal { color: var(--teal); }
     .tc-gray { color: var(--text-dim); }
-    .play-ctrl { display: flex; align-items: center; gap: 6px; }
-    .tbtn {
-      width: 28px; height: 28px; background: transparent; border: none; color: var(--text-sec);
-      cursor: pointer; font-size: 13px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center;
+    .play-ctrl {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 4px;
     }
-    .tbtn:hover { background: var(--bg-hover); color: var(--text); }
-    .mini-sel { height: 26px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text); font-size: 11px; padding: 0 6px; border-radius: 4px; }
+    .tbtn {
+      width: 26px; height: 26px; background: transparent; border: none; color: var(--text-sec);
+      cursor: pointer; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; transition: all 0.12s;
+    }
+    .tbtn:hover { background: rgba(255,255,255,0.08); color: var(--text); }
+    .tbtn-play { width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,0.08); color: #fff; }
+    .tbtn-play:hover { background: var(--teal); color: #050709; }
+    .mini-sel { height: 25px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text); font-size: 10.5px; padding: 0 6px; border-radius: 5px; }
 
     /* RIGHT INSPECTOR */
-    .right-insp { width: 320px; min-width: 240px; max-width: 520px; background: var(--bg-panel); display: flex; flex-direction: column; flex-shrink: 0; min-height: 0; }
+    .right-insp { width: 315px; min-width: 240px; max-width: 520px; background: var(--bg-panel); display: flex; flex-direction: column; flex-shrink: 0; min-height: 0; }
     .insp-top-tabs { display: flex; border-bottom: 1px solid var(--border); padding: 0 8px; gap: 2px; flex-shrink: 0; }
     .it-tab {
-      background: transparent; border: none; color: var(--text-sec); padding: 10px 8px;
-      font-size: 11.5px; cursor: pointer; border-bottom: 2px solid transparent;
+      background: transparent; border: none; color: var(--text-sec); padding: 9px 8px;
+      font-size: 11px; font-weight: 500; cursor: pointer; border-bottom: 2px solid transparent;
     }
     .it-tab:hover { color: var(--text); }
     .it-tab.active { color: var(--teal); border-bottom-color: var(--teal); font-weight: 600; }
     .insp-sub-pills { display: flex; gap: 4px; padding: 8px 10px 4px; flex-shrink: 0; }
     .sub-pill {
-      flex: 1; height: 26px; background: #222226; border: none; color: var(--text-sec);
-      border-radius: 4px; font-size: 11px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      flex: 1; height: 25px; background: rgba(255,255,255,0.04); border: 1px solid transparent; color: var(--text-sec);
+      border-radius: 5px; font-size: 10.5px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
     }
-    .sub-pill.active { background: #323238; color: #fff; font-weight: 600; }
-    .insp-body { flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 9px; }
-    .sec-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; margin-top: 2px; }
-    .prop-line { display: flex; align-items: center; gap: 6px; min-height: 26px; }
-    .prop-lbl { width: 74px; font-size: 11px; color: var(--text-sec); flex-shrink: 0; }
-    .prop-rng { flex: 1; accent-color: var(--teal); height: 3px; cursor: pointer; }
+    .sub-pill.active { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.12); color: #fff; font-weight: 600; }
+    .insp-body { flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .sec-head { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 600; margin-top: 2px; color: var(--text); }
+    .prop-line { display: flex; align-items: center; gap: 6px; min-height: 25px; }
+    .prop-lbl { width: 74px; font-size: 10.5px; color: var(--text-sec); flex-shrink: 0; }
+    .prop-rng { flex: 1; accent-color: var(--teal); height: 2px; cursor: pointer; }
     .prop-num {
-      width: 50px; height: 24px; background: var(--bg-input); border: 1px solid var(--border); color: var(--text);
-      padding: 0 4px; border-radius: 4px; font-size: 11px; text-align: center;
+      width: 48px; height: 23px; background: var(--bg-input); border: 1px solid var(--border); color: var(--text);
+      padding: 0 4px; border-radius: 4px; font-size: 10.5px; text-align: center; font-variant-numeric: tabular-nums;
     }
     .rst-btn, .kf-btn {
-      width: 20px; height: 20px; background: transparent; border: none; color: var(--text-dim);
+      width: 19px; height: 19px; background: transparent; border: none; color: var(--text-dim);
       cursor: pointer; font-size: 11px; display: inline-flex; align-items: center; justify-content: center;
     }
     .rst-btn:hover, .kf-btn:hover { color: var(--teal); }
     .kf-btn.on { color: var(--gold); }
-    .toggle-switch { width: 32px; height: 17px; border-radius: 99px; background: var(--teal); position: relative; cursor: pointer; border: none; flex-shrink: 0; }
-    .toggle-switch::after { content: ''; position: absolute; top: 2.5px; right: 2.5px; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
-    .toggle-switch.off { background: #3f3f46; }
-    .toggle-switch.off::after { right: auto; left: 2.5px; }
+    .toggle-switch { width: 30px; height: 16px; border-radius: 99px; background: var(--teal); position: relative; cursor: pointer; border: none; flex-shrink: 0; }
+    .toggle-switch::after { content: ''; position: absolute; top: 2px; right: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+    .toggle-switch.off { background: #32323c; }
+    .toggle-switch.off::after { right: auto; left: 2px; }
 
     /* 3. BOTTOM DYNAMIC TIMELINE */
     .tl-wrap { height: 270px; min-height: 150px; max-height: 460px; background: var(--bg-panel); display: flex; flex-direction: column; flex-shrink: 0; position: relative; }
-    .tl-bar { height: 38px; border-bottom: 1px solid var(--border); padding: 0 10px; display: flex; align-items: center; justify-content: space-between; }
-    .tl-grp { display: flex; align-items: center; gap: 4px; }
+    .tl-bar { height: 36px; border-bottom: 1px solid var(--border); padding: 0 10px; display: flex; align-items: center; justify-content: space-between; background: #141418; }
+    .tl-grp { display: flex; align-items: center; gap: 3px; }
     .tl-btn {
-      height: 28px; min-width: 28px; padding: 0 7px; background: transparent; border: 1px solid transparent;
-      color: var(--text-sec); border-radius: 5px; font-size: 12px; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      height: 26px; min-width: 26px; padding: 0 6px; background: transparent; border: 1px solid transparent;
+      color: var(--text-sec); border-radius: 5px; font-size: 11px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px; transition: all 0.12s;
     }
-    .tl-btn:hover:not(:disabled) { background: var(--bg-hover); color: var(--text); }
-    .tl-btn.active { color: var(--teal); background: rgba(0,218,228,0.12); border-color: rgba(0,218,228,0.35); }
-    .tl-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-    .tl-sep { width: 1px; height: 16px; background: var(--border); margin: 0 3px; }
+    .tl-btn:hover:not(:disabled) { background: rgba(255,255,255,0.08); color: var(--text); }
+    .tl-btn.active { color: #050709; background: var(--teal); border-color: var(--teal); }
+    .tl-btn:disabled { opacity: 0.28; cursor: not-allowed; }
+    .tl-sep { width: 1px; height: 14px; background: var(--border); margin: 0 4px; }
 
     .tl-body { flex: 1; display: flex; min-height: 0; overflow-y: auto; }
     .trk-heads { width: 122px; border-right: 1px solid var(--border); background: #141417; flex-shrink: 0; }
@@ -336,35 +338,44 @@
   <header class="win-bar">
     <div class="win-left">
       <div class="eq-brand"><span class="eq-mark">EQ</span><span>EditQuik</span></div>
-      <button id="btnFfmpegView" class="btn-ui" title="View Live FFmpeg filter_complex Pipeline">⚙ FFmpeg</button>
+      <span id="autosaveBadge" style="font-size:10px;color:var(--text-dim);margin-left:6px;">● Saved</span>
     </div>
     <input id="projTitle" class="proj-title" value="EditQuik_Project_v1" />
     <div class="win-right">
-      <button id="btnShortcuts" class="btn-ui" title="EditQuik Keyboard & Mouse Shortcuts">⌨ Shortcuts</button>
-      <button class="pill-pro" id="btnAiQuick">✨ AI Pilot (RAG)</button>
-      <button id="btnExport" class="btn-export">⬆ Export</button>
+      <button id="btnShortcuts" class="btn-ui" title="Keyboard & Mouse Shortcuts">
+        <svg class="ico-svg" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg>
+        <span>Shortcuts</span>
+      </button>
+      <button class="pill-pro" id="btnAiQuick">
+        <svg class="ico-svg" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>
+        <span>AI Pilot</span>
+      </button>
+      <button id="btnExport" class="btn-export">
+        <svg class="ico-svg" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        <span>Export</span>
+      </button>
     </div>
   </header>
 
   <div class="upper-ws" id="upperWs">
     <section class="left-panel" id="leftPanel">
       <div class="left-top-tabs" id="leftTopTabs">
-        <button class="lt-tab active" data-tab="media"><span class="ico">🎬</span><span>Media</span></button>
-        <button class="lt-tab" data-tab="audio"><span class="ico">🎵</span><span>Audio</span></button>
-        <button class="lt-tab" data-tab="text"><span class="ico">𝐓</span><span>Text</span></button>
-        <button class="lt-tab" data-tab="effects"><span class="ico">✨</span><span>Effects</span></button>
-        <button class="lt-tab" data-tab="transitions"><span class="ico">⋈</span><span>Transitions</span></button>
-        <button class="lt-tab" data-tab="captions"><span class="ico">💬</span><span>Captions</span></button>
-        <button class="lt-tab" data-tab="filters"><span class="ico">🎨</span><span>Filters</span></button>
+        <button class="lt-tab active" data-tab="media"><svg class="ico-svg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/></svg><span>Media</span></button>
+        <button class="lt-tab" data-tab="audio"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Audio</span></button>
+        <button class="lt-tab" data-tab="text"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg><span>Text</span></button>
+        <button class="lt-tab" data-tab="effects"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>Effects</span></button>
+        <button class="lt-tab" data-tab="transitions"><svg class="ico-svg" viewBox="0 0 24 24"><rect x="3" y="5" width="7" height="14" rx="1"/><rect x="14" y="5" width="7" height="14" rx="1"/><path d="M10 12h4"/></svg><span>Transitions</span></button>
+        <button class="lt-tab" data-tab="captions"><svg class="ico-svg" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 13h4M13 13h4M7 16h10"/></svg><span>Captions</span></button>
+        <button class="lt-tab" data-tab="filters"><svg class="ico-svg" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><circle cx="9" cy="14" r="5"/><circle cx="15" cy="14" r="5"/></svg><span>Filters</span></button>
       </div>
       <div class="left-body">
         <div class="sub-rail" id="subRail"></div>
         <div class="asset-area" id="assetArea"></div>
       </div>
       <div class="ai-clipper-bar">
-        <span style="color:var(--teal);font-weight:600;font-size:11px;">✨ EditQuik RAG</span>
-        <span style="color:var(--text-dim);font-size:10.5px;">Double-click media to add</span>
-        <button id="btnStartClip" class="btn-export" style="height:24px;padding:0 10px;font-size:11px;">Start clipping</button>
+        <span style="color:var(--teal);font-weight:600;font-size:11px;display:inline-flex;align-items:center;gap:5px;"><svg class="ico-svg" style="width:13px;height:13px;" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>EditQuik RAG</span>
+        <span style="color:var(--text-dim);font-size:10px;">Double-click media to add</span>
+        <button id="btnStartClip" class="btn-export" style="height:24px;padding:0 10px;font-size:10.5px;">Start clipping</button>
       </div>
     </section>
 
@@ -372,11 +383,11 @@
 
     <section class="center-player">
       <div class="player-head">
-        <span>EditQuik Player</span>
-        <span id="aiLiveBadge" class="hidden" style="color:var(--teal);font-weight:600;">🤖 <span id="aiLiveMsg">AI Operating...</span></span>
+        <span style="font-weight:500;">Player</span>
+        <span id="aiLiveBadge" class="hidden" style="color:var(--teal);font-weight:600;"><span id="aiLiveMsg">AI Operating...</span></span>
         <div style="display:flex;align-items:center;gap:8px;">
-          <button id="monZoomBadge" class="btn-ui" style="height:22px;padding:0 7px;font-size:10.5px;" title="Scroll over monitor to zoom · Click to reset 100%">100%</button>
-          <span id="dimsBadge">720×1280 · 30fps</span>
+          <button id="monZoomBadge" class="btn-ui" style="height:21px;padding:0 6px;font-size:10px;" title="Scroll over monitor to zoom · Click to reset 100%">100%</button>
+          <span id="dimsBadge" style="font-variant-numeric:tabular-nums;">720×1280 · 30fps</span>
         </div>
       </div>
       <div class="player-stage" id="playerStage">
@@ -387,18 +398,23 @@
         <canvas id="previewCanvas" width="720" height="1280" title="Drag selected clip directly on canvas (Scroll to zoom)"></canvas>
       </div>
       <div class="player-foot">
-        <div class="tc-box"><span id="tcNow" class="tc-teal">00:00:00:00</span> <span id="tcEnd" class="tc-gray">00:00:10:00</span></div>
-        <div class="play-ctrl">
-          <button id="btnStart" class="tbtn" title="Start (Home)">⏮</button>
-          <button id="btnPrev" class="tbtn" title="Prev Frame (←)">◀|</button>
-          <button id="btnPlay" class="tbtn" style="color:#fff;font-size:16px;" title="Play / Pause (Space)">▶</button>
-          <button id="btnNext" class="tbtn" title="Next Frame (→)">|▶</button>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="tc-box"><span id="tcNow" class="tc-teal">00:00:00:00</span> <span class="tc-gray">/</span> <span id="tcEnd" class="tc-gray">00:00:10:00</span></div>
+          <svg class="ico-svg" style="width:14px;height:14px;color:var(--text-dim);" viewBox="0 0 24 24" title="Audio Level"><path d="M5 7h4M13 7h6M5 11h4M13 11h6M5 15h4M13 15h6M5 19h4M13 19h6"/></svg>
         </div>
-        <div style="display:flex;align-items:center;gap:6px;">
+        <div class="play-ctrl">
+          <button id="btnPlay" class="tbtn tbtn-play" title="Play / Pause (Space)">
+            <svg class="ico-svg" viewBox="0 0 24 24" style="fill:currentColor;stroke:none;"><polygon points="7,5 19,12 7,19"/></svg>
+          </button>
+        </div>
+        <div style="display:flex;align-items:center;gap:5px;">
+          <button id="btnSafeZone" class="tbtn" title="Safe Zone Overlay (9:16)"><svg class="ico-svg" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="17" cy="18" r="3" fill="#121215"/><path d="M15.8 18l.8.8 1.6-1.6"/></svg></button>
+          <button id="btnFullRes" class="btn-ui active" style="height:21px;padding:0 5px;font-size:9.5px;" title="Full Quality Preview">Full</button>
+          <button id="btnMonFit" class="tbtn" title="Reset Monitor Zoom (100%)"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/><circle cx="12" cy="12" r="3"/></svg></button>
           <select id="ratioSel" class="mini-sel" title="Canvas Ratio">
             <option value="9:16" selected>9:16</option><option value="16:9">16:9</option><option value="1:1">1:1</option><option value="4:5">4:5</option>
           </select>
-          <button id="btnFull" class="tbtn" title="Fullscreen">⛶</button>
+          <button id="btnFull" class="tbtn" title="Fullscreen"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
         </div>
       </div>
     </section>
@@ -424,31 +440,29 @@
   <section class="tl-wrap" id="tlWrap">
     <div class="tl-bar">
       <div class="tl-grp">
-        <button id="btnModeSel" class="tl-btn active" title="Toggle Select (A) / Blade (B)">↖ Select</button>
-        <button id="btnAddVTrack" class="tl-btn" title="Add Video Overlay Track (+V)">+V</button>
-        <button id="btnAddATrack" class="tl-btn" title="Add Audio Track (+A)">+A</button>
+        <button id="btnAddVTrack" class="tl-btn" title="Add Track (+V)"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button id="btnModeSel" class="tl-btn" title="Select (A) / Blade Split (B)"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M5 3l6 17 2.5-6.5L20 11z"/></svg></button>
         <span class="tl-sep"></span>
-        <button id="btnUndo" class="tl-btn" title="Undo (Ctrl+Z)" disabled>↶</button>
-        <button id="btnRedo" class="tl-btn" title="Redo (Ctrl+Y)" disabled>↷</button>
-        <button id="btnSplit" class="tl-btn" title="Split (Ctrl+B / C)">✂</button>
-        <button id="btnTrimL" class="tl-btn" title="Trim Left (Q)">[|</button>
-        <button id="btnTrimR" class="tl-btn" title="Trim Right (W)">|]</button>
-        <button id="btnDel" class="tl-btn" title="Delete (Del)">🗑</button>
-        <button id="btnDup" class="tl-btn" title="Duplicate (Ctrl+D)">⧉</button>
-        <button id="btnFreeze" class="tl-btn" title="Freeze Frame (3s)">❄</button>
-        <button id="btnMirror" class="tl-btn" title="Mirror">⇄</button>
-        <button id="btnRot90" class="tl-btn" title="Rotate 90°">↻</button>
+        <button id="btnUndo" class="tl-btn" title="Undo (Ctrl+Z)" disabled><svg class="ico-svg" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+        <button id="btnRedo" class="tl-btn" title="Redo (Ctrl+Y)" disabled><svg class="ico-svg" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+        <button id="btnSplit" class="tl-btn" title="Split (Ctrl+B / C)"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M12 3v18M8 7l-3 5 3 5M16 7l3 5-3 5"/></svg></button>
+        <button id="btnTrimL" class="tl-btn" title="Delete Left (Q)"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M9 4v16M19 6l-5 6 5 6M5 7v10" stroke-dasharray="2 2"/></svg></button>
+        <button id="btnTrimR" class="tl-btn" title="Delete Right (W)"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M15 4v16M5 6l5 6-5 6M19 7v10" stroke-dasharray="2 2"/></svg></button>
+        <button id="btnDel" class="tl-btn" title="Delete (Del)"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
+        <button id="btnMarker" class="tl-btn" title="Add Timeline Marker / Freeze"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M6 4h12v9l-6 6-6-6z"/></svg></button>
+        <span class="tl-sep"></span>
+        <div class="tl-grp" id="tlCtxGrp"></div>
       </div>
       <div class="tl-grp">
-        <button id="btnWhisper" class="tl-btn" title="Whisper Auto-Captions">🎙️ Whisper</button>
-        <button id="btnMagnet" class="tl-btn active" title="Main Track Magnet (P): Auto-close gaps on V1">🧲 Magnet</button>
-        <button id="btnSnap" class="tl-btn active" title="Auto Snapping (N): Snap to playhead & clip edges">⌖ Snap</button>
-        <button id="btnLinkage" class="tl-btn active" title="Track Linkage (L): Keep linked Audio & Captions synced with V1">🔗 Linkage</button>
+        <button id="btnWhisper" class="tl-btn" title="Whisper Voiceover & Auto-Captions"><svg class="ico-svg" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></svg></button>
+        <button id="btnMagnet" class="tl-btn active" title="Main Track Magnet (P)"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M6 15v-5a6 6 0 0 1 12 0v5"/><path d="M6 15h3v4H6zM15 15h3v4h-3z"/></svg></button>
+        <button id="btnSnap" class="tl-btn active" title="Auto Snapping (N)"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="4"/></svg></button>
+        <button id="btnLinkage" class="tl-btn active" title="Track Linkage (L)"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.5-1.5"/></svg></button>
         <span class="tl-sep"></span>
-        <button id="btnZOut" class="tl-btn" title="Zoom Out (Ctrl+Scroll)">−</button>
-        <input id="zSlider" type="range" min="8" max="700" value="60" style="width:95px;" title="Zoom from Full Timeline down to Individual Frames" />
-        <button id="btnZIn" class="tl-btn" title="Zoom In to Frame Level (Ctrl+Scroll)">+</button>
-        <button id="btnZFit" class="tl-btn" title="Fit Entire Timeline (Shift+Z)">Fit</button>
+        <button id="btnZFit" class="tl-btn" title="Fit Timeline (Shift+Z)"><svg class="ico-svg" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 12h10"/></svg></button>
+        <button id="btnZOut" class="tl-btn" title="Zoom Out (Ctrl+Scroll)"><svg class="ico-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 11h6"/></svg></button>
+        <input id="zSlider" type="range" min="8" max="700" value="60" style="width:88px;accent-color:var(--teal);height:2px;" title="Timeline Zoom" />
+        <button id="btnZIn" class="tl-btn" title="Zoom In (Ctrl+Scroll)"><svg class="ico-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg></button>
       </div>
     </div>
 
@@ -460,7 +474,7 @@
     </div>
   </section>
 
-  <button id="btnEditPilot" class="editpilot-fab">🤖 EditQuik Pilot</button>
+  <button id="btnEditPilot" class="editpilot-fab"><svg class="ico-svg" style="width:13px;height:13px;color:var(--teal);" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg><span>AI Pilot</span></button>
   <div id="dragGhost" class="drag-ghost hidden"></div>
 
   <!-- Modals -->
@@ -990,6 +1004,20 @@
         }
       }
       ctx.restore();
+
+      if (state.safeZone) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(0,218,228,0.55)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 6]);
+        const padX = w * 0.08, padTop = h * 0.12, padBot = h * 0.22;
+        ctx.strokeRect(padX, padTop, w - padX * 2, h - padTop - padBot);
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(0,218,228,0.7)';
+        ctx.font = '600 18px sans-serif';
+        ctx.fillText('SAFE ZONE', padX + 10, padTop + 26);
+        ctx.restore();
+      }
 
       const total = state.clips.reduce((m,c)=>Math.max(m,c.startTime+c.duration),0) || 10;
       document.getElementById('tcNow').textContent = fmtTC(state.playhead);
@@ -1763,19 +1791,21 @@
       const cvR = canvas.getBoundingClientRect();
       if (!cvR.width || !cvR.height) return;
 
+      // Center of resolution is (0, 0)
+      const halfW = canvas.width / 2, halfH = canvas.height / 2;
       rulerX.innerHTML = '';
       const pxPerCvX = cvR.width / canvas.width;
       const stepX = pxPerCvX > 0.7 ? 100 : 200;
-      const startX = Math.floor(((stR.left + 24 - cvR.left) / pxPerCvX) / stepX) * stepX;
-      const endX = Math.ceil(((stR.right - cvR.left) / pxPerCvX) / stepX) * stepX;
-      for (let x = startX; x <= endX; x += stepX / 2) {
-        const sx = (cvR.left - stR.left - 24) + x * pxPerCvX;
+      const minX = Math.floor((((stR.left + 24 - cvR.left) / pxPerCvX) - halfW) / stepX) * stepX;
+      const maxX = Math.ceil((((stR.right - cvR.left) / pxPerCvX) - halfW) / stepX) * stepX;
+      for (let cx = minX; cx <= maxX; cx += stepX / 2) {
+        const sx = (cvR.left - stR.left - 24) + (cx + halfW) * pxPerCvX;
         if (sx < 0 || sx > rulerX.clientWidth) continue;
-        const maj = x % stepX === 0;
+        const maj = cx % stepX === 0;
         const tk = document.createElement('div'); tk.className = `r-tick-x ${maj ? 'maj' : ''}`; tk.style.left = `${sx}px`;
         rulerX.appendChild(tk);
         if (maj) {
-          const lb = document.createElement('div'); lb.className = 'r-lbl-x'; lb.style.left = `${sx}px`; lb.textContent = Math.round(x);
+          const lb = document.createElement('div'); lb.className = 'r-lbl-x'; lb.style.left = `${sx}px`; lb.textContent = Math.round(cx);
           rulerX.appendChild(lb);
         }
       }
@@ -1783,16 +1813,16 @@
       rulerY.innerHTML = '';
       const pxPerCvY = cvR.height / canvas.height;
       const stepY = pxPerCvY > 0.7 ? 100 : 200;
-      const startY = Math.floor(((stR.top + 20 - cvR.top) / pxPerCvY) / stepY) * stepY;
-      const endY = Math.ceil(((stR.bottom - cvR.top) / pxPerCvY) / stepY) * stepY;
-      for (let y = startY; y <= endY; y += stepY / 2) {
-        const sy = (cvR.top - stR.top - 20) + y * pxPerCvY;
+      const minY = Math.floor((halfH - ((stR.bottom - cvR.top) / pxPerCvY)) / stepY) * stepY;
+      const maxY = Math.ceil((halfH - ((stR.top + 20 - cvR.top) / pxPerCvY)) / stepY) * stepY;
+      for (let cy = minY; cy <= maxY; cy += stepY / 2) {
+        const sy = (cvR.top - stR.top - 20) + (halfH - cy) * pxPerCvY;
         if (sy < 0 || sy > rulerY.clientHeight) continue;
-        const maj = y % stepY === 0;
+        const maj = cy % stepY === 0;
         const tk = document.createElement('div'); tk.className = `r-tick-y ${maj ? 'maj' : ''}`; tk.style.top = `${sy}px`;
         rulerY.appendChild(tk);
         if (maj) {
-          const lb = document.createElement('div'); lb.className = 'r-lbl-y'; lb.style.top = `${sy}px`; lb.textContent = Math.round(y);
+          const lb = document.createElement('div'); lb.className = 'r-lbl-y'; lb.style.top = `${sy}px`; lb.textContent = Math.round(cy);
           rulerY.appendChild(lb);
         }
       }
@@ -1805,6 +1835,7 @@
       const cvR = canvas.getBoundingClientRect();
       if (!cvR.width || !cvR.height) return;
       const pxPerCvX = cvR.width / canvas.width, pxPerCvY = cvR.height / canvas.height;
+      const halfW = canvas.width / 2, halfH = canvas.height / 2;
 
       state.guides.forEach((g) => {
         const el = document.createElement('div');
@@ -1812,14 +1843,16 @@
         if (g.axis === 'y') {
           const topPx = (cvR.top - stR.top) + g.pos * pxPerCvY;
           el.style.top = `${topPx}px`;
-          el.innerHTML = `<span class="guide-tag" style="left:4px;top:-16px;">Y: ${Math.round(g.pos)}px (${Math.round((g.pos/canvas.height)*100)}%)</span>`;
+          const cy = Math.round(halfH - g.pos);
+          el.innerHTML = `<span class="guide-tag" style="left:4px;top:-16px;">Y: ${cy}px</span>`;
         } else {
           const leftPx = (cvR.left - stR.left) + g.pos * pxPerCvX;
           el.style.left = `${leftPx}px`;
-          el.innerHTML = `<span class="guide-tag" style="top:24px;left:4px;">X: ${Math.round(g.pos)}px</span>`;
+          const cx = Math.round(g.pos - halfW);
+          el.innerHTML = `<span class="guide-tag" style="top:24px;left:4px;">X: ${cx}px</span>`;
         }
         el.title = 'Drag to reposition · Double-click to remove';
-        el.ondblclick = (e) => { e.stopPropagation(); state.guides = state.guides.filter((x) => x.id !== g.id); renderGuides(); };
+        el.ondblclick = (e) => { e.stopPropagation(); state.guides = state.guides.filter((x) => x.id !== g.id); renderGuides(); saveProject(); };
         el.onmousedown = (e) => {
           e.stopPropagation();
           const onM = (ev) => {
@@ -1835,6 +1868,7 @@
               state.guides = state.guides.filter((x) => x.id !== g.id);
               renderGuides();
             }
+            saveProject();
             window.removeEventListener('mousemove', onM); window.removeEventListener('mouseup', onU);
           };
           window.addEventListener('mousemove', onM); window.addEventListener('mouseup', onU);
@@ -1855,7 +1889,7 @@
       const onU = (ev) => {
         const sR = playerStage.getBoundingClientRect();
         if (ev.clientY < sR.top + 20) state.guides = state.guides.filter((x) => x.id !== g.id);
-        renderGuides();
+        renderGuides(); saveProject();
         window.removeEventListener('mousemove', onM); window.removeEventListener('mouseup', onU);
       };
       window.addEventListener('mousemove', onM); window.addEventListener('mouseup', onU);
@@ -1873,22 +1907,125 @@
       const onU = (ev) => {
         const sR = playerStage.getBoundingClientRect();
         if (ev.clientX < sR.left + 24) state.guides = state.guides.filter((x) => x.id !== g.id);
-        renderGuides();
+        renderGuides(); saveProject();
         window.removeEventListener('mousemove', onM); window.removeEventListener('mouseup', onU);
       };
       window.addEventListener('mousemove', onM); window.addEventListener('mouseup', onU);
     };
 
-    document.getElementById('rulerCorner').onclick = () => { state.guides = []; renderGuides(); toast('Cleared all guide lines'); };
+    document.getElementById('rulerCorner').onclick = () => { state.guides = []; renderGuides(); saveProject(); toast('Cleared all guide lines'); };
     document.getElementById('monZoomBadge').onclick = () => setMonitorZoom(1);
+    document.getElementById('btnMonFit').onclick = () => setMonitorZoom(1);
+    document.getElementById('btnSafeZone').onclick = (e) => { state.safeZone = !state.safeZone; e.currentTarget.classList.toggle('active', state.safeZone); renderFrame(); };
+    document.getElementById('btnFullRes').onclick = (e) => { e.currentTarget.classList.toggle('active'); toast(e.currentTarget.classList.contains('active') ? 'Preview: Full Quality' : 'Preview: Performance'); };
     playerStage.addEventListener('wheel', (e) => {
       e.preventDefault();
       setMonitorZoom(state.monitorZoom * (e.deltaY < 0 ? 1.1 : 0.9));
     }, { passive: false });
 
-    function renderAll() { renderTimeline(); renderFrame(); renderInspector(); renderMonitorRulers(); renderGuides(); }
+    // Dynamic Context-Aware Timeline Toolbar (matches Video / Audio / Image / Text toolbars)
+    function renderTlContextTools() {
+      const grp = document.getElementById('tlCtxGrp');
+      if (!grp) return;
+      grp.innerHTML = '';
+      const c = state.clips.find((x) => x.id === state.selectedId);
+      if (!c) return;
+      const addTool = (title, svg, active, fn) => {
+        const b = document.createElement('button');
+        b.className = `tl-btn ${active ? 'active' : ''}`;
+        b.title = title;
+        b.innerHTML = `<svg class="ico-svg" viewBox="0 0 24 24">${svg}</svg>`;
+        b.onclick = fn;
+        grp.appendChild(b);
+      };
+      const svgRot = `<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>`;
+      const svgMir = `<path d="M12 3v18M8 7l-4 5 4 5V7zM16 7l4 5-4 5V7z"/>`;
+      const svgCrop = `<path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>`;
+      const svgVol = `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/>`;
+      const svgRmBg = `<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/><path d="M19 4l.6 1.4L21 6l-1.4.6L19 8l-.6-1.4L17 6l1.4-.6z"/>`;
+      const svgRetouch = `<path d="M15 4l5 5L8 21H3v-5L15 4z"/><path d="M12 7l5 5"/>`;
+      const svgHD = `<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9v6M11 9v6M7 12h4M14 9h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2V9z"/>`;
+      const svgFreeze = `<rect x="3" y="5" width="14" height="14" rx="2"/><path d="M19 10v6M16 13h6"/>`;
+      const svgWave = `<path d="M4 12v2M8 8v8M12 4v16M16 7v10M20 11v2"/>`;
+      const svgFlag = `<path d="M5 21V4h11l-2 4 2 4H5"/>`;
+      const svgMix = `<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/>`;
+      const svgVc = `<rect x="9" y="2" width="6" height="11" rx="3"/><path d="M19 10a7 7 0 0 1-14 0M12 17v4"/>`;
+      const svgCap = `<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 13h4M13 13h4M7 16h10"/>`;
+      const svgMagic = `<path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5z"/>`;
 
-    makeSamples(); initSplitters();
+      if (c.type === 'video') {
+        addTool('Rotate 90°', svgRot, (c.rotate || 0) !== 0, () => { pushH(); c.rotate = ((c.rotate||0)+90)%360; renderAll(); });
+        addTool('Mirror', svgMir, c.mirror, () => { pushH(); c.mirror = !c.mirror; renderAll(); });
+        addTool('Crop / Reset Fit', svgCrop, c.scale !== 100, () => { pushH(); c.scale = c.scale===100?125:100; renderAll(); });
+        addTool('Enhance Voice', svgVol, c.enhVoice, () => { pushH(); c.enhVoice = !c.enhVoice; syncMediaPlayback(); renderAll(); toast(`Enhance Voice: ${c.enhVoice?'ON':'OFF'}`); });
+        addTool('Auto Cutout (Remove BG)', svgRmBg, c.autoRmBg, () => { pushH(); c.autoRmBg = !c.autoRmBg; renderAll(); });
+        addTool('Retouch Smooth', svgRetouch, (c.retouchSmooth||0) > 0, () => { pushH(); c.retouchSmooth = c.retouchSmooth ? 0 : 45; renderAll(); });
+        addTool('HD Enhance', svgHD, (c.adj?.sharpen||0) > 0, () => { pushH(); c.adj = c.adj||{}; c.adj.sharpen = c.adj.sharpen ? 0 : 40; c.adj.clarity = c.adj.sharpen ? 30 : 0; renderAll(); });
+        addTool('Freeze Frame (3s)', svgFreeze, false, () => { addClip({...c, name:c.name+' (Freeze)', duration:3, type:'image'}, c.track, c.startTime+c.duration); });
+        addTool('Auto Beat Velocity', svgWave, (c.velocity||50) > 50, () => { pushH(); c.velocity = (c.velocity||50) > 50 ? 50 : 85; renderAll(); toast('Beat Sync toggled'); });
+      } else if (c.type === 'audio') {
+        addTool('Auto Beat Markers', svgFlag, (c.keyframes||[]).length > 0, () => { pushH(); c.keyframes = [0.5,1.5,2.5].map((t)=>({time:t,scale:100,x:0,y:0,rotate:0,opacity:100})); renderAll(); toast('Added Beat Markers'); });
+        addTool('Normalize Loudness', svgMix, c.normLoud, () => { pushH(); c.normLoud = !c.normLoud; syncMediaPlayback(); renderAll(); });
+        addTool('Voice Changer (Deep)', svgVc, c.voiceChar && c.voiceChar !== 'None', () => { pushH(); c.voiceChar = c.voiceChar==='Deep'?'None':'Deep'; syncMediaPlayback(); renderAll(); });
+        addTool('Reduce Noise', svgWave, c.noiseReduce, () => { pushH(); c.noiseReduce = !c.noiseReduce; renderAll(); });
+        addTool('Auto Captions (Whisper)', svgCap, false, () => { document.getElementById('btnWhisper').click(); });
+      } else if (c.type === 'image') {
+        addTool('Crop / Zoom', svgCrop, c.scale !== 100, () => { pushH(); c.scale = c.scale===100?125:100; renderAll(); });
+        addTool('Mirror', svgMir, c.mirror, () => { pushH(); c.mirror = !c.mirror; renderAll(); });
+        addTool('Rotate 90°', svgRot, (c.rotate || 0) !== 0, () => { pushH(); c.rotate = ((c.rotate||0)+90)%360; renderAll(); });
+        addTool('Retouch Smooth', svgRetouch, (c.retouchSmooth||0) > 0, () => { pushH(); c.retouchSmooth = c.retouchSmooth ? 0 : 45; renderAll(); });
+        addTool('HD Enhance', svgHD, (c.adj?.sharpen||0) > 0, () => { pushH(); c.adj = c.adj||{}; c.adj.sharpen = c.adj.sharpen ? 0 : 40; renderAll(); });
+        addTool('Magic Vivid Filter', svgMagic, c.filterPreset === 'vivid', () => { pushH(); c.filterPreset = c.filterPreset==='vivid'?'none':'vivid'; renderAll(); });
+        addTool('Auto Cutout (Remove BG)', svgRmBg, c.autoRmBg, () => { pushH(); c.autoRmBg = !c.autoRmBg; renderAll(); });
+      } else if (c.type === 'text') {
+        addTool('Motion Tracking', svgMagic, c.trackingMode === 'motion', () => { pushH(); c.trackingMode = c.trackingMode==='motion'?'none':'motion'; renderAll(); });
+        addTool('Text to Speech', svgVc, false, () => { state.inspTab='tts'; renderInspector(); });
+        addTool('Rotate 90°', svgRot, (c.rotate||0) !== 0, () => { pushH(); c.rotate = ((c.rotate||0)+90)%360; renderAll(); });
+      }
+    }
+
+    // Autosave to localStorage
+    const AUTOSAVE_KEY = 'editquik_autosave_v1';
+    function saveProject() {
+      try {
+        const payload = {
+          projTitle: document.getElementById('projTitle')?.value || 'EditQuik_Project_v1',
+          ratio: state.ratio, fps: state.fps, pxPerSec: state.pxPerSec, playhead: state.playhead,
+          magnet: state.magnet, snap: state.snap, linkage: state.linkage,
+          trackOrder: state.trackOrder, trackMeta: state.trackMeta, guides: state.guides,
+          clips: state.clips,
+        };
+        localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(payload));
+        const b = document.getElementById('autosaveBadge');
+        if (b) b.textContent = '● Saved';
+      } catch (_) {}
+    }
+
+    function loadProject() {
+      try {
+        const raw = localStorage.getItem(AUTOSAVE_KEY);
+        if (!raw) return false;
+        const p = JSON.parse(raw);
+        if (p.projTitle) document.getElementById('projTitle').value = p.projTitle;
+        if (p.ratio) { state.ratio = p.ratio; document.getElementById('ratioSel').value = p.ratio; }
+        if (p.fps) state.fps = p.fps;
+        if (p.pxPerSec) { state.pxPerSec = p.pxPerSec; document.getElementById('zSlider').value = p.pxPerSec; }
+        if (typeof p.playhead === 'number') state.playhead = p.playhead;
+        if (typeof p.magnet === 'boolean') state.magnet = p.magnet;
+        if (typeof p.snap === 'boolean') state.snap = p.snap;
+        if (typeof p.linkage === 'boolean') state.linkage = p.linkage;
+        if (Array.isArray(p.trackOrder) && p.trackOrder.length) state.trackOrder = p.trackOrder;
+        if (p.trackMeta) state.trackMeta = p.trackMeta;
+        if (Array.isArray(p.guides)) state.guides = p.guides;
+        if (Array.isArray(p.clips)) state.clips = p.clips;
+        return true;
+      } catch (_) { return false; }
+    }
+
+    function renderAll() { renderTimeline(); renderFrame(); renderInspector(); renderTlContextTools(); renderMonitorRulers(); renderGuides(); saveProject(); }
+
+    makeSamples(); initSplitters(); loadProject();
+    document.getElementById('projTitle').oninput = () => saveProject();
     document.querySelectorAll('.lt-tab').forEach((b) => b.onclick = () => {
       document.querySelectorAll('.lt-tab').forEach((x)=>x.classList.remove('active'));
       b.classList.add('active'); state.topTab = b.dataset.tab; renderLeft();
@@ -1909,12 +2046,14 @@
         e.preventDefault();
         tlScroll.scrollLeft += e.deltaY;
       }
-      // Normal vertical wheel (deltaY without Shift/Ctrl) naturally scrolls .tl-body vertically without moving horizontally!
     }, { passive: false });
 
+    const PLAY_SVG = `<svg class="ico-svg" viewBox="0 0 24 24" style="fill:currentColor;stroke:none;"><polygon points="7,5 19,12 7,19"/></svg>`;
+    const PAUSE_SVG = `<svg class="ico-svg" viewBox="0 0 24 24" style="fill:currentColor;stroke:none;"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>`;
     document.getElementById('btnPlay').onclick = () => {
       stopPreviewAudio();
-      state.isPlaying = !state.isPlaying; document.getElementById('btnPlay').textContent = state.isPlaying ? '⏸' : '▶';
+      state.isPlaying = !state.isPlaying;
+      document.getElementById('btnPlay').innerHTML = state.isPlaying ? PAUSE_SVG : PLAY_SVG;
       if (state.isPlaying) {
         const end = state.clips.reduce((m,c)=>Math.max(m,c.startTime+c.duration),0) || 10;
         if (state.playhead >= end) state.playhead = 0;
@@ -1922,33 +2061,26 @@
         const loop = (ts) => {
           if (!state.isPlaying) return;
           state.playhead += (ts - lastTs) / 1000; lastTs = ts;
-          if (state.playhead >= end) { state.playhead = end; state.isPlaying = false; document.getElementById('btnPlay').textContent = '▶'; syncMediaPlayback(); renderFrame(); return; }
+          if (state.playhead >= end) { state.playhead = end; state.isPlaying = false; document.getElementById('btnPlay').innerHTML = PLAY_SVG; syncMediaPlayback(); renderFrame(); return; }
           syncMediaPlayback(); renderFrame(); raf = requestAnimationFrame(loop);
         };
         raf = requestAnimationFrame(loop);
       } else { cancelAnimationFrame(raf); syncMediaPlayback(); }
     };
-    document.getElementById('btnStart').onclick = () => { state.playhead = 0; syncMediaPlayback(); renderFrame(); };
-    document.getElementById('btnPrev').onclick = () => { state.playhead = Math.max(0, state.playhead - 1/state.fps); syncMediaPlayback(); renderFrame(); };
-    document.getElementById('btnNext').onclick = () => { state.playhead += 1/state.fps; syncMediaPlayback(); renderFrame(); };
-    document.getElementById('ratioSel').onchange = (e) => { state.ratio = e.target.value; updateAspect(); };
+    document.getElementById('ratioSel').onchange = (e) => { state.ratio = e.target.value; updateAspect(); saveProject(); };
     document.getElementById('btnFull').onclick = () => canvas.requestFullscreen?.();
 
-    document.getElementById('btnAddVTrack').onclick = () => { const n = nextTrackName('V','video'); renderTimeline(); toast(`Added track ${n}`); };
-    document.getElementById('btnAddATrack').onclick = () => { const n = nextTrackName('A','audio'); renderTimeline(); toast(`Added track ${n}`); };
-    document.getElementById('btnModeSel').onclick = (e) => { state.mode = state.mode==='select'?'blade':'select'; e.currentTarget.textContent = state.mode==='select'?'↖ Select':'🔪 Blade'; };
+    document.getElementById('btnAddVTrack').onclick = () => { const n = nextTrackName('V','video'); renderAll(); toast(`Added track ${n}`); };
+    document.getElementById('btnModeSel').onclick = (e) => { state.mode = state.mode==='select'?'blade':'select'; e.currentTarget.classList.toggle('active', state.mode==='blade'); toast(state.mode==='blade'?'Blade Split Mode (B)':'Select Mode (A)'); };
     document.getElementById('btnUndo').onclick = undo; document.getElementById('btnRedo').onclick = redo;
     document.getElementById('btnSplit').onclick = () => splitAt(state.playhead);
     document.getElementById('btnTrimL').onclick = () => { const c = state.clips.find((x)=>x.id===state.selectedId); if(c && state.playhead>c.startTime && state.playhead<c.startTime+c.duration){ pushH(); c.duration = Number((c.startTime+c.duration-state.playhead).toFixed(2)); c.startTime = Number(state.playhead.toFixed(2)); if(c.track==='V1'&&state.magnet) applyMagnet(); renderAll(); } };
     document.getElementById('btnTrimR').onclick = () => { const c = state.clips.find((x)=>x.id===state.selectedId); if(c && state.playhead>c.startTime && state.playhead<c.startTime+c.duration){ pushH(); c.duration = Number((state.playhead-c.startTime).toFixed(2)); if(c.track==='V1'&&state.magnet) applyMagnet(); renderAll(); } };
     document.getElementById('btnDel').onclick = () => { if(!state.selectedId) return; pushH(); state.clips = state.clips.filter((c)=>c.id!==state.selectedId); state.selectedId=null; if(state.magnet) applyMagnet(); renderAll(); };
-    document.getElementById('btnDup').onclick = () => { const c = state.clips.find((x)=>x.id===state.selectedId); if(!c) return; pushH(); const cl = JSON.parse(JSON.stringify(c)); cl.id=uid(); cl.startTime=c.startTime+c.duration; state.clips.push(cl); renderAll(); };
-    document.getElementById('btnFreeze').onclick = () => { const c = state.clips.find((x)=>x.id===state.selectedId); if(c) addClip({...c, name:c.name+' (Freeze)', duration:3, type:'image'}, c.track, c.startTime+c.duration); };
-    document.getElementById('btnMirror').onclick = () => { const c = state.clips.find((x)=>x.id===state.selectedId); if(c){ pushH(); c.mirror=!c.mirror; renderFrame(); } };
-    document.getElementById('btnRot90').onclick = () => { const c = state.clips.find((x)=>x.id===state.selectedId); if(c){ pushH(); c.rotate=((c.rotate||0)+90)%360; renderFrame(); renderInspector(); } };
-    document.getElementById('btnMagnet').onclick = (e) => { state.magnet=!state.magnet; e.currentTarget.classList.toggle('active',state.magnet); if(state.magnet){applyMagnet();renderAll();} };
-    document.getElementById('btnSnap').onclick = (e) => { state.snap=!state.snap; e.currentTarget.classList.toggle('active',state.snap); };
-    document.getElementById('btnLinkage').onclick = (e) => { state.linkage=!state.linkage; e.currentTarget.classList.toggle('active',state.linkage); toast(`Track Linkage: ${state.linkage?'ON':'OFF'}`); };
+    document.getElementById('btnMarker').onclick = () => { const c = state.clips.find((x)=>x.id===state.selectedId); if(c) toggleKeyframe(c); else toast('Select a clip to add marker/keyframe'); };
+    document.getElementById('btnMagnet').onclick = (e) => { state.magnet=!state.magnet; e.currentTarget.classList.toggle('active',state.magnet); if(state.magnet){applyMagnet();} renderAll(); };
+    document.getElementById('btnSnap').onclick = (e) => { state.snap=!state.snap; e.currentTarget.classList.toggle('active',state.snap); saveProject(); };
+    document.getElementById('btnLinkage').onclick = (e) => { state.linkage=!state.linkage; e.currentTarget.classList.toggle('active',state.linkage); saveProject(); toast(`Track Linkage: ${state.linkage?'ON':'OFF'}`); };
     document.getElementById('btnWhisper').onclick = () => { ['Welcome to EditQuik','Synced with Whisper','Styled by HyperFrames'].forEach((t,i)=>addClip({type:'text',name:t,text:t,duration:2.5,fontSize:40,color:'#00dae4',y:80},'T1',i*2.6)); toast('Whisper captions added'); };
     document.getElementById('zSlider').oninput = (e) => { setTimelineZoom(Number(e.target.value)); };
     document.getElementById('btnZOut').onclick = () => { setTimelineZoom(state.pxPerSec - 30); };
@@ -1963,11 +2095,6 @@
 
     document.getElementById('btnShortcuts').onclick = () => document.getElementById('scModal').classList.remove('hidden');
     document.getElementById('btnCloseSc').onclick = () => document.getElementById('scModal').classList.add('hidden');
-    document.getElementById('btnFfmpegView').onclick = () => {
-      document.getElementById('hfTitle').textContent = '⚙ EditQuik — Live FFmpeg filter_complex Pipeline';
-      document.getElementById('hfPre').textContent = buildFfmpegCommand();
-      document.getElementById('hfModal').classList.remove('hidden');
-    };
     document.getElementById('btnCloseHf').onclick = () => document.getElementById('hfModal').classList.add('hidden');
 
     document.getElementById('btnExport').onclick = () => {
@@ -2010,8 +2137,8 @@
       else if (k==='p') document.getElementById('btnMagnet').click();
       else if (k==='n') document.getElementById('btnSnap').click();
       else if (k==='l') document.getElementById('btnLinkage').click();
-      else if (e.key==='ArrowLeft') document.getElementById('btnPrev').click();
-      else if (e.key==='ArrowRight') document.getElementById('btnNext').click();
+      else if (e.key==='ArrowLeft') { state.playhead = Math.max(0, state.playhead - 1/state.fps); syncMediaPlayback(); renderFrame(); }
+      else if (e.key==='ArrowRight') { state.playhead += 1/state.fps; syncMediaPlayback(); renderFrame(); }
     });
 
     window.addEventListener('resize', () => { renderMonitorRulers(); renderGuides(); });

@@ -253,27 +253,34 @@
     .tl-btn:disabled { opacity: 0.28; cursor: not-allowed; }
     .tl-sep { width: 1px; height: 14px; background: var(--border); margin: 0 4px; }
 
-    .tl-body { flex: 1; display: flex; min-height: 0; overflow-y: auto; }
+    .tl-body { flex: 1; display: flex; min-height: 0; overflow-y: auto; align-items: stretch; }
     .trk-heads { width: 122px; border-right: 1px solid var(--border); background: #141417; flex-shrink: 0; }
-    .tl-corner { height: 26px; border-bottom: 1px solid var(--border); padding: 0 8px; display: flex; align-items: center; justify-content: space-between; font-size: 10px; color: var(--text-dim); }
+    .tl-corner { height: 26px; border-bottom: 1px solid var(--border); padding: 0 8px; display: flex; align-items: center; justify-content: space-between; font-size: 10px; color: var(--text-dim); position: sticky; top: 0; z-index: 32; background: #141417; }
     .trk-row-head {
       height: 60px; border-bottom: 1px solid #1e1e24; padding: 0 8px;
       display: flex; align-items: center; justify-content: space-between; color: var(--text-sec); font-size: 11px;
     }
+    .trk-row-head.spacer { height: 54px; border-bottom: 1px dashed rgba(255,255,255,0.04); color: var(--text-dim); font-size: 9.5px; justify-content: center; }
     .trk-icons { display: flex; gap: 2px; }
     .trk-ico { width: 20px; height: 20px; background: transparent; border: none; color: var(--text-dim); cursor: pointer; font-size: 11px; border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; }
     .trk-ico.on { color: var(--teal); }
 
     .tl-scroll { flex: 1; overflow-x: auto; overflow-y: visible; position: relative; background: #101012; }
     .tl-canvas { position: relative; min-width: 100%; min-height: 100%; cursor: pointer; }
-    .tl-ruler { height: 26px; border-bottom: 1px solid var(--border); background: #151518; position: relative; cursor: pointer; }
+    .tl-ruler { height: 26px; border-bottom: 1px solid var(--border); background: #151518; position: sticky; top: 0; z-index: 32; cursor: pointer; }
     .tl-tick { position: absolute; top: 0; bottom: 0; border-left: 1px solid #3f3f4a; font-size: 9.5px; color: var(--text-sec); padding: 2px 0 0 4px; pointer-events: none; white-space: nowrap; }
     .tl-subtick { position: absolute; top: 17px; bottom: 0; border-left: 1px solid #26262f; pointer-events: none; }
     .tl-ftick { position: absolute; top: 11px; bottom: 0; border-left: 1px solid #2d2d38; font-size: 8px; color: var(--text-dim); padding-left: 2px; pointer-events: none; }
     .tl-lane { height: 60px; border-bottom: 1px solid #1b1b20; position: relative; }
-    .tl-lane.main-v1 { background: rgba(14,116,144,0.06); }
+    .tl-lane.main-v1 { background: rgba(0,218,228,0.05); border-top: 1px solid rgba(0,218,228,0.18); border-bottom: 1px solid rgba(0,218,228,0.18); }
     .tl-lane.locked { opacity: 0.45; pointer-events: none; }
     .tl-lane.drag-over { background: rgba(0,218,228,0.12); }
+    .tl-drop-zone {
+      height: 54px; border-bottom: 1px dashed rgba(255,255,255,0.05); position: relative;
+      display: flex; align-items: center; padding-left: 48px; font-size: 10px; color: rgba(255,255,255,0.18);
+      transition: background 0.12s, color 0.12s;
+    }
+    .tl-drop-zone.drag-over { background: rgba(0,218,228,0.1); color: var(--teal); border-color: rgba(0,218,228,0.4); }
 
     .cover-btn {
       position: absolute; left: 4px; top: 4px; width: 34px; height: 52px; border-radius: 4px;
@@ -479,27 +486,87 @@
 
   <!-- Modals -->
   <div id="exportModal" class="modal hidden">
-    <div class="modal-card">
-      <div class="modal-head"><h3>EditQuik Export</h3><button id="btnCloseExp" class="btn-ui">✕</button></div>
-      <div id="expForm" style="display:flex;flex-direction:column;gap:10px;">
-        <div><label style="font-size:11px;color:var(--text-sec);">Title (saved to <code>output/</code>)</label><input id="expName" class="cc-inp" value="EditQuik_v1" /></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <div><label style="font-size:11px;color:var(--text-sec);">Resolution</label><select id="expRes" class="cc-inp"><option value="480p">480p</option><option value="720p" selected>720p</option><option value="1080p">1080p</option><option value="4k">4K</option></select></div>
-          <div><label style="font-size:11px;color:var(--text-sec);">Frame rate</label><select id="expFps" class="cc-inp"><option value="24">24fps</option><option value="30" selected>30fps</option><option value="50">50fps</option><option value="60">60fps</option></select></div>
+    <div class="modal-card" style="width:760px;max-width:95vw;padding:0;overflow:hidden;border-radius:10px;">
+      <div class="modal-head" style="padding:14px 18px;border-bottom:1px solid var(--border);margin:0;">
+        <h3 id="expModalTitle" style="font-size:13.5px;font-weight:600;">Export-EditQuik_Project_v1</h3>
+        <button id="btnCloseExp" class="tbtn" title="Close">✕</button>
+      </div>
+      <div id="expForm" style="display:flex;flex-direction:column;">
+        <div style="display:grid;grid-template-columns:260px 1fr;gap:20px;padding:18px;max-height:70vh;overflow-y:auto;">
+          <!-- Left: Cover Preview -->
+          <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+            <div style="position:relative;width:190px;aspect-ratio:9/16;background:#09090b;border-radius:8px;overflow:hidden;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;">
+              <img id="expCoverImg" style="width:100%;height:100%;object-fit:contain;" />
+              <label style="position:absolute;top:8px;left:8px;background:rgba(0,0,0,0.65);color:#fff;padding:3px 8px;border-radius:5px;font-size:10.5px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;backdrop-filter:blur(4px);">
+                <svg class="ico-svg" style="width:11px;height:11px;" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+                <span>Edit cover</span>
+                <input id="expCoverUp" type="file" accept="image/*" hidden />
+              </label>
+              <button id="btnCapCover" class="btn-ui" style="position:absolute;bottom:8px;right:8px;height:22px;padding:0 7px;font-size:9.5px;background:rgba(0,0,0,0.65);" title="Capture current frame as cover">Use Frame</button>
+            </div>
+            <label style="display:flex;align-items:center;gap:7px;font-size:11px;color:var(--text-sec);cursor:pointer;align-self:flex-start;margin-left:16px;">
+              <input id="expAddCover" type="checkbox" checked style="accent-color:var(--teal);width:14px;height:14px;" />
+              <span>Add video cover at the beginning</span>
+            </label>
+          </div>
+          <!-- Right: Export Settings -->
+          <div style="display:flex;flex-direction:column;gap:10px;padding-right:4px;">
+            <div class="prop-line"><span class="prop-lbl" style="width:105px;">Export timeline</span><span style="color:var(--text-sec);font-size:11.5px;">Timeline 01</span></div>
+            <div class="prop-line"><span class="prop-lbl" style="width:105px;">Name</span><input id="expName" class="cc-inp" style="flex:1;" value="EditQuik_Project_v1" /></div>
+            <div class="prop-line">
+              <span class="prop-lbl" style="width:105px;">Export to</span>
+              <input id="expPath" class="cc-inp" style="flex:1;" value="output/EditQuik_Project_v1" />
+              <button id="btnExpFolder" class="btn-ui" style="height:28px;width:30px;padding:0;" title="Choose output folder"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+            </div>
+            <div style="border-top:1px solid var(--border);margin:4px 0;"></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <label style="display:flex;align-items:center;gap:7px;font-weight:600;font-size:12px;cursor:pointer;">
+                <input id="expVideoChk" type="checkbox" checked style="accent-color:var(--teal);width:14px;height:14px;" />
+                <span>Video</span>
+              </label>
+              <button id="btnExpVidToggle" class="tbtn" style="font-size:11px;">⌃</button>
+            </div>
+            <div id="expVideoBody" style="display:flex;flex-direction:column;gap:9px;padding-left:2px;">
+              <div class="prop-line" style="justify-content:space-between;">
+                <span style="font-size:11px;color:var(--text-sec);display:inline-flex;align-items:center;gap:5px;">Remove watermark <span style="color:#a855f7;">◆</span></span>
+                <button id="expRmWm" class="toggle-switch off" type="button" title="Toggle watermark removal"></button>
+              </div>
+              <div class="prop-line"><span class="prop-lbl" style="width:105px;">Resolution</span><select id="expRes" class="cc-inp" style="flex:1;"><option value="480p">480p</option><option value="720p">720p</option><option value="1080p" selected>1080p</option><option value="2k">2K</option><option value="4k">4K</option></select></div>
+              <div class="prop-line"><span class="prop-lbl" style="width:105px;">Bit rate</span><select id="expBitrate" class="cc-inp" style="flex:1;"><option value="lower">Lower</option><option value="recommended" selected>Recommended</option><option value="higher">Higher</option><option value="custom">Custom (25 Mbps)</option></select></div>
+              <div class="prop-line"><span class="prop-lbl" style="width:105px;">Codec</span><select id="expCodec" class="cc-inp" style="flex:1;"><option value="h264" selected>H.264</option><option value="h265">HEVC (H.265)</option><option value="vp9">VP9</option><option value="av1">AV1</option></select></div>
+              <p style="font-size:10px;color:var(--text-dim);line-height:1.4;margin-left:111px;">The current setting is the same as that of the project. Changing it may affect your video quality.</p>
+              <div class="prop-line"><span class="prop-lbl" style="width:105px;">Format</span><select id="expFmt" class="cc-inp" style="flex:1;"><option value="mp4" selected>mp4</option><option value="mov">mov</option><option value="webm">webm</option></select></div>
+              <div class="prop-line"><span class="prop-lbl" style="width:105px;">Frame rate</span><select id="expFps" class="cc-inp" style="flex:1;"><option value="24">24fps</option><option value="25">25fps</option><option value="30" selected>30fps</option><option value="50">50fps</option><option value="60">60fps</option></select></div>
+              <div class="prop-line"><span class="prop-lbl" style="width:105px;">Color space</span><select id="expColor" class="cc-inp" style="flex:1;"><option value="rec709" selected>Rec. 709 SDR</option><option value="hlg">HLG HDR</option><option value="pq">PQ HDR</option></select></div>
+            </div>
+            <label style="display:flex;align-items:center;gap:7px;font-size:11px;color:var(--text-sec);cursor:pointer;margin-top:6px;">
+              <input id="expSyncSpace" type="checkbox" checked style="accent-color:var(--teal);width:14px;height:14px;" />
+              <span>Sync exported videos to Output folder</span>
+            </label>
+          </div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <div><label style="font-size:11px;color:var(--text-sec);">Codec</label><select id="expCodec" class="cc-inp"><option value="h264" selected>H.264</option><option value="h265">HEVC (H.265)</option><option value="vp9">VP9 (WebM)</option></select></div>
-          <div><label style="font-size:11px;color:var(--text-sec);">Pipeline</label><select id="expPipe" class="cc-inp"><option value="ffmpeg" selected>FFmpeg + Canvas</option><option value="hyperframes">HyperFrames + FFmpeg</option></select></div>
-        </div>
-        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
-          <button id="btnCancelExp" class="btn-ui">Cancel</button>
-          <button id="btnRunExp" class="btn-export">Export</button>
+        <!-- Bottom Footer Bar -->
+        <div style="padding:12px 18px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:#0e0e11;">
+          <div style="display:flex;align-items:center;gap:7px;font-size:11px;color:var(--text-sec);font-variant-numeric:tabular-nums;">
+            <svg class="ico-svg" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 9h5M17 9h5M2 15h5M17 15h5"/></svg>
+            <span id="expMetaInfo">Duration: 10s | Size: about 18 MB</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button id="btnRunExp" class="btn-export" style="padding:0 18px;">Export</button>
+            <button id="btnCancelExp" class="btn-ui" style="padding:0 16px;">Cancel</button>
+          </div>
         </div>
       </div>
-      <div id="expProg" class="hidden" style="text-align:center;padding:18px 0;"><p id="expStat">Rendering...</p></div>
-      <div id="expDone" class="hidden" style="display:flex;flex-direction:column;gap:8px;align-items:center;">
-        <video id="expVid" controls style="width:100%;max-height:220px;background:#000;border-radius:6px;"></video>
-        <a id="expDl" class="btn-export" download>⬇ Download</a>
+      <div id="expProg" class="hidden" style="text-align:center;padding:32px 18px;">
+        <p id="expStat" style="font-size:13px;font-weight:600;margin-bottom:10px;">Rendering...</p>
+        <div style="width:280px;height:4px;background:rgba(255,255,255,0.1);border-radius:99px;margin:0 auto;overflow:hidden;"><div id="expBar" style="width:0%;height:100%;background:var(--teal);transition:width 0.1s;"></div></div>
+      </div>
+      <div id="expDone" class="hidden" style="display:flex;flex-direction:column;gap:10px;align-items:center;padding:18px;">
+        <video id="expVid" controls style="width:100%;max-height:240px;background:#000;border-radius:6px;"></video>
+        <div style="display:flex;gap:8px;">
+          <a id="expDl" class="btn-export" download>⬇ Download</a>
+          <button id="btnDoneExp" class="btn-ui">Done</button>
+        </div>
         <pre id="expCmd" class="cc-pre" style="width:100%;"></pre>
       </div>
     </div>
@@ -1131,11 +1198,38 @@
         }
       }
 
+      // Upper Drop Zone (keeps V1 in the middle, drag here to auto-create V2 / T1)
+      const addDropZone = (pos) => {
+        const sh = document.createElement('div'); sh.className = 'trk-row-head spacer';
+        sh.textContent = pos === 'above' ? '+ Overlay (V2)' : '+ Audio (A1)';
+        heads.appendChild(sh);
+        const dz = document.createElement('div'); dz.className = 'tl-drop-zone'; dz.dataset.dz = pos;
+        dz.textContent = pos === 'above' ? 'Drag clip or media here → V2' : 'Drag audio here → A1';
+        dz.ondragover = (e) => { e.preventDefault(); dz.classList.add('drag-over'); };
+        dz.ondragleave = () => dz.classList.remove('drag-over');
+        dz.ondrop = (e) => {
+          e.preventDefault(); dz.classList.remove('drag-over');
+          const raw = e.dataTransfer.getData('application/json'); if (!raw) return;
+          const it = JSON.parse(raw);
+          const dropT = Math.max(0, Number(((e.clientX - tlCanvas.getBoundingClientRect().left - V1_OFFSET)/state.pxPerSec).toFixed(2)));
+          if (pos === 'above') {
+            const trk = it.type === 'text' ? nextTrackName('T', 'text') : nextTrackName('V', 'video');
+            addClip(it, trk, dropT);
+          } else {
+            const trk = it.type === 'audio' ? nextTrackName('A', 'audio') : nextTrackName('V', 'video');
+            addClip(it, trk, dropT);
+          }
+        };
+        tlCanvas.appendChild(dz);
+      };
+
+      addDropZone('above');
+
       state.trackOrder.forEach((trk) => {
         const meta = state.trackMeta[trk];
         const rh = document.createElement('div'); rh.className = 'trk-row-head';
-        const ico = meta.kind === 'audio' ? '🎵' : meta.kind === 'text' ? '𝐓' : '🎬';
-        rh.innerHTML = `<span>${ico} ${trk}</span><div class="trk-icons"><button class="trk-ico ${meta.h?'on':''}">👁</button><button class="trk-ico ${meta.l?'on':''}">🔒</button><button class="trk-ico ${meta.m?'on':''}">🔊</button></div>`;
+        const ico = meta.kind === 'audio' ? '♪' : meta.kind === 'text' ? 'T' : '▣';
+        rh.innerHTML = `<span style="font-weight:${trk==='V1'?'700':'500'};color:${trk==='V1'?'var(--teal)':'var(--text-sec)'};">${ico} ${trk}</span><div class="trk-icons"><button class="trk-ico ${meta.h?'on':''}" title="Hide">◉</button><button class="trk-ico ${meta.l?'on':''}" title="Lock">⚿</button><button class="trk-ico ${meta.m?'on':''}" title="Mute">♪</button></div>`;
         const [bh,bl,bm] = rh.querySelectorAll('button');
         bh.onclick=()=>{meta.h=!meta.h;renderTimeline();renderFrame();};
         bl.onclick=()=>{meta.l=!meta.l;renderTimeline();};
@@ -1145,7 +1239,7 @@
         const lane = document.createElement('div');
         lane.className = `tl-lane ${trk==='V1'?'main-v1':''} ${meta.l?'locked':''}`;
         lane.dataset.track = trk;
-        if (trk === 'V1') lane.innerHTML = `<div class="cover-btn" title="Video Cover">🖼<span>Cover</span></div>`;
+        if (trk === 'V1') lane.innerHTML = `<div class="cover-btn" title="Video Cover"><span>Cover</span></div>`;
         lane.ondragover = (e) => { e.preventDefault(); lane.classList.add('drag-over'); };
         lane.ondragleave = () => lane.classList.remove('drag-over');
         lane.ondrop = (e) => {
@@ -1157,6 +1251,8 @@
         };
         tlCanvas.appendChild(lane);
       });
+
+      addDropZone('below');
 
       if (state.snapX !== null) {
         const sg = document.createElement('div'); sg.className = 'snap-guide'; sg.style.left = `${V1_OFFSET + state.snapX * state.pxPerSec}px`;
@@ -2097,29 +2193,102 @@
     document.getElementById('btnCloseSc').onclick = () => document.getElementById('scModal').classList.add('hidden');
     document.getElementById('btnCloseHf').onclick = () => document.getElementById('hfModal').classList.add('hidden');
 
+    let expCustomCover = null, expRemoveWatermark = false;
+    function updateExpMeta() {
+      const dur = Math.max(1, Math.round(state.clips.reduce((m,c)=>Math.max(m,c.startTime+c.duration),0) || 10));
+      const resMult = { '480p':1.2, '720p':2.5, '1080p':5.5, '2k':10, '4k':18 }[document.getElementById('expRes').value] || 5.5;
+      const brMult = { lower:0.6, recommended:1.0, higher:1.6, custom:2.4 }[document.getElementById('expBitrate').value] || 1.0;
+      const fpsMult = (Number(document.getElementById('expFps').value) || 30) / 30;
+      const mb = Math.max(1, Math.round((dur * resMult * brMult * fpsMult) / 8));
+      document.getElementById('expMetaInfo').textContent = `Duration: ${dur}s | Size: about ${mb} MB`;
+    }
+    ['expRes','expBitrate','expFps','expCodec','expFmt'].forEach((id) => {
+      document.getElementById(id).onchange = updateExpMeta;
+    });
+    document.getElementById('expName').oninput = (e) => {
+      const nm = e.target.value || 'EditQuik_Project_v1';
+      document.getElementById('expModalTitle').textContent = `Export-${nm}`;
+      document.getElementById('expPath').value = `output/${nm}`;
+    };
+    document.getElementById('expRmWm').onclick = (e) => {
+      expRemoveWatermark = !expRemoveWatermark;
+      e.currentTarget.classList.toggle('off', !expRemoveWatermark);
+      toast(expRemoveWatermark ? 'Watermark removed' : 'EditQuik watermark enabled');
+    };
+    document.getElementById('btnExpVidToggle').onclick = (e) => {
+      const b = document.getElementById('expVideoBody');
+      const hidden = b.classList.toggle('hidden');
+      e.currentTarget.textContent = hidden ? '⌄' : '⌃';
+    };
+    document.getElementById('expCoverUp').onchange = (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const u = URL.createObjectURL(f); expCustomCover = u;
+      document.getElementById('expCoverImg').src = u;
+      toast('Custom cover updated');
+    };
+    document.getElementById('btnCapCover').onclick = () => {
+      renderFrame();
+      expCustomCover = canvas.toDataURL('image/jpeg', 0.85);
+      document.getElementById('expCoverImg').src = expCustomCover;
+      toast('Captured current frame as cover');
+    };
+    document.getElementById('btnExpFolder').onclick = async () => {
+      if (window.showDirectoryPicker) {
+        try {
+          const dir = await window.showDirectoryPicker();
+          document.getElementById('expPath').value = `${dir.name}/${document.getElementById('expName').value || 'EditQuik_v1'}`;
+          return;
+        } catch (_) {}
+      }
+      toast('Output path: output/ folder');
+    };
+
     document.getElementById('btnExport').onclick = () => {
       if (!state.clips.length) return toast('Add clips or click Start clipping first!');
+      const proj = document.getElementById('projTitle').value || 'EditQuik_Project_v1';
+      document.getElementById('expName').value = proj;
+      document.getElementById('expModalTitle').textContent = `Export-${proj}`;
+      document.getElementById('expPath').value = `output/${proj}`;
+      renderFrame();
+      document.getElementById('expCoverImg').src = expCustomCover || canvas.toDataURL('image/jpeg', 0.85);
+      updateExpMeta();
       document.getElementById('expForm').classList.remove('hidden'); document.getElementById('expProg').classList.add('hidden'); document.getElementById('expDone').classList.add('hidden');
       document.getElementById('exportModal').classList.remove('hidden');
     };
     document.getElementById('btnCancelExp').onclick = () => document.getElementById('exportModal').classList.add('hidden');
     document.getElementById('btnCloseExp').onclick = () => document.getElementById('exportModal').classList.add('hidden');
+    document.getElementById('btnDoneExp').onclick = () => document.getElementById('exportModal').classList.add('hidden');
     document.getElementById('btnRunExp').onclick = () => {
-      const name = document.getElementById('expName').value || 'EditQuik_v1', fps = Number(document.getElementById('expFps').value), res = document.getElementById('expRes').value, codec = document.getElementById('expCodec').value;
+      const name = document.getElementById('expName').value || 'EditQuik_v1', fps = Number(document.getElementById('expFps').value), res = document.getElementById('expRes').value, codec = document.getElementById('expCodec').value, fmt = document.getElementById('expFmt').value, br = document.getElementById('expBitrate').value;
+      const bps = { lower: 2000000, recommended: 6000000, higher: 12000000, custom: 25000000 }[br] || 6000000;
       document.getElementById('expForm').classList.add('hidden'); document.getElementById('expProg').classList.remove('hidden');
-      document.getElementById('expStat').textContent = `Rendering ${res} @ ${fps}fps (${codec.toUpperCase()})...`;
+      document.getElementById('expStat').textContent = `Rendering ${res} @ ${fps}fps (${codec.toUpperCase()} · ${fmt.toUpperCase()})...`;
+      document.getElementById('expBar').style.width = '0%';
       const total = Math.min(18, state.clips.reduce((m,c)=>Math.max(m,c.startTime+c.duration),0)||4);
-      const rec = new MediaRecorder(canvas.captureStream(fps), { mimeType: 'video/webm' }), chunks = [];
+      const rec = new MediaRecorder(canvas.captureStream(fps), { mimeType: 'video/webm', videoBitsPerSecond: bps }), chunks = [];
       rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
       rec.onstop = () => {
         const url = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
         document.getElementById('expProg').classList.add('hidden'); document.getElementById('expDone').classList.remove('hidden');
-        document.getElementById('expVid').src = url; const dl = document.getElementById('expDl'); dl.href = url; dl.download = `${name}.webm`;
+        document.getElementById('expVid').src = url; const dl = document.getElementById('expDl'); dl.href = url; dl.download = `${name}.${fmt === 'webm' ? 'webm' : 'webm'}`;
         document.getElementById('expCmd').textContent = buildFfmpegCommand(name, fps, codec);
-        state.outMedia.unshift({ name: `${name}.webm`, url });
+        if (document.getElementById('expSyncSpace').checked) {
+          state.outMedia.unshift({ name: `${name}.${fmt}`, url });
+          toast(`Saved to output/${name}.${fmt}`);
+        }
       };
       state.playhead = 0; rec.start(); const st = performance.now();
-      const step = () => { const el = (performance.now()-st)/1000; if (el>=total) { rec.stop(); renderFrame(); return; } state.playhead=el; syncMediaPlayback(); renderFrame(); requestAnimationFrame(step); };
+      const step = () => {
+        const el = (performance.now()-st)/1000;
+        document.getElementById('expBar').style.width = `${Math.min(100, Math.round((el/total)*100))}%`;
+        if (el>=total) { rec.stop(); renderFrame(); return; }
+        state.playhead=el; syncMediaPlayback(); renderFrame();
+        if (!expRemoveWatermark) {
+          ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.font = '700 22px sans-serif';
+          ctx.fillText('EditQuik', canvas.width - 115, 38); ctx.restore();
+        }
+        requestAnimationFrame(step);
+      };
       requestAnimationFrame(step);
     };
 

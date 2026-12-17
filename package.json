@@ -1,0 +1,13 @@
+{
+  "name": "editquik-mcp",
+  "version": "1.0.0",
+  "description": "MCP Server & Live Timeline Bridge for EditQuik AI Video Editor (Antigravity / Claude Code / Codex)",
+  "type": "module",
+  "main": "mcp-server.mjs",
+  "scripts": {
+    "mcp": "node mcp-server.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

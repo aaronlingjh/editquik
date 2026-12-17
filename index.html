@@ -489,6 +489,37 @@
       }
       .proj-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
     }
+    @keyframes eqSpin { to { transform: rotate(360deg); } }
+    @keyframes eqShimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .eq-search-loader {
+      grid-column: 1 / -1;
+      display: flex; flex-direction: column; gap: 8px;
+      padding: 10px 4px;
+    }
+    .eq-search-head {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      font-size: 11px; color: var(--teal); font-weight: 500; padding: 4px 0;
+    }
+    .eq-spinner {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 2px solid rgba(0, 218, 228, 0.22);
+      border-top-color: var(--teal);
+      animation: eqSpin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+    .eq-skel {
+      background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(0,218,228,0.09) 50%, rgba(255,255,255,0.03) 75%);
+      background-size: 200% 100%;
+      animation: eqShimmer 1.3s ease-in-out infinite;
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 7px;
+    }
+    .eq-skel-row { height: 34px; width: 100%; }
+    .eq-skel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .eq-skel-card { height: 74px; }
   </style>
 </head>
 <body>
@@ -2467,12 +2498,18 @@
         });
       } else if (state.subTab === 'ov') {
         aa.innerHTML = `<div class="asset-top-row"><input id="ovQ" class="search-box" value="cinematic" placeholder="Search stock library..."/><button id="ovGo" class="btn-export">Search</button></div><div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px;"><button class="btn-ui lib-ar ${libAspectFilter==='all'?'active':''}" data-ar="all" style="height:22px;font-size:10px;padding:0 7px;">All</button><button class="btn-ui lib-ar ${libAspectFilter==='tall'?'active':''}" data-ar="tall" style="height:22px;font-size:10px;padding:0 7px;">Portrait</button><button class="btn-ui lib-ar ${libAspectFilter==='wide'?'active':''}" data-ar="wide" style="height:22px;font-size:10px;padding:0 7px;">Landscape</button><button class="btn-ui lib-ar ${libAspectFilter==='square'?'active':''}" data-ar="square" style="height:22px;font-size:10px;padding:0 7px;">Square</button></div><div id="ovList" class="grid-3"></div>`;
+        let libReqId = 0;
         const goLib = async () => {
+          const myReq = ++libReqId;
           const q = aa.querySelector('#ovQ').value.trim() || 'cinematic';
           const arParam = libAspectFilter !== 'all' ? `&aspect_ratio=${libAspectFilter}` : '';
           const list = aa.querySelector('#ovList');
-          list.innerHTML = `<div style="grid-column:1/-1;padding:18px;text-align:center;color:var(--teal);font-size:11px;">Searching Library...</div>`;
-          const res = await fetch(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(q)}${arParam}&page_size=18`).then((r)=>r.json()).catch(()=>({results:[]}));
+          const goBtn = aa.querySelector('#ovGo');
+          if (goBtn) { goBtn.disabled = true; goBtn.textContent = '...'; }
+          list.innerHTML = `<div class="eq-search-loader"><div class="eq-search-head"><span class="eq-spinner"></span><span>Searching Library...</span></div><div class="eq-skel-grid"><div class="eq-skel eq-skel-card"></div><div class="eq-skel eq-skel-card"></div><div class="eq-skel eq-skel-card"></div><div class="eq-skel eq-skel-card"></div><div class="eq-skel eq-skel-card"></div><div class="eq-skel eq-skel-card"></div></div></div>`;
+          const res = await fetch(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(q)}${arParam}&page_size=18`, { cache: 'no-store' }).then((r)=>r.json()).catch(()=>({results:[]}));
+          if (myReq !== libReqId) return;
+          if (goBtn) { goBtn.disabled = false; goBtn.textContent = 'Search'; }
           list.innerHTML = '';
           if (!(res.results||[]).length) { list.innerHTML = `<div style="grid-column:1/-1;padding:18px;text-align:center;color:var(--text-dim);font-size:11px;">No results found for "${q}".</div>`; return; }
           (res.results||[]).forEach((r) => {
@@ -2499,11 +2536,20 @@
       } else if (state.subTab.startsWith('m_')) {
         const genreMap = { m_trend:'trending upbeat', m_vlog:'vlog chill', m_mkt:'corporate', m_cute:'happy ukulele', m_dream:'dreamy ambient', m_travel:'acoustic travel', m_fit:'workout electronic', m_party:'dance party' };
         const defQ = genreMap[state.subTab] || 'ambient';
-        aa.innerHTML = `<div class="asset-top-row"><input id="ovQ" class="search-box" value="${defQ}"/><button id="ovGo" class="btn-export">Search</button></div><div id="ovList" style="display:flex;flex-direction:column;gap:6px;"></div>`;
+        aa.innerHTML = `<div class="asset-top-row"><input id="ovQ" class="search-box" value="${defQ}" placeholder="Search music..."/><button id="ovGo" class="btn-export">Search</button></div><div id="ovList" style="display:flex;flex-direction:column;gap:6px;"></div>`;
+        let musReqId = 0;
         const go = async () => {
-          const q = aa.querySelector('#ovQ').value || defQ;
-          const res = await fetch(`https://api.openverse.org/v1/audio/?q=${encodeURIComponent(q)}&page_size=12`).then((r)=>r.json()).catch(()=>({results:[]}));
-          const list = aa.querySelector('#ovList'); list.innerHTML = '';
+          const myReq = ++musReqId;
+          const q = aa.querySelector('#ovQ').value.trim() || defQ;
+          const list = aa.querySelector('#ovList');
+          const goBtn = aa.querySelector('#ovGo');
+          if (goBtn) { goBtn.disabled = true; goBtn.textContent = '...'; }
+          list.innerHTML = `<div class="eq-search-loader"><div class="eq-search-head"><span class="eq-spinner"></span><span>Searching Music...</span></div><div class="eq-skel eq-skel-row"></div><div class="eq-skel eq-skel-row"></div><div class="eq-skel eq-skel-row"></div><div class="eq-skel eq-skel-row"></div></div>`;
+          const res = await fetch(`https://api.openverse.org/v1/audio/?q=${encodeURIComponent(q)}&page_size=12`, { cache: 'no-store' }).then((r)=>r.json()).catch(()=>({results:[]}));
+          if (myReq !== musReqId) return;
+          if (goBtn) { goBtn.disabled = false; goBtn.textContent = 'Search'; }
+          list.innerHTML = '';
+          if (!(res.results||[]).length) { list.innerHTML = `<div style="padding:18px;text-align:center;color:var(--text-dim);font-size:11px;">No music found for "${q}".</div>`; return; }
           (res.results||[]).forEach((r) => {
             const it = { id:r.id, name:r.title||q, url:r.url, type:'audio', duration:12 };
             const fav = isFavorited('music', it.id);
@@ -2522,11 +2568,13 @@
             list.appendChild(row);
           });
         };
-        aa.querySelector('#ovGo').onclick = go; go();
+        aa.querySelector('#ovGo').onclick = go;
+        aa.querySelector('#ovQ').onkeydown = (e) => { if (e.key === 'Enter') go(); };
+        go();
       } else if (state.subTab.startsWith('sfx_')) {
         const sfxList = SFX_BY_CAT[state.subTab] || SFX_BY_CAT.sfx_trend;
         const qDef = state.subTab === 'sfx_whoosh' ? 'whoosh' : state.subTab === 'sfx_boom' ? 'boom impact' : state.subTab === 'sfx_ui' ? 'click pop' : 'swoosh';
-        aa.innerHTML = `<div class="asset-top-row"><input id="sfxQ" class="search-box" value="${qDef}"/><button id="sfxGo" class="btn-export">Search</button></div><div style="font-size:10.5px;color:var(--teal);">Instant Built-in SFX (drag or click +)</div><div id="sfxBuilt" style="display:flex;flex-direction:column;gap:5px;"></div><div style="font-size:10.5px;color:var(--text-sec);margin-top:4px;">Openverse Sound Effects</div><div id="sfxOv" style="display:flex;flex-direction:column;gap:5px;"></div>`;
+        aa.innerHTML = `<div class="asset-top-row"><input id="sfxQ" class="search-box" value="${qDef}" placeholder="Search sound effects..."/><button id="sfxGo" class="btn-export">Search</button></div><div style="font-size:10.5px;color:var(--teal);">Instant Built-in SFX (drag or click +)</div><div id="sfxBuilt" style="display:flex;flex-direction:column;gap:5px;"></div><div style="font-size:10.5px;color:var(--text-sec);margin-top:4px;">Openverse Sound Effects</div><div id="sfxOv" style="display:flex;flex-direction:column;gap:5px;"></div>`;
         const sb = aa.querySelector('#sfxBuilt');
         sfxList.forEach((s) => {
           const fav = isFavorited('sfx', s.name);
@@ -2544,10 +2592,19 @@
           row.querySelector('.a-btn').onclick = () => { const w = makeSynthWav(s.kind); addClip({ type:'audio', name:s.name, url:w.url, duration:w.duration }, 'A1', state.playhead); };
           sb.appendChild(row);
         });
+        let sfxReqId = 0;
         const goSfx = async () => {
-          const q = aa.querySelector('#sfxQ').value || qDef;
-          const res = await fetch(`https://api.openverse.org/v1/audio/?q=${encodeURIComponent(q + ' sound effect')}&page_size=8`).then((r)=>r.json()).catch(()=>({results:[]}));
-          const ov = aa.querySelector('#sfxOv'); ov.innerHTML = '';
+          const myReq = ++sfxReqId;
+          const q = aa.querySelector('#sfxQ').value.trim() || qDef;
+          const ov = aa.querySelector('#sfxOv');
+          const goBtn = aa.querySelector('#sfxGo');
+          if (goBtn) { goBtn.disabled = true; goBtn.textContent = '...'; }
+          ov.innerHTML = `<div class="eq-search-loader"><div class="eq-search-head"><span class="eq-spinner"></span><span>Searching Sound Effects...</span></div><div class="eq-skel eq-skel-row"></div><div class="eq-skel eq-skel-row"></div><div class="eq-skel eq-skel-row"></div></div>`;
+          const res = await fetch(`https://api.openverse.org/v1/audio/?q=${encodeURIComponent(q + ' sound effect')}&page_size=8`, { cache: 'no-store' }).then((r)=>r.json()).catch(()=>({results:[]}));
+          if (myReq !== sfxReqId) return;
+          if (goBtn) { goBtn.disabled = false; goBtn.textContent = 'Search'; }
+          ov.innerHTML = '';
+          if (!(res.results||[]).length) { ov.innerHTML = `<div style="padding:14px;text-align:center;color:var(--text-dim);font-size:11px;">No sound effects found for "${q}".</div>`; return; }
           (res.results||[]).forEach((r) => {
             const it = { id:r.id, name:r.title||q, url:r.url, type:'audio', duration:3 };
             const fav = isFavorited('sfx', it.id);
@@ -2566,7 +2623,9 @@
             ov.appendChild(row);
           });
         };
-        aa.querySelector('#sfxGo').onclick = goSfx; goSfx();
+        aa.querySelector('#sfxGo').onclick = goSfx;
+        aa.querySelector('#sfxQ').onkeydown = (e) => { if (e.key === 'Enter') goSfx(); };
+        goSfx();
       } else if (state.subTab === 'whisp' || state.subTab === 'txt') {
         aa.innerHTML = `<button id="wBtn" class="btn-export" style="width:100%;">🎙️ Auto Captions (Whisper) → T1</button>`;
         aa.querySelector('#wBtn').onclick = () => {

@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EditQuik — AI Video Editor (FFmpeg · Whisper · HyperFrames · Openverse)</title>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <style>
     :root {
       --bg-root: #0a0a0c; --bg-panel: #121215; --bg-sub: #0f0f12; --bg-card: #1a1a1f;
@@ -3694,29 +3696,44 @@ Return STRICT JSON ONLY (EditGraph v4):
       toast('✓ Google Drive folders ready: EditQuik/{Input, Reference, Output}');
     }
 
-    function startGoogleLogin() {
-      const cid = GOOGLE_OAUTH_CLIENT_ID;
-      if (!cid) {
-        return toast('Google OAuth Client ID is not configured yet for this site');
+    const FIREBASE_CONFIG = {
+      projectId: "editquik-3a18e",
+      appId: "1:1037613332612:web:92a051ee9ac8191e31aad1",
+      storageBucket: "editquik-3a18e.firebasestorage.app",
+      apiKey: "AIzaSyCHw_mfYe7kA9I2YoFf1XH4QXgNCG8DrOw",
+      authDomain: "editquik-3a18e.firebaseapp.com",
+      messagingSenderId: "1037613332612"
+    };
+    if (window.firebase && !firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+
+    async function startGoogleLogin() {
+      if (!window.firebase?.auth) return toast('Firebase Auth SDK loading, please try again');
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.addScope('https://www.googleapis.com/auth/drive');
+        provider.setCustomParameters({ prompt: 'consent' });
+        const result = await firebase.auth().signInWithPopup(provider);
+        const token = result?.credential?.accessToken;
+        if (!token) return toast('Signed in, but no Drive access token was returned');
+        gdState.token = token;
+        sessionStorage.setItem('editquik_gd_token', gdState.token);
+        const u = result.user;
+        gdState.user = {
+          name: u?.displayName || 'Google User',
+          given_name: (u?.displayName || '').split(' ')[0] || 'Google',
+          email: u?.email || '',
+          picture: u?.photoURL || '',
+        };
+        sessionStorage.setItem('editquik_gd_user', JSON.stringify(gdState.user));
+        updateGoogleAuthUI();
+        await ensureEditQuikDriveTree();
+      } catch (err) {
+        if (err?.code === 'auth/operation-not-allowed') {
+          toast('Enable Google Sign-In in Firebase Console → Authentication → Sign-in method');
+        } else {
+          toast(`Google sign-in: ${err?.message || 'cancelled'}`);
+        }
       }
-      if (!window.google?.accounts?.oauth2) return toast('Google Sign-In script loading, try again in 1s');
-      const client = google.accounts.oauth2.initTokenClient({
-        client_id: cid,
-        scope: 'https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email',
-        callback: async (resp) => {
-          if (!resp?.access_token) return toast('Google sign-in cancelled');
-          gdState.token = resp.access_token;
-          sessionStorage.setItem('editquik_gd_token', gdState.token);
-          const profile = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-            headers: { Authorization: `Bearer ${gdState.token}` },
-          }).then((r) => r.json()).catch(() => ({ name: 'Google User' }));
-          gdState.user = profile;
-          sessionStorage.setItem('editquik_gd_user', JSON.stringify(profile));
-          updateGoogleAuthUI();
-          await ensureEditQuikDriveTree();
-        },
-      });
-      client.requestAccessToken({ prompt: 'consent' });
     }
 
     async function loadDriveFolder(folderKeyOrId) {

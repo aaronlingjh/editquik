@@ -231,12 +231,43 @@
       width: 48px; height: 23px; background: var(--bg-input); border: 1px solid var(--border); color: var(--text);
       padding: 0 4px; border-radius: 4px; font-size: 10.5px; text-align: center; font-variant-numeric: tabular-nums;
     }
-    .rst-btn, .kf-btn {
-      width: 19px; height: 19px; background: transparent; border: none; color: var(--text-dim);
-      cursor: pointer; font-size: 11px; display: inline-flex; align-items: center; justify-content: center;
+    .rst-btn, .kf-btn, .kf-nav {
+      width: 17px; height: 19px; background: transparent; border: none; color: var(--text-dim);
+      cursor: pointer; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; padding: 0;
     }
-    .rst-btn:hover, .kf-btn:hover { color: var(--teal); }
-    .kf-btn.on { color: var(--gold); }
+    .rst-btn:hover, .kf-btn:hover, .kf-nav:hover { color: var(--teal); }
+    .kf-btn.on { color: #00dae4; text-shadow: 0 0 6px rgba(0,218,228,0.6); }
+    .kf-grp { display: inline-flex; align-items: center; gap: 0; flex-shrink: 0; }
+    .kf-nav { width: 12px; font-size: 10px; opacity: 0.65; }
+    .kf-nav:hover { opacity: 1; }
+    .xf-layer { position: absolute; inset: 0; pointer-events: none; z-index: 18; overflow: hidden; }
+    .xf-box {
+      position: absolute; border: 1.5px solid #ffffff; box-shadow: 0 0 0 1px rgba(0,0,0,0.45);
+      pointer-events: auto; cursor: move; transform-origin: center center; box-sizing: border-box;
+    }
+    .xf-hdl {
+      position: absolute; width: 11px; height: 11px; border-radius: 50%;
+      background: #ffffff; border: 1.5px solid #111318; box-shadow: 0 1px 4px rgba(0,0,0,0.6);
+      transform: translate(-50%, -50%); pointer-events: auto; z-index: 3;
+    }
+    .xf-hdl.tl { left: 0; top: 0; cursor: nwse-resize; }
+    .xf-hdl.tr { left: 100%; top: 0; cursor: nesw-resize; }
+    .xf-hdl.bl { left: 0; top: 100%; cursor: nesw-resize; }
+    .xf-hdl.br { left: 100%; top: 100%; cursor: nwse-resize; }
+    .xf-del {
+      position: absolute; left: 0; top: 0; width: 18px; height: 18px; border-radius: 50%;
+      background: #e4e4e7; color: #111318; border: 1px solid #111318;
+      transform: translate(-50%, -50%); display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 800; cursor: pointer; z-index: 4; box-shadow: 0 2px 6px rgba(0,0,0,0.55);
+    }
+    .xf-del:hover { background: #ef4444; color: #fff; }
+    .xf-rot {
+      position: absolute; left: 50%; top: calc(100% + 22px); width: 22px; height: 22px; border-radius: 50%;
+      background: #ffffff; color: #111318; border: 1.5px solid #111318;
+      transform: translate(-50%, -50%); display: inline-flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; cursor: grab; z-index: 4; box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+    }
+    .xf-rot:active { cursor: grabbing; background: var(--teal); }
     .toggle-switch { width: 30px; height: 16px; border-radius: 99px; background: var(--teal); position: relative; cursor: pointer; border: none; flex-shrink: 0; }
     .toggle-switch::after { content: ''; position: absolute; top: 2px; right: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
     .toggle-switch.off { background: #32323c; }
@@ -322,9 +353,12 @@
     .clip-badge { background: rgba(255,255,255,0.15); padding: 0 4px; border-radius: 3px; font-size: 9px; }
     .clip-wave { width: 100%; height: 22px; display: block; pointer-events: none; background: rgba(0,0,0,0.28); }
     .clip-kf {
-      position: absolute; top: 20px; width: 9px; height: 9px; background: var(--gold); border: 1px solid #fff;
-      transform: translateX(-4.5px) rotate(45deg); z-index: 5; pointer-events: none;
+      position: absolute; top: 50%; width: 10px; height: 10px; background: #ffffff; border: 1.5px solid #0e1015;
+      transform: translate(-50%, -50%) rotate(45deg); z-index: 6; pointer-events: auto; cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.65); transition: transform 0.1s, background 0.1s;
     }
+    .clip-kf:hover { transform: translate(-50%, -50%) rotate(45deg) scale(1.22); }
+    .clip-kf.active { background: #00dae4; border-color: #05161a; box-shadow: 0 0 6px rgba(0,218,228,0.85); }
     .c-hdl { position: absolute; top: 0; bottom: 0; width: 6px; cursor: ew-resize; background: rgba(255,255,255,0.25); opacity: 0; z-index: 3; }
     .clip:hover .c-hdl, .clip.selected .c-hdl { opacity: 1; }
     .c-hdl.l { left: 0; } .c-hdl.r { right: 0; }
@@ -664,6 +698,11 @@
             </h2>
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button id="btnOpenInDrive" class="btn-ui" title="Open in Google Drive" style="height:28px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--teal);"><polygon points="12 3 21 19 3 19"/><line x1="7.5" y1="11" x2="16.5" y2="11"/></svg>
+              <span>Google Drive</span>
+              <span style="font-size:10px;opacity:0.7;">↗</span>
+            </button>
             <button id="btnHdRefresh" class="btn-ui" title="Refresh Drive" style="height:28px;padding:0 10px;">↻ Refresh</button>
           </div>
         </div>
@@ -747,7 +786,13 @@
 
     <section class="center-player">
       <div class="player-head">
-        <span style="font-weight:500;">Player</span>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;">
+          <span style="font-weight:500;white-space:nowrap;">Player</span>
+          <span id="playerPreviewBadge" class="hidden" style="display:inline-flex;align-items:center;gap:6px;font-size:10.5px;color:var(--teal);background:rgba(0,218,228,0.1);border:1px solid rgba(0,218,228,0.28);border-radius:6px;padding:1px 7px;max-width:260px;overflow:hidden;">
+            <span id="playerPreviewName" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+            <button id="btnClosePlayerPreview" title="Close Preview" style="background:none;border:none;color:var(--teal);cursor:pointer;font-size:11px;padding:0;line-height:1;">✕</button>
+          </span>
+        </div>
         <span id="aiLiveBadge" class="hidden" style="color:var(--teal);font-weight:600;"><span id="aiLiveMsg">AI Operating...</span></span>
         <div style="display:flex;align-items:center;gap:6px;">
           <button id="monZoomBadge" class="btn-ui" style="height:21px;padding:0 6px;font-size:10px;" title="Scroll over monitor to zoom · Click to reset 100%">100%</button>
@@ -761,6 +806,7 @@
         <div class="ruler-y" id="rulerY" title="Drag right to add Vertical Guide Line"></div>
         <div class="guide-layer" id="guideLayer"></div>
         <canvas id="previewCanvas" width="720" height="1280" title="Drag selected clip directly on canvas (Scroll to zoom)"></canvas>
+        <div class="xf-layer" id="xfLayer"></div>
       </div>
       <div id="oscWrap" class="osc-wrap hidden">
         <div class="osc-box"><canvas id="oscParade" width="240" height="96"></canvas></div>
@@ -1166,7 +1212,7 @@
         <button id="btnCloseGd" class="btn-ui">✕</button>
       </div>
       <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;align-items:center;">
-        <button class="btn-ui gd-qtab" data-gd="input" style="height:26px;font-size:10.5px;">📁 EditQuik / Input</button>
+        <button class="btn-ui gd-qtab" data-gd="input" style="height:26px;font-size:10.5px;">📁 EditQuik / Import</button>
         <button class="btn-ui gd-qtab" data-gd="ref" style="height:26px;font-size:10.5px;">🎬 EditQuik / Reference</button>
         <button class="btn-ui gd-qtab" data-gd="output" style="height:26px;font-size:10.5px;">📤 EditQuik / Output</button>
         <button class="btn-ui gd-qtab" data-gd="root" style="height:26px;font-size:10.5px;">☁ My Drive</button>
@@ -1664,6 +1710,33 @@
       canvas.width = m[0]; canvas.height = m[1];
       document.getElementById('dimsBadge').textContent = `${m[0]}×${m[1]} · ${state.fps}fps`;
       renderFrame(); renderMonitorRulers(); renderGuides();
+      if (typeof syncMonitorPreviewRect === 'function') requestAnimationFrame(syncMonitorPreviewRect);
+      if (typeof renderTransformOverlay === 'function') requestAnimationFrame(renderTransformOverlay);
+    }
+
+    function upsertKeyframeValue(c, prop, val) {
+      if (!c) return;
+      c[prop] = val;
+      if (c.keyframes && c.keyframes.length > 0) {
+        const localT = Number(Math.max(0, Math.min(c.duration, state.playhead - c.startTime)).toFixed(2));
+        const existing = c.keyframes.find((k) => Math.abs(k.time - localT) < 0.08);
+        if (existing) {
+          existing[prop] = val;
+        } else {
+          const cur = evalKeyframes(c, localT);
+          c.keyframes.push({
+            time: localT,
+            scale: cur.scale,
+            x: cur.x,
+            y: cur.y,
+            rotate: cur.rotate,
+            opacity: cur.opacity,
+            [prop]: val,
+          });
+          c.keyframes.sort((a, b) => a.time - b.time);
+          renderTimeline();
+        }
+      }
     }
 
     // Keyframe Interpolation Helper
@@ -1898,7 +1971,139 @@
       document.getElementById('tcEnd').textContent = fmtTC(total);
       const ph = document.getElementById('playhead');
       if (ph) ph.style.left = `${V1_OFFSET + state.playhead * state.pxPerSec}px`;
+      renderTransformOverlay();
     }
+
+    function renderTransformOverlay() {
+      const layer = document.getElementById('xfLayer');
+      const stage = document.getElementById('playerStage');
+      if (!layer || !stage || !canvas) return;
+      if (document.getElementById('monitorMediaPreview') || state.isPlaying) { layer.innerHTML = ''; return; }
+      const c = state.clips.find((x) => x.id === state.selectedId);
+      if (!c || c.type === 'audio' || c.disabled || state.playhead < c.startTime || state.playhead >= c.startTime + c.duration) {
+        layer.innerHTML = ''; return;
+      }
+      const sr = stage.getBoundingClientRect();
+      const cr = canvas.getBoundingClientRect();
+      if (!cr.width || !cr.height) { layer.innerHTML = ''; return; }
+
+      const w = canvas.width, h = canvas.height;
+      const localT = state.playhead - c.startTime;
+      const kf = evalKeyframes(c, localT);
+      let cx, cy, dw, dh;
+      if (c.type === 'text') {
+        const fs = c.fontSize || 42;
+        const sx = c.uniformScale === false ? ((c.scaleX ?? kf.scale) / 100) : (kf.scale / 100);
+        const sy = c.uniformScale === false ? ((c.scaleY ?? kf.scale) / 100) : (kf.scale / 100);
+        cx = w / 2 + (kf.x || 0);
+        cy = ((kf.y ?? 75) / 100) * h;
+        dw = Math.max(140, (c.text || 'Text').length * fs * 0.62 + 32) * sx;
+        dh = (fs + 20) * sy;
+      } else {
+        const e = getEl(c);
+        const nw = e ? (e.type === 'video' ? (e.el.videoWidth || w) : (e.el.naturalWidth || w)) : w;
+        const nh = e ? (e.type === 'video' ? (e.el.videoHeight || h) : (e.el.naturalHeight || h)) : h;
+        const fit = Math.min(w / nw, h / nh);
+        const sx = c.uniformScale === false ? ((c.scaleX ?? kf.scale) / 100) : (kf.scale / 100);
+        const sy = c.uniformScale === false ? ((c.scaleY ?? kf.scale) / 100) : (kf.scale / 100);
+        dw = nw * fit * sx;
+        dh = nh * fit * sy;
+        cx = w / 2 + (kf.x || 0);
+        cy = h / 2 + (kf.y || 0);
+      }
+
+      const scaleX = cr.width / w, scaleY = cr.height / h;
+      const boxW = Math.max(24, dw * scaleX);
+      const boxH = Math.max(24, dh * scaleY);
+      const boxCx = (cr.left - sr.left) + cx * scaleX;
+      const boxCy = (cr.top - sr.top) + cy * scaleY;
+
+      layer.innerHTML = `
+        <div class="xf-box" id="xfBox" style="left:${boxCx - boxW / 2}px;top:${boxCy - boxH / 2}px;width:${boxW}px;height:${boxH}px;transform:rotate(${kf.rotate || 0}deg);">
+          <button class="xf-del" id="xfDel" title="Delete clip">×</button>
+          <div class="xf-hdl tr" data-corner="tr" title="Drag to scale"></div>
+          <div class="xf-hdl bl" data-corner="bl" title="Drag to scale"></div>
+          <div class="xf-hdl br" data-corner="br" title="Drag to scale"></div>
+          <div class="xf-rot" id="xfRot" title="Drag to rotate">↻</div>
+        </div>
+      `;
+
+      const box = layer.querySelector('#xfBox');
+      layer.querySelector('#xfDel').onmousedown = (e) => e.stopPropagation();
+      layer.querySelector('#xfDel').onclick = (e) => {
+        e.stopPropagation();
+        document.getElementById('btnDel')?.click();
+      };
+
+      // Drag box body to move position (X, Y) inside/outside aspect frame
+      box.onmousedown = (e) => {
+        if (e.target.closest('.xf-hdl') || e.target.closest('.xf-rot') || e.target.closest('.xf-del')) return;
+        e.preventDefault(); e.stopPropagation();
+        const startX = e.clientX, startY = e.clientY;
+        const origX = kf.x || 0, origY = kf.y || (c.type === 'text' ? 75 : 0);
+        let moved = false;
+        const onMove = (ev) => {
+          if (!moved) { pushH(); moved = true; }
+          let nx = Math.round(origX + (ev.clientX - startX) / scaleX);
+          let ny = c.type === 'text'
+            ? Math.max(5, Math.min(95, Math.round(origY + ((ev.clientY - startY) / cr.height) * 100)))
+            : Math.round(origY + (ev.clientY - startY) / scaleY);
+          if (Math.abs(nx) < 10) nx = 0;
+          if (c.type !== 'text' && Math.abs(ny) < 10) ny = 0;
+          upsertKeyframeValue(c, 'x', nx);
+          upsertKeyframeValue(c, 'y', ny);
+          renderFrame(); renderInspector();
+        };
+        const onUp = () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); if (moved) saveProject(); };
+        window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp);
+      };
+
+      // Drag any corner handle to scale proportionally
+      layer.querySelectorAll('.xf-hdl').forEach((hdl) => {
+        hdl.onmousedown = (e) => {
+          e.preventDefault(); e.stopPropagation();
+          const cScreenX = sr.left + boxCx, cScreenY = sr.top + boxCy;
+          const startDist = Math.max(12, Math.hypot(e.clientX - cScreenX, e.clientY - cScreenY));
+          const origScale = kf.scale ?? 100;
+          let moved = false;
+          const onMove = (ev) => {
+            if (!moved) { pushH(); moved = true; }
+            const dist = Math.max(8, Math.hypot(ev.clientX - cScreenX, ev.clientY - cScreenY));
+            let ns = Math.max(10, Math.min(400, Math.round(origScale * (dist / startDist))));
+            if (Math.abs(ns - 100) <= 3) ns = 100;
+            upsertKeyframeValue(c, 'scale', ns);
+            renderFrame(); renderInspector();
+          };
+          const onUp = () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); if (moved) saveProject(); };
+          window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp);
+        };
+      });
+
+      // Drag bottom rotate handle to rotate clip
+      layer.querySelector('#xfRot').onmousedown = (e) => {
+        e.preventDefault(); e.stopPropagation();
+        const cScreenX = sr.left + boxCx, cScreenY = sr.top + boxCy;
+        const startAngle = Math.atan2(e.clientY - cScreenY, e.clientX - cScreenX);
+        const origRot = kf.rotate || 0;
+        let moved = false;
+        const onMove = (ev) => {
+          if (!moved) { pushH(); moved = true; }
+          const ang = Math.atan2(ev.clientY - cScreenY, ev.clientX - cScreenX);
+          let nr = Math.round(origRot + ((ang - startAngle) * 180) / Math.PI);
+          while (nr > 180) nr -= 360;
+          while (nr < -180) nr += 360;
+          for (const snap of [0, 90, -90, 180, -180]) if (Math.abs(nr - snap) <= 3) { nr = snap; break; }
+          upsertKeyframeValue(c, 'rotate', nr);
+          renderFrame(); renderInspector();
+        };
+        const onUp = () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); if (moved) saveProject(); };
+        window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp);
+      };
+    }
+    window.addEventListener('resize', () => {
+      if (typeof syncMonitorPreviewRect === 'function') syncMonitorPreviewRect();
+      renderTransformOverlay();
+    });
 
     canvas.onmousedown = (e) => {
       const sel = state.clips.find((c)=>c.id===state.selectedId); if (!sel) return;
@@ -2036,12 +2241,18 @@
         dz.textContent = pos === 'above' ? 'Drag clip or media here → V2' : 'Drag audio here → A1';
         dz.ondragover = (e) => { e.preventDefault(); dz.classList.add('drag-over'); };
         dz.ondragleave = () => dz.classList.remove('drag-over');
-        dz.ondrop = (e) => {
+        dz.ondrop = async (e) => {
           e.preventDefault(); dz.classList.remove('drag-over');
           const raw = e.dataTransfer.getData('application/json'); if (!raw) return;
           const payload = JSON.parse(raw);
-          const list = Array.isArray(payload.multi) ? payload.multi : [payload];
           let dropT = Math.max(0, Number(((e.clientX - tlCanvas.getBoundingClientRect().left - V1_OFFSET)/state.pxPerSec).toFixed(2)));
+          let list = Array.isArray(payload.multi) ? payload.multi : [payload];
+          if (payload.driveFile) {
+            toast(`Downloading "${payload.driveFile.name}" from Google Drive...`);
+            const it = await fetchDriveMediaItem(payload.driveFile);
+            if (!state.inputMedia.some((x) => x.id === it.id)) state.inputMedia.unshift(it);
+            list = [it];
+          }
           const first = list[0];
           const trk = pos === 'above'
             ? (first.type === 'text' ? nextTrackName('T', 'text') : nextTrackName('V', 'video'))
@@ -2082,12 +2293,18 @@
         }
         lane.ondragover = (e) => { e.preventDefault(); lane.classList.add('drag-over'); };
         lane.ondragleave = () => lane.classList.remove('drag-over');
-        lane.ondrop = (e) => {
+        lane.ondrop = async (e) => {
           e.preventDefault(); lane.classList.remove('drag-over');
           const raw = e.dataTransfer.getData('application/json'); if (!raw) return;
           const payload = JSON.parse(raw);
-          const list = Array.isArray(payload.multi) ? payload.multi : [payload];
           let dropT = Math.max(0, Number(((e.clientX - tlCanvas.getBoundingClientRect().left - V1_OFFSET)/state.pxPerSec).toFixed(2)));
+          let list = Array.isArray(payload.multi) ? payload.multi : [payload];
+          if (payload.driveFile) {
+            toast(`Downloading "${payload.driveFile.name}" from Google Drive...`);
+            const it = await fetchDriveMediaItem(payload.driveFile);
+            if (!state.inputMedia.some((x) => x.id === it.id)) state.inputMedia.unshift(it);
+            list = [it];
+          }
           list.forEach((it) => { addClip(it, trk, dropT); dropT = Number((dropT + (it.duration || 4)).toFixed(2)); });
         };
         tlCanvas.appendChild(lane);
@@ -2116,8 +2333,25 @@
         const spd = (c.speed && c.speed !== 1) ? `<span class="clip-badge">⚡ ${c.speed}x</span>` : '';
         const durTxt = `<span class="clip-badge">${fmtTC(c.duration)}</span>`;
         const showWave = c.type === 'video' || c.type === 'audio' || c.track === 'V1';
-        const kfHtml = (c.keyframes || []).map((k) => `<div class="clip-kf" style="left:${k.time * state.pxPerSec}px" title="Keyframe @ ${k.time}s"></div>`).join('');
+        const curLocalT = state.playhead - c.startTime;
+        const kfHtml = (c.keyframes || []).map((k, ki) => {
+          const isAct = Math.abs(k.time - curLocalT) < 0.08;
+          return `<div class="clip-kf ${isAct ? 'active' : ''}" data-kfi="${ki}" style="left:${k.time * state.pxPerSec}px" title="Keyframe @ ${k.time.toFixed(2)}s (Click to jump)"></div>`;
+        }).join('');
         el.innerHTML = `<div class="c-hdl l"></div><div class="clip-hdr">${spd}<span style="overflow:hidden;text-overflow:ellipsis;">${c.track.startsWith('T')?'𝐓 '+(c.text||c.name):c.name}</span>${durTxt}</div>${kfHtml}${showWave?'<canvas class="clip-wave"></canvas>':''}<div class="c-hdl r"></div>`;
+
+        el.querySelectorAll('.clip-kf').forEach((kd) => {
+          kd.onmousedown = (ev) => { ev.stopPropagation(); };
+          kd.onclick = (ev) => {
+            ev.stopPropagation();
+            const k = (c.keyframes || [])[Number(kd.dataset.kfi)];
+            if (!k) return;
+            state.selectedId = c.id;
+            state.playhead = Number((c.startTime + k.time).toFixed(2));
+            syncMediaPlayback();
+            renderAll();
+          };
+        });
 
         if (showWave) {
           const wCvs = el.querySelector('.clip-wave');
@@ -2376,7 +2610,17 @@
       const mime = f.mimeType || blob.type || '';
       const type = mime.startsWith('image/') ? 'image' : mime.startsWith('audio/') ? 'audio' : 'video';
       const url = URL.createObjectURL(blob);
-      const it = { id: `gd_${f.id}`, driveId: f.id, name: f.name, type, url, duration: type === 'image' ? Number(localStorage.getItem('editquik_img_dur') || 5) : 8, fps: 30, cloud: true };
+      let dur = type === 'image' ? Number(localStorage.getItem('editquik_img_dur') || 5) : 8;
+      if (type === 'video' || type === 'audio') {
+        dur = await new Promise((resolve) => {
+          const el = document.createElement(type);
+          el.preload = 'metadata'; el.src = url;
+          el.onloadedmetadata = () => resolve(Math.max(1, Number((el.duration || 8).toFixed(2))));
+          el.onerror = () => resolve(8);
+          setTimeout(() => resolve(8), 2500);
+        });
+      }
+      const it = { id: `gd_${f.id}`, driveId: f.id, name: f.name, type, url, duration: dur, fps: 30, cloud: true };
       inlineDriveBlobCache[f.id] = it;
       return it;
     }
@@ -2449,12 +2693,15 @@
 
       files.forEach((f) => {
         const isDir = f.mimeType === 'application/vnd.google-apps.folder';
+        const fType = (f.mimeType || '').startsWith('audio/') ? 'audio' : (f.mimeType || '').startsWith('image/') ? 'image' : 'video';
         if (target === 'aud') {
           const row = document.createElement('div'); row.className = 'sfx-row';
           if (isDir) {
             row.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;cursor:pointer;">📁 ${f.name}</span><span style="font-size:10px;color:var(--text-dim);">Open ›</span>`;
             row.onclick = () => { stack.push({ id: f.id, name: f.name }); renderInlineDriveInPanel(hostEl, target); };
           } else {
+            row.draggable = true;
+            row.ondragstart = (e) => e.dataTransfer.setData('application/json', JSON.stringify({ driveFile: { id: f.id, name: f.name, mimeType: f.mimeType }, type: 'audio' }));
             row.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">🎵 ${f.name}</span><div style="display:flex;gap:4px;"><button class="btn-ui p-btn">▶</button><button class="btn-export a-btn" style="height:24px;padding:0 8px;">+</button></div>`;
             row.querySelector('.p-btn').onclick = async (e) => {
               e.stopPropagation();
@@ -2476,6 +2723,10 @@
         }
 
         const d = document.createElement('div'); d.className = 'm-card';
+        if (!isDir) {
+          d.draggable = true;
+          d.ondragstart = (e) => e.dataTransfer.setData('application/json', JSON.stringify({ driveFile: { id: f.id, name: f.name, mimeType: f.mimeType }, type: fType }));
+        }
         if (target === 'ref' && !isDir && state.activeRef === f.name) d.style.borderColor = 'var(--teal)';
         const thumb = isDir
           ? `<span style="font-size:26px;">📁</span>`
@@ -2559,7 +2810,7 @@
       if (state.subTab === 'input') {
         const selCnt = state.selectedMediaIds.length;
         const isDrive = !!inlineDriveMode.input;
-        aa.innerHTML = `<div class="asset-top-row"><label class="btn-ui" style="color:var(--teal);">+ Import<input id="inUp" type="file" multiple accept="video/*,image/*,audio/*" hidden/></label><button id="btnGdInput" class="btn-ui ${isDrive?'active':''}" style="font-size:10.5px;color:#60a5fa;${isDrive?'border-color:var(--teal);background:rgba(0,218,228,0.12);':''}">☁ Google Drive</button>${isDrive?'':`<button id="btnAddSel" class="btn-ui" style="font-size:10px;">+ Track (${selCnt})</button><button id="btnSelAll" class="btn-ui" style="font-size:10px;">All</button>`}</div><div id="inBody"></div>`;
+        aa.innerHTML = `<div class="asset-top-row"><label class="btn-ui" style="color:var(--teal);">+ Upload<input id="inUp" type="file" multiple accept="video/*,image/*,audio/*" hidden/></label><button id="btnGdInput" class="btn-ui ${isDrive?'active':''}" style="font-size:10.5px;color:#60a5fa;${isDrive?'border-color:var(--teal);background:rgba(0,218,228,0.12);':''}">☁ Google Drive</button>${isDrive?'':`<button id="btnAddSel" class="btn-ui" style="font-size:10px;">+ Track (${selCnt})</button><button id="btnSelAll" class="btn-ui" style="font-size:10px;">All</button>`}</div><div id="inBody"></div>`;
         aa.querySelector('#inUp').onchange = (e) => { inlineDriveMode.input = false; handleFiles(e.target.files, 'input'); };
         aa.querySelector('#btnGdInput').onclick = () => { inlineDriveMode.input = !inlineDriveMode.input; renderLeft(); };
         const body = aa.querySelector('#inBody');
@@ -2862,31 +3113,73 @@
       const localT = Number(Math.max(0, Math.min(c.duration, state.playhead - c.startTime)).toFixed(2));
       c.keyframes = c.keyframes || [];
       const idx = c.keyframes.findIndex((k) => Math.abs(k.time - localT) < 0.08);
-      if (idx >= 0) { c.keyframes.splice(idx, 1); toast(`Removed Keyframe @ ${localT}s`); }
-      else {
-        c.keyframes.push({ time: localT, scale: c.scale ?? 100, x: c.x || 0, y: c.y || 0, rotate: c.rotate || 0, opacity: c.opacity ?? 100 });
+      if (idx >= 0) {
+        c.keyframes.splice(idx, 1);
+        toast(`Removed Keyframe @ ${localT}s`);
+      } else {
+        const cur = evalKeyframes(c, localT);
+        c.keyframes.push({
+          time: localT,
+          scale: Math.round(cur.scale),
+          x: Math.round(cur.x),
+          y: Math.round(cur.y),
+          rotate: Math.round(cur.rotate),
+          opacity: Math.round(cur.opacity),
+        });
+        c.keyframes.sort((a, b) => a.time - b.time);
         toast(`Added Keyframe ◆ @ ${localT}s`);
       }
-      renderTimeline(); renderInspector();
+      renderTimeline(); renderInspector(); renderFrame(); saveProject();
     }
 
-    function makeSlider(lbl, val, min, max, step, unit, def, onChg, clipForKf = null) {
+    function jumpKeyframe(c, dir) {
+      const kfs = (c.keyframes || []).slice().sort((a, b) => a.time - b.time);
+      if (!kfs.length) return toast('No keyframes on this clip yet');
+      const localT = state.playhead - c.startTime;
+      let target = null;
+      if (dir < 0) {
+        for (let i = kfs.length - 1; i >= 0; i--) if (kfs[i].time < localT - 0.06) { target = kfs[i]; break; }
+      } else {
+        for (let i = 0; i < kfs.length; i++) if (kfs[i].time > localT + 0.06) { target = kfs[i]; break; }
+      }
+      if (!target) return;
+      state.playhead = Number((c.startTime + target.time).toFixed(2));
+      syncMediaPlayback();
+      renderAll();
+    }
+
+    function makeSlider(lbl, val, min, max, step, unit, def, onChg, clipForKf = null, kfProp = null) {
       const d = document.createElement('div'); d.className = 'prop-line';
+      let dispVal = val;
+      if (clipForKf && kfProp) {
+        const localT = Math.max(0, Math.min(clipForKf.duration, state.playhead - clipForKf.startTime));
+        const ev = evalKeyframes(clipForKf, localT);
+        if (typeof ev[kfProp] === 'number' && !isNaN(ev[kfProp])) dispVal = Math.round(ev[kfProp]);
+      }
       const hasKf = clipForKf && (clipForKf.keyframes || []).some((k) => Math.abs(k.time - (state.playhead - clipForKf.startTime)) < 0.08);
-      const kfBtn = clipForKf ? `<button class="kf-btn ${hasKf?'on':''}" title="Add/Remove Keyframe at Playhead">◇</button>` : '';
-      d.innerHTML = `<span class="prop-lbl">${lbl}</span><input type="range" class="prop-rng" min="${min}" max="${max}" step="${step}" value="${val}" title="Double-click to reset to ${def}${unit}"/><input class="prop-num" value="${val}${unit}"/><button class="rst-btn" title="Reset to ${def}${unit}">↺</button>${kfBtn}`;
+      const kfBtn = clipForKf
+        ? `<span class="kf-grp"><button class="kf-nav kf-prev" title="Previous Keyframe">‹</button><button class="kf-btn ${hasKf?'on':''}" title="${hasKf?'Remove Keyframe':'Add Keyframe'} at Playhead">${hasKf?'◆':'◇'}</button><button class="kf-nav kf-next" title="Next Keyframe">›</button></span>`
+        : '';
+      d.innerHTML = `<span class="prop-lbl">${lbl}</span><input type="range" class="prop-rng" min="${min}" max="${max}" step="${step}" value="${dispVal}" title="Double-click to reset to ${def}${unit}"/><input class="prop-num" value="${dispVal}${unit}"/><button class="rst-btn" title="Reset to ${def}${unit}">↺</button>${kfBtn}`;
       const r = d.querySelector('input[type="range"]'), n = d.querySelector('.prop-num'), rst = d.querySelector('.rst-btn');
       const snapThr = Math.max(step * 1.5, (max - min) * 0.035);
       const set = (v, allowSnap = false) => {
         v = Number(v);
         if (allowSnap && Math.abs(v - def) <= snapThr) v = def;
-        r.value = v; n.value = v + unit; onChg(v); renderFrame();
+        r.value = v; n.value = v + unit;
+        if (clipForKf && kfProp) upsertKeyframeValue(clipForKf, kfProp, v);
+        else onChg(v);
+        renderFrame();
       };
       r.oninput = () => set(r.value, true);
       r.ondblclick = () => { pushH(); set(def, false); };
       n.onchange = () => set(isNaN(parseFloat(n.value)) ? def : parseFloat(n.value), false);
       rst.onclick = () => { pushH(); set(def, false); };
-      if (clipForKf) d.querySelector('.kf-btn').onclick = () => toggleKeyframe(clipForKf);
+      if (clipForKf) {
+        d.querySelector('.kf-btn').onclick = () => toggleKeyframe(clipForKf);
+        d.querySelector('.kf-prev').onclick = () => jumpKeyframe(clipForKf, -1);
+        d.querySelector('.kf-next').onclick = () => jumpKeyframe(clipForKf, 1);
+      }
       return d;
     }
 
@@ -2928,18 +3221,18 @@
             trH.querySelector('#tUni').onclick = () => { c.uniformScale = c.uniformScale===false; if(c.uniformScale===false){c.scaleX=c.scaleX??c.scale;c.scaleY=c.scaleY??c.scale;} renderInspector(); renderFrame(); };
             body.appendChild(trH);
             if (c.uniformScale !== false) {
-              body.appendChild(makeSlider('Scale', c.scale, 10, 300, 1, '%', 100, (v)=>c.scale=v, c));
+              body.appendChild(makeSlider('Scale', c.scale, 10, 300, 1, '%', 100, (v)=>c.scale=v, c, 'scale'));
             } else {
               body.appendChild(makeSlider('Scale X', c.scaleX??c.scale, 10, 300, 1, '%', 100, (v)=>c.scaleX=v));
               body.appendChild(makeSlider('Scale Y', c.scaleY??c.scale, 10, 300, 1, '%', 100, (v)=>c.scaleY=v));
             }
-            body.appendChild(makeSlider('Position X', c.x, -600, 600, 5, 'px', 0, (v)=>c.x=v, c));
-            body.appendChild(makeSlider('Position Y', c.y, 5, 95, 1, '%', 75, (v)=>c.y=v, c));
-            body.appendChild(makeSlider('Plane / Opacity', c.opacity??100, 0, 100, 1, '%', 100, (v)=>c.opacity=v, c));
-            body.appendChild(makeSlider('Rotation', c.rotate||0, -180, 180, 1, '°', 0, (v)=>c.rotate=v, c));
+            body.appendChild(makeSlider('Position X', c.x, -600, 600, 5, 'px', 0, (v)=>c.x=v, c, 'x'));
+            body.appendChild(makeSlider('Position Y', c.y, 5, 95, 1, '%', 75, (v)=>c.y=v, c, 'y'));
+            body.appendChild(makeSlider('Plane / Opacity', c.opacity??100, 0, 100, 1, '%', 100, (v)=>c.opacity=v, c, 'opacity'));
+            body.appendChild(makeSlider('Rotation', c.rotate||0, -180, 180, 1, '°', 0, (v)=>c.rotate=v, c, 'rotate'));
             const al = document.createElement('div'); al.style.cssText = 'display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:4px;';
             al.innerHTML = [['L','Align Left'],['C','Align Center'],['R','Align Right'],['T','Align Top'],['M','Align Middle'],['B','Align Bottom']].map(([s,t])=>`<button class="btn-ui" style="padding:0;font-size:10px;" title="${t}">${s}</button>`).join('');
-            const fns = [()=>c.x=-180,()=>c.x=0,()=>c.x=180,()=>c.y=15,()=>c.y=50,()=>c.y=85];
+            const fns = [()=>upsertKeyframeValue(c,'x',-180),()=>upsertKeyframeValue(c,'x',0),()=>upsertKeyframeValue(c,'x',180),()=>upsertKeyframeValue(c,'y',15),()=>upsertKeyframeValue(c,'y',50),()=>upsertKeyframeValue(c,'y',85)];
             al.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{ fns[i](); renderFrame(); renderInspector(); });
             body.appendChild(al);
           } else if (state.inspSub === 'tpl') {
@@ -2971,21 +3264,32 @@
         if (!subs.some((s)=>s[0]===state.inspSub)) state.inspSub = 'basic';
         subs.forEach(([id, lbl]) => { const b = document.createElement('button'); b.className = `sub-pill ${state.inspSub===id?'active':''}`; b.textContent = lbl; b.onclick = () => { state.inspSub = id; renderInspector(); }; pillsEl.appendChild(b); });
         if (state.inspSub === 'basic') {
-          body.innerHTML = `<div class="sec-head"><span>Transform (◇ Keyframe)</span><button class="btn-ui" id="btnAddKfTop" style="height:22px;padding:0 7px;font-size:10.5px;">◆ Keyframe</button></div>`;
+          const hasKfNow = (c.keyframes || []).some((k) => Math.abs(k.time - (state.playhead - c.startTime)) < 0.08);
+          body.innerHTML = `<div class="sec-head"><span>Transform</span><div style="display:flex;align-items:center;gap:4px;"><button class="rst-btn" id="btnRstXfAll" title="Reset Transform">↺</button><span class="kf-grp"><button class="kf-nav" id="btnKfPrevTop" title="Previous Keyframe">‹</button><button class="kf-btn ${hasKfNow?'on':''}" id="btnAddKfTop" title="${hasKfNow?'Remove Keyframe':'Add Keyframe'}">${hasKfNow?'◆':'◇'}</button><button class="kf-nav" id="btnKfNextTop" title="Next Keyframe">›</button></span></div></div>`;
           body.querySelector('#btnAddKfTop').onclick = () => toggleKeyframe(c);
+          body.querySelector('#btnKfPrevTop').onclick = () => jumpKeyframe(c, -1);
+          body.querySelector('#btnKfNextTop').onclick = () => jumpKeyframe(c, 1);
+          body.querySelector('#btnRstXfAll').onclick = () => {
+            pushH();
+            upsertKeyframeValue(c, 'scale', 100);
+            upsertKeyframeValue(c, 'x', 0);
+            upsertKeyframeValue(c, 'y', 0);
+            upsertKeyframeValue(c, 'rotate', 0);
+            renderFrame(); renderInspector();
+          };
           if (c.uniformScale !== false) {
-            body.appendChild(makeSlider('Scale', c.scale, 10, 300, 1, '%', 100, (v)=>c.scale=v, c));
+            body.appendChild(makeSlider('Scale', c.scale, 10, 400, 1, '%', 100, (v)=>c.scale=v, c, 'scale'));
           } else {
-            body.appendChild(makeSlider('Scale X', c.scaleX??c.scale, 10, 300, 1, '%', 100, (v)=>c.scaleX=v));
-            body.appendChild(makeSlider('Scale Y', c.scaleY??c.scale, 10, 300, 1, '%', 100, (v)=>c.scaleY=v));
+            body.appendChild(makeSlider('Scale X', c.scaleX??c.scale, 10, 400, 1, '%', 100, (v)=>c.scaleX=v));
+            body.appendChild(makeSlider('Scale Y', c.scaleY??c.scale, 10, 400, 1, '%', 100, (v)=>c.scaleY=v));
           }
           const uRow = document.createElement('div'); uRow.className='prop-line'; uRow.style.justifyContent='space-between';
           uRow.innerHTML = `<span class="prop-lbl">Uniform scale</span><button class="toggle-switch ${c.uniformScale!==false?'':'off'}" id="tUni"></button>`;
           uRow.querySelector('#tUni').onclick=()=>{ c.uniformScale=c.uniformScale===false; if(c.uniformScale===false){c.scaleX=c.scaleX??c.scale;c.scaleY=c.scaleY??c.scale;} renderInspector(); renderFrame(); }; body.appendChild(uRow);
-          body.appendChild(makeSlider('Position X', c.x, -600, 600, 5, 'px', 0, (v)=>c.x=v, c));
-          body.appendChild(makeSlider('Position Y', c.y, -600, 600, 5, 'px', 0, (v)=>c.y=v, c));
-          body.appendChild(makeSlider('Rotate', c.rotate||0, -180, 180, 1, '°', 0, (v)=>c.rotate=v, c));
-          body.appendChild(makeSlider('Blend Opacity', c.opacity??100, 0, 100, 1, '%', 100, (v)=>c.opacity=v, c));
+          body.appendChild(makeSlider('Position X', c.x, -600, 600, 5, 'px', 0, (v)=>c.x=v, c, 'x'));
+          body.appendChild(makeSlider('Position Y', c.y, -600, 600, 5, 'px', 0, (v)=>c.y=v, c, 'y'));
+          body.appendChild(makeSlider('Rotate', c.rotate||0, -180, 180, 1, '°', 0, (v)=>c.rotate=v, c, 'rotate'));
+          body.appendChild(makeSlider('Blend Opacity', c.opacity??100, 0, 100, 1, '%', 100, (v)=>c.opacity=v, c, 'opacity'));
           const stRow = document.createElement('div'); stRow.className='prop-line'; stRow.style.justifyContent='space-between';
           stRow.innerHTML = `<span>Stabilize (vidstab)</span><button class="toggle-switch ${c.stabilize?'':'off'}" id="tStab"></button>`;
           stRow.querySelector('#tStab').onclick=()=>{ c.stabilize=!c.stabilize; renderInspector(); renderFrame(); }; body.appendChild(stRow);
@@ -4237,7 +4541,18 @@ Return STRICT JSON ONLY (EditGraph v4):
       }
     };
 
-    // Single-click Media Panel -> Auto-Preview / Auto-Play on Center Monitor
+    // Single-click Media Panel -> Auto-Preview / Auto-Play inside Player Aspect Frame
+    function syncMonitorPreviewRect() {
+      const ov = document.getElementById('monitorMediaPreview');
+      const stage = document.getElementById('playerStage');
+      if (!ov || !stage || !canvas) return;
+      const sr = stage.getBoundingClientRect();
+      const cr = canvas.getBoundingClientRect();
+      ov.style.left = `${cr.left - sr.left}px`;
+      ov.style.top = `${cr.top - sr.top}px`;
+      ov.style.width = `${cr.width}px`;
+      ov.style.height = `${cr.height}px`;
+    }
     function stopMonitorMediaPreview() {
       const ov = document.getElementById('monitorMediaPreview');
       if (ov) {
@@ -4245,31 +4560,35 @@ Return STRICT JSON ONLY (EditGraph v4):
         if (v) { try { v.pause(); } catch {} }
         ov.remove();
       }
+      document.getElementById('playerPreviewBadge')?.classList.add('hidden');
+      if (typeof renderTransformOverlay === 'function') renderTransformOverlay();
     }
     function previewMediaOnMonitor(it) {
       if (!it || !it.url) return;
       stopMonitorMediaPreview();
-      if (state.playing) { state.playing = false; syncMediaPlayback(); }
-      const wrap = document.getElementById('canvasWrap') || document.getElementById('previewCanvas')?.parentElement;
+      if (state.isPlaying) { state.isPlaying = false; syncMediaPlayback(); }
+      const wrap = document.getElementById('playerStage');
       if (!wrap) return;
       const ov = document.createElement('div');
       ov.id = 'monitorMediaPreview';
-      ov.style.cssText = 'position:absolute;inset:0;z-index:25;background:#000;display:flex;align-items:center;justify-content:center;border-radius:6px;overflow:hidden;';
+      ov.style.cssText = 'position:absolute;z-index:25;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid rgba(255,255,255,0.12);';
       if (it.type === 'image') {
         ov.innerHTML = `<img src="${it.url}" style="max-width:100%;max-height:100%;object-fit:contain;"/>`;
       } else if (it.type === 'audio') {
-        ov.innerHTML = `<div style="text-align:center;padding:20px;"><div style="font-size:36px;margin-bottom:8px;">🎵</div><div style="font-size:12px;color:#fff;margin-bottom:10px;">${it.name}</div><audio src="${it.url}" controls autoplay style="width:240px;"></audio></div>`;
+        ov.innerHTML = `<div style="text-align:center;padding:20px;"><div style="font-size:36px;margin-bottom:8px;">🎵</div><div style="font-size:12px;color:#fff;margin-bottom:10px;">${it.name}</div><audio src="${it.url}" controls autoplay style="width:220px;"></audio></div>`;
       } else {
         ov.innerHTML = `<video src="${it.url}" autoplay controls playsinline style="width:100%;height:100%;object-fit:contain;"></video>`;
       }
-      const badge = document.createElement('button');
-      badge.className = 'btn-ui';
-      badge.style.cssText = 'position:absolute;top:8px;right:8px;height:24px;font-size:10px;background:rgba(0,0,0,0.72);border-color:rgba(255,255,255,0.2);z-index:2;';
-      badge.textContent = `Preview: ${it.name} ✕`;
-      badge.onclick = stopMonitorMediaPreview;
-      ov.appendChild(badge);
       wrap.appendChild(ov);
+      syncMonitorPreviewRect();
+      const badge = document.getElementById('playerPreviewBadge');
+      const nameEl = document.getElementById('playerPreviewName');
+      if (nameEl) nameEl.textContent = `Preview: ${it.name}`;
+      if (badge) badge.classList.remove('hidden');
+      const xf = document.getElementById('xfLayer');
+      if (xf) xf.innerHTML = '';
     }
+    document.getElementById('btnClosePlayerPreview')?.addEventListener('click', stopMonitorMediaPreview);
     document.getElementById('tlScroll')?.addEventListener('pointerdown', stopMonitorMediaPreview);
     document.getElementById('btnPlay')?.addEventListener('click', stopMonitorMediaPreview);
     document.getElementById('zSlider').oninput = (e) => { setTimelineZoom(Number(e.target.value)); };
@@ -4653,7 +4972,7 @@ Return STRICT JSON ONLY (EditGraph v4):
           const fs = document.getElementById('loginFolderStatus');
           if (gdState.token) {
             fs.innerHTML = gdState.folders.input
-              ? `<div>✓ Google Drive Connected (<code>drive.file</code>)</div><div>✓ EditQuik / Input · Reference · Output</div>`
+              ? `<div>✓ Google Drive Connected</div><div>✓ EditQuik / Import · Reference · Output</div>`
               : `<div>✓ Google Drive Connected — click Auto-Create Folders to sync</div>`;
           } else {
             fs.innerHTML = `<div style="color:var(--text-sec);">Google Drive not connected yet. Click below to link Drive.</div>`;
@@ -4667,7 +4986,7 @@ Return STRICT JSON ONLY (EditGraph v4):
       if (stDriveStatus) stDriveStatus.textContent = gdState.token ? `Connected (${gdState.user?.email || 'Google Account'})` : 'Not connected';
       if (stDriveFolders) {
         stDriveFolders.innerHTML = gdState.token && gdState.folders.input
-          ? '✓ EditQuik/Input &nbsp;·&nbsp; ✓ EditQuik/Reference &nbsp;·&nbsp; ✓ EditQuik/Output'
+          ? '✓ EditQuik/Import &nbsp;·&nbsp; ✓ EditQuik/Reference &nbsp;·&nbsp; ✓ EditQuik/Output'
           : (gdState.token ? 'Folders not created yet.' : '');
       }
     }
@@ -4695,16 +5014,35 @@ Return STRICT JSON ONLY (EditGraph v4):
       try {
         toast('Checking & creating EditQuik folders in Google Drive...');
         const rootId = await ensureDriveFolder('EditQuik');
+        // If an older "Input" folder exists and "Import" doesn't yet, rename it to "Import"
+        let importId = null;
+        try {
+          const qImp = `name='Import' and mimeType='application/vnd.google-apps.folder' and trashed=false and '${rootId}' in parents`;
+          const rImp = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(qImp)}&fields=files(id)`, { headers: { Authorization: `Bearer ${gdState.token}` } }).then((r) => r.json());
+          if (rImp.files?.length) importId = rImp.files[0].id;
+          else {
+            const qOld = `name='Input' and mimeType='application/vnd.google-apps.folder' and trashed=false and '${rootId}' in parents`;
+            const rOld = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(qOld)}&fields=files(id)`, { headers: { Authorization: `Bearer ${gdState.token}` } }).then((r) => r.json());
+            if (rOld.files?.length) {
+              importId = rOld.files[0].id;
+              await fetch(`https://www.googleapis.com/drive/v3/files/${importId}`, {
+                method: 'PATCH',
+                headers: { Authorization: `Bearer ${gdState.token}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: 'Import' }),
+              });
+            }
+          }
+        } catch {}
         const [inputId, refId, outputId] = await Promise.all([
-          ensureDriveFolder('Input', rootId),
+          importId ? Promise.resolve(importId) : ensureDriveFolder('Import', rootId),
           ensureDriveFolder('Reference', rootId),
           ensureDriveFolder('Output', rootId),
         ]);
         gdState.folders = { root: rootId, input: inputId, ref: refId, output: outputId };
         localStorage.setItem('editquik_gd_folders', JSON.stringify(gdState.folders));
         updateGoogleAuthUI();
-        toast('✓ Google Drive folders ready: EditQuik/{Input, Reference, Output}');
-        if (typeof homeNavMode !== 'undefined' && homeNavMode === 'drive') loadDriveFolder(gdState.currentFolderKey || 'input');
+        toast('✓ Google Drive folders ready: EditQuik/{Import, Reference, Output}');
+        if (typeof homeNavMode !== 'undefined' && homeNavMode === 'drive') loadDriveFolder(gdState.currentFolderKey || 'editquik_root');
       } catch (err) {
         toast(`Google Drive error: ${err?.message || 'Enable Google Drive API in Google Cloud Console'}`);
       }
@@ -5807,6 +6145,15 @@ Return STRICT JSON ONLY (EditGraph v4):
       }
     };
     document.getElementById('btnHdRefresh').onclick = () => loadDriveFolder(gdState.homeDirStack[gdState.homeDirStack.length - 1].id || 'editquik_root');
+    document.getElementById('btnOpenInDrive').onclick = async () => {
+      if (!gdState.token) { startGoogleLogin(); return; }
+      const cur = gdState.homeDirStack?.[gdState.homeDirStack.length - 1]?.id || 'editquik_root';
+      let fid = cur;
+      if (fid === 'editquik_root' || fid === 'root') {
+        try { fid = await getEditQuikRootId(); } catch { fid = ''; }
+      }
+      window.open(fid ? `https://drive.google.com/drive/folders/${fid}` : 'https://drive.google.com/drive/my-drive', '_blank', 'noopener');
+    };
     document.getElementById('btnHdConnectGoogle').onclick = startGoogleLogin;
 
     // Drag & Drop files from computer directly onto Google Drive folder grid

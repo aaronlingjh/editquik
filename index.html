@@ -533,22 +533,27 @@
         <span style="font-size:15px;font-weight:800;">EditQuik</span>
         <span id="envBadgeHome" class="hidden" style="margin-left:auto;padding:1px 6px;border-radius:4px;background:rgba(245,158,11,0.18);color:#fbbf24;font-size:9px;font-weight:700;">STAGING A</span>
       </div>
-      <div class="home-user" id="homeUserCard" title="Account, Switch Account & Sign Out">
-        <img id="homeAvatar" style="width:32px;height:32px;border-radius:50%;background:#1e293b;object-fit:cover;flex-shrink:0;" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%2318222a'/%3E%3Ccircle cx='20' cy='15' r='6' fill='%2300dae4'/%3E%3Cpath d='M9 34c2-6 7-9 11-9s9 3 11 9' fill='%2300dae4'/%3E%3C/svg%3E"/>
-        <div style="min-width:0;flex:1;">
-          <div id="homeUserName" style="font-size:12px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Local Studio</div>
-          <div id="homeUserSub" style="font-size:10px;color:var(--text-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Click profile for account</div>
+      <div style="position:relative;">
+        <div class="home-user" id="homeUserCard" title="Account Menu">
+          <img id="homeAvatar" style="width:32px;height:32px;border-radius:50%;background:#1e293b;object-fit:cover;flex-shrink:0;" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%2318222a'/%3E%3Ccircle cx='20' cy='15' r='6' fill='%2300dae4'/%3E%3Cpath d='M9 34c2-6 7-9 11-9s9 3 11 9' fill='%2300dae4'/%3E%3C/svg%3E"/>
+          <div style="min-width:0;flex:1;">
+            <div id="homeUserName" style="font-size:12px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Local Studio</div>
+            <div id="homeUserSub" style="font-size:10px;color:var(--text-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Click for menu</div>
+          </div>
+          <span style="font-size:10px;color:var(--text-dim);">▾</span>
+        </div>
+        <!-- Profile Dropdown Menu -->
+        <div id="profileDropdown" class="hidden" style="position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:200;background:#181a20;border:1px solid rgba(255,255,255,0.12);border-radius:11px;padding:6px;box-shadow:0 14px 36px rgba(0,0,0,0.65);display:flex;flex-direction:column;gap:2px;">
+          <button id="ddSettings" class="hnav-btn" style="height:32px;font-size:12px;"><svg class="ico-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button>
+          <button id="ddSwitchAcc" class="hnav-btn" style="height:32px;font-size:12px;"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/></svg><span>Switch account</span></button>
+          <div style="height:1px;background:var(--border);margin:3px 4px;"></div>
+          <button id="ddSignOut" class="hnav-btn" style="height:32px;font-size:12px;color:#f87171;"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Sign out</span></button>
         </div>
       </div>
       <nav class="home-nav">
         <button class="hnav-btn active" data-hnav="projects"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
-        <button class="hnav-btn" data-hnav="refs"><svg class="ico-svg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/></svg><span>Reference Library</span></button>
         <button class="hnav-btn" data-hnav="drive"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg><span>Google Drive</span></button>
-        <button class="hnav-btn" data-hnav="trash"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg><span>Trash</span></button>
       </nav>
-      <div style="margin-top:auto;padding-top:10px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:6px;">
-        <button id="btnHomeSettings" class="hnav-btn"><svg class="ico-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button>
-      </div>
     </aside>
 
     <main class="home-main">
@@ -565,7 +570,7 @@
           </button>
           <button class="qa-card" id="qaDrivePick">
             <div style="display:flex;align-items:center;gap:7px;color:#60a5fa;font-weight:700;font-size:12.5px;"><span>☁</span><span>Browse Google Drive</span></div>
-            <div style="font-size:11px;color:var(--text-sec);">View & import clips directly from your EditQuik Drive folders.</div>
+            <div style="font-size:11px;color:var(--text-sec);">View & import clips directly from your personal Google Drive.</div>
           </button>
           <button class="qa-card" id="qaOpenEditor">
             <div style="display:flex;align-items:center;gap:7px;color:#a78bfa;font-weight:700;font-size:12.5px;"><span>⚡</span><span>Resume Last Workspace</span></div>
@@ -576,27 +581,41 @@
 
       <div id="homeProjSection" style="display:flex;flex-direction:column;gap:14px;">
         <div class="proj-bar">
-          <h2 id="homeSectionTitle" style="font-size:15px;font-weight:700;">Projects</h2>
-          <div style="display:flex;align-items:center;gap:8px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <h2 id="homeSectionTitle" style="font-size:15px;font-weight:700;">Projects</h2>
+            <span id="trashHintBadge" class="hidden" style="font-size:11px;color:var(--text-dim);">Items in Trash auto-delete after 30 days</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <input id="homeSearch" class="cc-inp" style="width:190px;height:28px;font-size:11px;" placeholder="Search projects..."/>
             <button id="btnHomeTrash" class="btn-ui" style="height:28px;">🗑 Trash</button>
-            <button id="btnHomeSync" class="btn-ui" style="height:28px;color:var(--teal);">☁ Sync Drive</button>
+          </div>
+        </div>
+        <!-- Trash Multi-Select Action Bar -->
+        <div id="trashBulkBar" class="hidden" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:#15171d;border:1px solid var(--border);border-radius:10px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button id="btnTrashBack" class="btn-ui" style="height:26px;font-size:11px;">← Back to Projects</button>
+            <span id="trashSelCount" style="font-size:11.5px;color:var(--text-sec);">0 selected</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button id="btnTrashSelAll" class="btn-ui" style="height:26px;font-size:11px;">Select All</button>
+            <button id="btnTrashRestoreSel" class="btn-ui" style="height:26px;font-size:11px;color:var(--teal);">↺ Restore Selected</button>
+            <button id="btnTrashDelSel" class="btn-ui" style="height:26px;font-size:11px;color:#f87171;">🗑 Delete Permanently</button>
           </div>
         </div>
         <div id="homeProjGrid" class="proj-grid"></div>
       </div>
 
-      <!-- INLINE GOOGLE DRIVE BROWSER (stays inside Home, no popup!) -->
+      <!-- INLINE GOOGLE DRIVE BROWSER (Direct My Drive, stays inside Home!) -->
       <div id="homeDriveSection" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
         <div class="proj-bar">
           <div>
-            <h2 style="font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;"><span>☁ Google Drive</span><span id="hdFolderBadge" style="font-size:11px;font-weight:500;color:var(--teal);background:rgba(0,218,228,0.1);padding:2px 8px;border-radius:999px;">EditQuik / Input</span></h2>
-            <p style="font-size:11px;color:var(--text-dim);margin-top:2px;">Browse your EditQuik folders, upload clips to Drive, or import directly into a project.</p>
+            <h2 style="font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;"><span>☁ Your Google Drive</span><span id="hdFolderBadge" style="font-size:11px;font-weight:500;color:var(--teal);background:rgba(0,218,228,0.1);padding:2px 8px;border-radius:999px;">My Drive</span></h2>
+            <p style="font-size:11px;color:var(--text-dim);margin-top:2px;">Browse your personal Google Drive directly — select files to import into a project or upload new clips.</p>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <input id="hdUploadInp" type="file" multiple accept="video/*,audio/*,image/*" class="hidden"/>
-            <button id="btnHdUpload" class="btn-ui" style="height:28px;">↑ Upload to Folder</button>
-            <button id="btnHdEnsure" class="btn-ui" style="height:28px;">+ Auto-Create Folders</button>
+            <button id="btnHdBackDir" class="btn-ui hidden" style="height:28px;">← Back</button>
+            <button id="btnHdUpload" class="btn-ui" style="height:28px;">↑ Upload to Drive</button>
             <button id="btnHdRefresh" class="btn-ui" style="height:28px;">↻ Refresh</button>
           </div>
         </div>
@@ -604,18 +623,15 @@
         <div id="hdConnectBanner" class="hidden" style="background:rgba(0,218,228,0.07);border:1px solid rgba(0,218,228,0.25);border-radius:12px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
           <div>
             <div style="font-size:13px;font-weight:700;color:#fff;">Connect your Google Drive</div>
-            <div style="font-size:11px;color:var(--text-sec);margin-top:2px;">Sign in with Google to auto-create and browse <code>EditQuik/Input</code>, <code>Reference</code>, and <code>Output</code>.</div>
+            <div style="font-size:11px;color:var(--text-sec);margin-top:2px;">Sign in with Google to browse your personal Drive and import footage directly.</div>
           </div>
           <button id="btnHdConnectGoogle" class="btn-export" style="height:32px;padding:0 14px;">Connect Google Account</button>
         </div>
 
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-          <button class="btn-ui hd-tab active" data-gd="input" style="height:28px;font-size:11px;">📁 EditQuik / Input</button>
-          <button class="btn-ui hd-tab" data-gd="ref" style="height:28px;font-size:11px;">🎬 EditQuik / Reference</button>
-          <button class="btn-ui hd-tab" data-gd="output" style="height:28px;font-size:11px;">📤 EditQuik / Output</button>
-          <button class="btn-ui hd-tab" data-gd="root" style="height:28px;font-size:11px;">☁ My Drive</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <div id="hdBreadcrumb" style="font-size:11.5px;color:var(--text-sec);display:flex;align-items:center;gap:6px;">☁ My Drive</div>
           <div style="margin-left:auto;display:flex;gap:6px;align-items:center;">
-            <input id="hdLinkInput" class="cc-inp" style="width:220px;height:28px;font-size:11px;" placeholder="Paste Drive File / Folder URL..."/>
+            <input id="hdLinkInput" class="cc-inp" style="width:240px;height:28px;font-size:11px;" placeholder="Paste Drive File / Folder URL..."/>
             <button id="btnHdLinkGo" class="btn-ui" style="height:28px;">Load</button>
           </div>
         </div>
@@ -647,15 +663,12 @@
     <input id="projTitle" class="proj-title" value="EditQuik_Project_v1" />
     <div class="win-right">
       <button id="btnMcpBridge" class="hidden" aria-hidden="true"><span id="mcpDot"></span><span id="mcpLbl">MCP</span></button>
+      <button id="btnGoogleAuth" class="hidden" aria-hidden="true"><span id="gAuthLbl">Account</span></button>
+      <button id="btnShortcuts" class="hidden" aria-hidden="true"></button>
       <button id="btnOpenSettings" class="btn-ui" title="Settings" style="gap:5px;padding:0 9px;">
         <svg class="ico-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         <span>Settings</span>
       </button>
-      <button id="btnGoogleAuth" class="btn-ui" title="Account & Google Drive" style="gap:6px;padding:0 10px;">
-        <svg style="width:14px;height:14px;flex-shrink:0;" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1C3.3 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.3 14.2c-.2-.7-.4-1.5-.4-2.2s.2-1.5.4-2.2V6.7H1.3C.5 8.3 0 10.1 0 12s.5 3.7 1.3 5.3l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.7l4 3.1c.9-2.9 3.6-5 6.7-5z"/></svg>
-        <span id="gAuthLbl">Account</span>
-      </button>
-      <button id="btnShortcuts" class="hidden" aria-hidden="true"></button>
       <button id="btnExport" class="btn-export">
         <svg class="ico-svg" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
         <span>Export</span>
@@ -1129,100 +1142,176 @@
     </div>
   </div>
 
-  <!-- Unified Settings Pop-up Window -->
+  <!-- Unified Settings Pop-up Window (Draft / Edit / Performance / General) -->
   <div id="settingsModal" class="modal hidden" style="backdrop-filter:blur(10px);background:rgba(6,6,9,0.78);">
-    <div class="modal-card" style="width:min(680px,94vw);padding:0;overflow:hidden;border-radius:16px;background:#131419;border:1px solid rgba(255,255,255,0.1);">
-      <div class="modal-head" style="padding:14px 18px;border-bottom:1px solid var(--border);margin:0;">
-        <h3 style="font-size:14px;font-weight:700;">⚙ EditQuik Settings</h3>
+    <div class="modal-card" style="width:min(640px,94vw);padding:0;overflow:hidden;border-radius:14px;background:#191a1f;border:1px solid rgba(255,255,255,0.1);">
+      <div class="modal-head" style="padding:14px 18px 10px;margin:0;border-bottom:1px solid var(--border);">
+        <h3 style="font-size:14px;font-weight:700;">Settings</h3>
         <button id="btnCloseSettings" class="btn-ui" style="height:26px;">✕</button>
       </div>
-      <div style="display:grid;grid-template-columns:168px 1fr;min-height:360px;">
-        <div style="background:#0e0f13;border-right:1px solid var(--border);padding:10px;display:flex;flex-direction:column;gap:4px;">
-          <button class="hnav-btn st-tab active" data-stab="general">🎨 General & Brand</button>
-          <button class="hnav-btn st-tab" data-stab="drive">☁ Google Drive</button>
-          <button class="hnav-btn st-tab" data-stab="mcp">🤖 AI & MCP Bridge</button>
-          <button class="hnav-btn st-tab" data-stab="shortcuts">⌨ Shortcuts</button>
-        </div>
-        <div style="padding:18px;overflow-y:auto;max-height:68vh;">
-          <!-- Tab 1: General -->
-          <div class="st-pane" data-spane="general" style="display:flex;flex-direction:column;gap:14px;">
-            <div>
-              <div style="font-size:12px;font-weight:700;color:#fff;margin-bottom:6px;">Workspace Preferences</div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                <div>
-                  <label style="font-size:10.5px;color:var(--text-sec);display:block;margin-bottom:4px;">Default Aspect Ratio</label>
-                  <select id="stDefRatio" class="cc-inp" style="height:30px;">
-                    <option value="9:16">9:16 Vertical (Reels / TikTok)</option>
-                    <option value="16:9">16:9 Landscape (YouTube)</option>
-                    <option value="1:1">1:1 Square</option>
-                    <option value="4:5">4:5 Portrait</option>
-                  </select>
-                </div>
-                <div>
-                  <label style="font-size:10.5px;color:var(--text-sec);display:block;margin-bottom:4px;">Export Filename Prefix</label>
-                  <input id="stExpPrefix" class="cc-inp" style="height:30px;" value="EQ_"/>
-                </div>
+      <!-- Top Horizontal Pill Tabs -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:10px 18px 8px;background:#191a1f;">
+        <button class="hnav-btn st-tab active" data-stab="draft" style="justify-content:center;height:32px;font-size:12px;">Draft</button>
+        <button class="hnav-btn st-tab" data-stab="edit" style="justify-content:center;height:32px;font-size:12px;">Edit</button>
+        <button class="hnav-btn st-tab" data-stab="perf" style="justify-content:center;height:32px;font-size:12px;">Performance</button>
+        <button class="hnav-btn st-tab" data-stab="general" style="justify-content:center;height:32px;font-size:12px;">General</button>
+      </div>
+
+      <div style="padding:12px 18px 20px;overflow-y:auto;max-height:68vh;">
+        <!-- TAB 1: DRAFT (Cache, Google Drive, Logo) -->
+        <div class="st-pane" data-spane="draft" style="display:flex;flex-direction:column;gap:14px;">
+          <div style="background:#121317;border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px;">
+            <div style="display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:start;">
+              <span style="font-size:12px;color:var(--text-sec);padding-top:2px;">Cache</span>
+              <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="radio" name="stCacheMode" id="stCacheKeep" value="keep" style="accent-color:var(--teal);"/><span>Don't delete</span></label>
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;flex-wrap:wrap;"><input type="radio" name="stCacheMode" id="stCacheAuto" value="auto" checked style="accent-color:var(--teal);"/><span>Auto delete cache from</span><select id="stCacheDays" class="cc-inp" style="width:68px;height:26px;font-size:11.5px;"><option value="7">7</option><option value="15" selected>15</option><option value="30">30</option><option value="60">60</option></select><span>days ago</span></label>
               </div>
             </div>
-            <div style="padding-top:10px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);">
+              <span style="font-size:12px;color:var(--text-sec);">Cache size</span>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span id="stCacheSizeVal" style="font-size:12.5px;font-weight:600;color:#fff;">0.00 MB</span>
+                <button id="btnClearMediaCache" class="btn-ui" title="Clear cached music, SFX, text & preview assets" style="height:26px;padding:0 8px;">🗑</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="background:#121317;border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+              <div>
+                <div style="font-size:12px;font-weight:600;color:#fff;">Google Drive Connection</div>
+                <div id="stDriveStatus" style="font-size:11px;color:var(--text-sec);margin-top:2px;">Not connected</div>
+                <div id="stDriveFolders" style="font-size:10.5px;color:var(--teal);margin-top:2px;"></div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button id="btnStConnectDrive" class="btn-export" style="height:28px;padding:0 12px;font-size:11px;">Connect Google Drive</button>
+                <button id="btnStCreateFolders" class="btn-ui" style="height:28px;font-size:11px;">Sync Folders</button>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);">
               <div>
                 <div style="font-size:12px;font-weight:600;color:#fff;">EditQuik Logo Style</div>
-                <div style="font-size:10.5px;color:var(--text-dim);">Choose from 5 minimalist EditQuik logo versions.</div>
+                <div style="font-size:10.5px;color:var(--text-dim);">Choose from 5 minimalist EditQuik logo versions</div>
               </div>
-              <button id="btnStLogoPicker" class="btn-ui" style="height:30px;">Choose Logo</button>
+              <button id="btnStLogoPicker" class="btn-ui" style="height:28px;font-size:11px;">Choose Logo</button>
             </div>
-            <div style="padding-top:10px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
-              <div>
-                <div style="font-size:12px;font-weight:600;color:#fff;">Environment</div>
-                <div id="stEnvText" style="font-size:10.5px;color:var(--teal);">Live Production</div>
+          </div>
+        </div>
+
+        <!-- TAB 2: EDIT -->
+        <div class="st-pane hidden" data-spane="edit" style="display:flex;flex-direction:column;gap:12px;">
+          <div style="background:#121317;border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px;">
+            <div style="display:grid;grid-template-columns:190px 1fr;gap:10px;align-items:center;">
+              <span style="font-size:12px;color:var(--text-sec);">Step forward or back many</span>
+              <div style="display:flex;align-items:center;gap:8px;"><input id="stStepFrames" type="number" min="1" max="120" value="10" class="cc-inp" style="width:82px;height:28px;"/><span style="font-size:12px;color:var(--text-sec);">frames</span></div>
+            </div>
+            <div style="display:grid;grid-template-columns:190px 1fr;gap:10px;align-items:center;">
+              <span style="font-size:12px;color:var(--text-sec);">Adjust value many</span>
+              <div style="display:flex;align-items:center;gap:8px;"><input id="stAdjUnits" type="number" min="1" max="100" value="10" class="cc-inp" style="width:82px;height:28px;"/><span style="font-size:12px;color:var(--text-sec);">units</span></div>
+            </div>
+            <div style="display:grid;grid-template-columns:190px 1fr;gap:10px;align-items:center;">
+              <span style="font-size:12px;color:var(--text-sec);">Image duration</span>
+              <div style="display:flex;align-items:center;gap:8px;"><input id="stImgDur" type="number" step="0.5" min="0.5" max="60" value="5.0" class="cc-inp" style="width:82px;height:28px;"/><select id="stImgUnit" class="cc-inp" style="width:74px;height:28px;"><option value="s">s</option><option value="f">frames</option></select></div>
+            </div>
+            <div style="display:grid;grid-template-columns:190px 1fr;gap:10px;align-items:center;">
+              <span style="font-size:12px;color:var(--text-sec);">Target loudness</span>
+              <select id="stTargetLufs" class="cc-inp" style="height:28px;max-width:240px;">
+                <option value="-23">Default (-23 LUFS)</option>
+                <option value="-16">Reels / TikTok (-16 LUFS)</option>
+                <option value="-14">YouTube / Spotify (-14 LUFS)</option>
+                <option value="-24">Broadcast (-24 LUFS)</option>
+              </select>
+            </div>
+            <div style="display:grid;grid-template-columns:190px 1fr;gap:10px;align-items:center;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);">
+              <span style="font-size:12px;color:var(--text-sec);">Default Aspect Ratio</span>
+              <select id="stDefRatio" class="cc-inp" style="height:28px;max-width:240px;">
+                <option value="9:16">9:16 Vertical (Reels / TikTok)</option>
+                <option value="16:9">16:9 Landscape (YouTube)</option>
+                <option value="1:1">1:1 Square</option>
+                <option value="4:5">4:5 Portrait</option>
+              </select>
+            </div>
+            <div style="display:grid;grid-template-columns:190px 1fr;gap:10px;align-items:center;">
+              <span style="font-size:12px;color:var(--text-sec);">Export Filename Prefix</span>
+              <input id="stExpPrefix" class="cc-inp" style="height:28px;max-width:160px;" value="EQ_"/>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: PERFORMANCE -->
+        <div class="st-pane hidden" data-spane="perf" style="display:flex;flex-direction:column;gap:12px;">
+          <div style="background:#121317;border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px;font-size:12px;">
+            <div style="display:grid;grid-template-columns:170px 1fr;gap:10px;align-items:start;">
+              <span style="color:var(--text-sec);">Encode and decode</span>
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input id="stHwEnc" type="checkbox" checked style="accent-color:var(--teal);"/><span>Speed up hardware encoding</span></label>
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input id="stHwDec" type="checkbox" checked style="accent-color:var(--teal);"/><span>Speed up hardware decoding</span></label>
               </div>
-              <div style="display:flex;gap:10px;font-size:11px;">
-                <a href="/privacy.html" target="_blank" style="color:var(--teal);text-decoration:none;">Privacy Policy</a>
-                <a href="/terms.html" target="_blank" style="color:var(--teal);text-decoration:none;">Terms</a>
+            </div>
+            <div style="display:grid;grid-template-columns:170px 1fr;gap:10px;align-items:center;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);">
+              <span style="color:var(--text-sec);">Interface rendering</span>
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input id="stGpuUi" type="checkbox" checked style="accent-color:var(--teal);"/><span>Render interface with GPU</span></label>
+            </div>
+            <div style="display:grid;grid-template-columns:170px 1fr;gap:10px;align-items:center;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);">
+              <span style="color:var(--text-sec);">Auto optimization</span>
+              <select id="stAutoOpt" class="cc-inp" style="height:28px;max-width:240px;"><option value="smart">Smart optimization</option><option value="smooth">Prioritize playback smoothness</option><option value="quality">Prioritize preview quality</option></select>
+            </div>
+            <div style="display:grid;grid-template-columns:170px 1fr;gap:10px;align-items:start;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);">
+              <span style="color:var(--text-sec);">Proxy</span>
+              <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;"><input id="stProxyOn" type="checkbox" checked style="accent-color:var(--teal);margin-top:2px;"/><span>Turn it on to edit smoothly and faster without losing video quality.</span></label>
+            </div>
+            <div style="display:grid;grid-template-columns:170px 1fr;gap:10px;align-items:center;">
+              <span style="color:var(--text-sec);">Rendering cache</span>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span style="color:var(--text-sec);">Auto clear at</span>
+                <input id="stAutoClearGb" type="number" min="1" max="50" value="3" class="cc-inp" style="width:58px;height:26px;"/>
+                <span style="color:var(--text-sec);">GB</span>
+                <label style="display:inline-flex;align-items:center;gap:6px;margin-left:10px;cursor:pointer;"><input id="stAutoRender" type="checkbox" checked style="accent-color:var(--teal);"/><span>Auto render</span></label>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:170px 1fr;gap:10px;align-items:center;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);">
+              <span style="color:var(--text-sec);">AI & MCP Bridge</span>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button id="btnStMcpToggle" class="btn-ui" style="height:28px;color:var(--teal);font-size:11px;">Connect MCP Bridge</button>
+                <span id="stMcpStatus" style="font-size:11px;color:var(--text-dim);">Disconnected</span>
               </div>
             </div>
           </div>
+        </div>
 
-          <!-- Tab 2: Google Drive -->
-          <div class="st-pane hidden" data-spane="drive" style="display:flex;flex-direction:column;gap:12px;">
-            <div style="font-size:12px;font-weight:700;color:#fff;">Google Drive Integration</div>
-            <div style="background:#0c0d11;border:1px solid var(--border);border-radius:10px;padding:12px;font-size:11.5px;color:var(--text-sec);line-height:1.5;">
-              <div>Status: <strong id="stDriveStatus" style="color:#fff;">Not connected</strong></div>
-              <div>Permission Scope: <code style="color:var(--teal);">drive.file</code> (App-created folders & selected files only)</div>
-              <div id="stDriveFolders" style="margin-top:6px;color:var(--teal);font-size:11px;"></div>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button id="btnStConnectDrive" class="btn-export" style="height:32px;padding:0 14px;">Connect Google Drive</button>
-              <button id="btnStCreateFolders" class="btn-ui" style="height:32px;">+ Auto-Create EditQuik Folders</button>
-            </div>
+        <!-- TAB 4: GENERAL -->
+        <div class="st-pane hidden" data-spane="general" style="display:flex;flex-direction:column;gap:12px;font-size:12px;">
+          <div style="background:#121317;border:1px solid var(--border);border-radius:10px;padding:12px;">
+            <div style="font-weight:600;color:#fff;margin-bottom:8px;">Language</div>
+            <select id="stLang" class="cc-inp" style="height:30px;">
+              <option value="en">English</option>
+              <option value="zh">中文 (简体)</option>
+              <option value="ms">Bahasa Melayu</option>
+              <option value="id">Bahasa Indonesia</option>
+              <option value="es">Español</option>
+              <option value="fr">Français</option>
+              <option value="de">Deutsch</option>
+              <option value="ja">日本語</option>
+              <option value="ko">한국어</option>
+            </select>
           </div>
-
-          <!-- Tab 3: AI & MCP Bridge -->
-          <div class="st-pane hidden" data-spane="mcp" style="display:flex;flex-direction:column;gap:12px;">
-            <div style="font-size:12px;font-weight:700;color:#fff;">Antigravity MCP Bridge (Optional)</div>
-            <p style="font-size:11.5px;color:var(--text-sec);line-height:1.5;">Connect EditQuik to a local Antigravity MCP server so an external AI agent can read your timeline and push automated edit plans directly into EditQuik.</p>
-            <div>
-              <label style="font-size:10.5px;color:var(--text-sec);display:block;margin-bottom:4px;">MCP Bridge Endpoint</label>
-              <input id="stMcpUrl" class="cc-inp" style="height:32px;" value="http://127.0.0.1:3789"/>
-            </div>
+          <div style="background:#121317;border:1px solid var(--border);border-radius:10px;padding:12px;">
+            <div style="font-weight:600;color:#fff;margin-bottom:8px;">Notification</div>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input id="stNotif" type="checkbox" style="accent-color:var(--teal);"/><span>Allow EditQuik to send you notifications</span></label>
+          </div>
+          <div style="background:#121317;border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;">
+            <div style="font-weight:600;color:#fff;margin-bottom:2px;">Software update</div>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="radio" name="stUpd" checked style="accent-color:var(--teal);"/><span>Automatic updates</span></label>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="radio" name="stUpd" style="accent-color:var(--teal);"/><span>Get notified about updates</span></label>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding-top:4px;flex-wrap:wrap;gap:8px;">
+            <div><span style="color:var(--text-dim);">Environment: </span><strong id="stEnvText" style="color:var(--teal);">Live Production</strong></div>
             <div style="display:flex;align-items:center;gap:10px;">
-              <button id="btnStMcpToggle" class="btn-ui" style="height:32px;color:var(--teal);">Connect MCP Bridge</button>
-              <span id="stMcpStatus" style="font-size:11px;color:var(--text-dim);">Disconnected</span>
+              <button id="btnStOpenFullShortcuts" class="btn-ui" style="height:26px;font-size:11px;">⌨ Shortcuts</button>
+              <a href="/privacy" target="_blank" style="color:var(--teal);text-decoration:none;font-size:11px;">Privacy Policy</a>
+              <a href="/terms" target="_blank" style="color:var(--teal);text-decoration:none;font-size:11px;">Terms</a>
             </div>
-          </div>
-
-          <!-- Tab 4: Shortcuts -->
-          <div class="st-pane hidden" data-spane="shortcuts" style="display:flex;flex-direction:column;gap:10px;">
-            <div style="font-size:12px;font-weight:700;color:#fff;">Keyboard & Mouse Shortcuts</div>
-            <div style="font-size:11.5px;color:var(--text-sec);line-height:1.65;background:#0c0d11;border:1px solid var(--border);border-radius:10px;padding:12px;">
-              <div><code style="color:var(--teal);">Space</code> — Play / Pause</div>
-              <div><code style="color:var(--teal);">Ctrl + B</code> — Split Clip at Playhead</div>
-              <div><code style="color:var(--teal);">Ctrl + Z / Y</code> — Undo / Redo</div>
-              <div><code style="color:var(--teal);">Delete / Backspace</code> — Delete Selected Clip</div>
-              <div><code style="color:var(--teal);">Ctrl + Wheel</code> — Zoom Timeline Around Playhead</div>
-              <div><code style="color:var(--teal);">Shift + Wheel</code> — Horizontal Scroll</div>
-            </div>
-            <button id="btnStOpenFullShortcuts" class="btn-ui" style="height:30px;width:fit-content;">Open Full Shortcut Sheet</button>
           </div>
         </div>
       </div>
@@ -1847,12 +1936,23 @@
         }
       }
 
-      // Upper Drop Zone (keeps V1 in the middle, drag here to auto-create V2 / T1)
+      // Dynamic Drop Zones that keep Main Track (V1) vertically centered at all times
+      const tlBodyH = document.querySelector('.tl-body')?.clientHeight || 240;
+      const v1Idx = Math.max(0, state.trackOrder.indexOf('V1'));
+      const tracksAboveV1 = v1Idx;
+      const tracksBelowV1 = Math.max(0, state.trackOrder.length - 1 - v1Idx);
+      const halfArea = Math.max(60, Math.floor((tlBodyH - 26) / 2) - 27);
+      const aboveDzH = Math.max(40, halfArea - tracksAboveV1 * 54);
+      const belowDzH = Math.max(40, halfArea - tracksBelowV1 * 54);
+
       const addDropZone = (pos) => {
+        const dzH = pos === 'above' ? aboveDzH : belowDzH;
         const sh = document.createElement('div'); sh.className = 'trk-row-head spacer';
+        sh.style.height = `${dzH}px`;
         sh.textContent = pos === 'above' ? '+ Overlay (V2)' : '+ Audio (A1)';
         heads.appendChild(sh);
         const dz = document.createElement('div'); dz.className = 'tl-drop-zone'; dz.dataset.dz = pos;
+        dz.style.height = `${dzH}px`;
         dz.textContent = pos === 'above' ? 'Drag clip or media here → V2' : 'Drag audio here → A1';
         dz.ondragover = (e) => { e.preventDefault(); dz.classList.add('drag-over'); };
         dz.ondragleave = () => dz.classList.remove('drag-over');
@@ -2197,7 +2297,8 @@
 
       if (state.subTab === 'input') {
         const selCnt = state.selectedMediaIds.length;
-        aa.innerHTML = `<div class="asset-top-row"><label class="btn-ui" style="color:var(--teal);">+ Import<input id="inUp" type="file" multiple accept="video/*,image/*,audio/*" hidden/></label><button id="btnGdInput" class="btn-ui" style="font-size:10px;color:#60a5fa;">☁ Drive</button><button id="btnAddSel" class="btn-ui" style="font-size:10px;">+ Track (${selCnt})</button><button id="btnSelAll" class="btn-ui" style="font-size:10px;">All</button></div><div style="font-size:10.5px;color:var(--text-sec);">Uploaded files auto-select · Drag to add all selected</div><div id="g3" class="grid-3"></div>`;
+        const gdLinked = typeof gdState !== 'undefined' && gdState.token;
+        aa.innerHTML = `<div class="asset-top-row"><label class="btn-ui" style="color:var(--teal);">+ Import<input id="inUp" type="file" multiple accept="video/*,image/*,audio/*" hidden/></label><button id="btnGdInput" class="btn-ui" style="font-size:10px;color:#60a5fa;">☁ ${gdLinked ? 'Sync Input' : 'Drive'}</button><button id="btnAddSel" class="btn-ui" style="font-size:10px;">+ Track (${selCnt})</button><button id="btnSelAll" class="btn-ui" style="font-size:10px;">All</button></div><div style="font-size:10px;color:${gdLinked?'var(--teal)':'var(--text-sec)'};">${gdLinked ? '☁ Linked to Google Drive · EditQuik/Input' : 'Click media to preview on Monitor · Double-click to add'}</div><div id="g3" class="grid-3"></div>`;
         aa.querySelector('#inUp').onchange = (e) => handleFiles(e.target.files, 'input');
         aa.querySelector('#btnGdInput').onclick = () => openDriveModal('input');
         aa.querySelector('#btnSelAll').onclick = () => {
@@ -2219,6 +2320,7 @@
             if (e.target.closest('.m-add')) return;
             if (state.selectedMediaIds.includes(it.id)) state.selectedMediaIds = state.selectedMediaIds.filter((id) => id !== it.id);
             else state.selectedMediaIds.push(it.id);
+            if (typeof previewMediaOnMonitor === 'function') previewMediaOnMonitor(it);
             renderLeft();
           };
           d.ondragstart = (e) => {
@@ -2236,13 +2338,15 @@
           g.appendChild(d);
         });
       } else if (state.subTab === 'ref') {
-        aa.innerHTML = `<div class="asset-top-row"><label class="btn-ui" style="color:var(--teal);">+ Reference<input id="rUp" type="file" accept="video/*,image/*" hidden/></label><button id="btnGdRef" class="btn-ui" style="font-size:10px;color:#60a5fa;">☁ Drive</button><span style="font-size:10px;color:var(--text-dim);">Cloud Synced</span></div><div id="g3" class="grid-3"></div>`;
+        const gdLinked = typeof gdState !== 'undefined' && gdState.token;
+        aa.innerHTML = `<div class="asset-top-row"><label class="btn-ui" style="color:var(--teal);">+ Reference<input id="rUp" type="file" accept="video/*,image/*" hidden/></label><button id="btnGdRef" class="btn-ui" style="font-size:10px;color:#60a5fa;">☁ ${gdLinked ? 'Sync Reference' : 'Drive'}</button></div><div style="font-size:10px;color:${gdLinked?'var(--teal)':'var(--text-dim)'};">${gdLinked ? '☁ Linked to Google Drive · EditQuik/Reference' : 'Click to preview · Double-click to set Active Reference'}</div><div id="g3" class="grid-3"></div>`;
         aa.querySelector('#rUp').onchange = (e) => handleFiles(e.target.files, 'ref');
         aa.querySelector('#btnGdRef').onclick = () => openDriveModal('ref');
         const g = aa.querySelector('#g3');
         getAllRefs().forEach((it) => {
           const d = document.createElement('div'); d.className = 'm-card';
           if (state.activeRef === it.name) d.style.borderColor = 'var(--teal)';
+          d.onclick = (e) => { if (!e.target.closest('.m-add') && typeof previewMediaOnMonitor === 'function') previewMediaOnMonitor(it); };
           d.ondblclick = () => { state.activeRef = it.name; toast(`Active Reference: ${it.name}`); renderLeft(); };
           const th = it.type==='video'?`<video src="${it.url}" muted></video>`:`<img src="${it.url}"/>`;
           d.innerHTML = `<div class="m-thumb">${th}<button class="m-add" title="Save Reference to Cloud" style="right:28px;background:#3b82f6;color:#fff;font-size:10px;">☁</button><button class="m-add" title="Use Reference">✓</button></div><div class="m-foot">${it.cloud?'☁ ':''}${it.name}</div>`;
@@ -2252,8 +2356,16 @@
           g.appendChild(d);
         });
       } else if (state.subTab === 'out') {
-        aa.innerHTML = `<div style="font-size:11px;color:var(--text-sec);">output/</div>`;
-        state.outMedia.forEach((o) => { const d = document.createElement('div'); d.className='m-card'; d.innerHTML=`<video src="${o.url}" controls style="width:100%;max-height:110px;"></video><div class="m-foot">${o.name}</div>`; aa.appendChild(d); });
+        const gdLinked = typeof gdState !== 'undefined' && gdState.token;
+        aa.innerHTML = `<div class="asset-top-row"><button id="btnGdOut" class="btn-ui" style="font-size:10px;color:#60a5fa;">☁ ${gdLinked ? 'Browse Drive Output' : 'Connect Drive'}</button></div><div style="font-size:10px;color:${gdLinked?'var(--teal)':'var(--text-sec)'};">${gdLinked ? '☁ Linked to Google Drive · EditQuik/Output' : 'Exported videos appear here'}</div><div id="gOut" class="grid-3"></div>`;
+        aa.querySelector('#btnGdOut').onclick = () => openDriveModal('output');
+        const goBox = aa.querySelector('#gOut');
+        state.outMedia.forEach((o) => {
+          const d = document.createElement('div'); d.className = 'm-card';
+          d.onclick = () => { if (typeof previewMediaOnMonitor === 'function') previewMediaOnMonitor({ ...o, type: 'video' }); };
+          d.innerHTML = `<div class="m-thumb"><video src="${o.url}" muted></video></div><div class="m-foot">${o.name}</div>`;
+          goBox.appendChild(d);
+        });
       } else if (state.subTab.startsWith('m_') || state.subTab === 'ov') {
         const isAud = state.subTab !== 'ov';
         const genreMap = { m_trend:'trending upbeat', m_vlog:'vlog chill', m_mkt:'corporate', m_cute:'happy ukulele', m_dream:'dreamy ambient', m_travel:'acoustic travel', m_fit:'workout electronic', m_party:'dance party', ov:'nature' };
@@ -3612,7 +3724,87 @@ Return STRICT JSON ONLY (EditGraph v4):
     document.getElementById('btnMagnet').onclick = (e) => { state.magnet=!state.magnet; e.currentTarget.classList.toggle('active',state.magnet); if(state.magnet){applyMagnet();} renderAll(); };
     document.getElementById('btnSnap').onclick = (e) => { state.snap=!state.snap; e.currentTarget.classList.toggle('active',state.snap); saveProject(); };
     document.getElementById('btnLinkage').onclick = (e) => { state.linkage=!state.linkage; e.currentTarget.classList.toggle('active',state.linkage); saveProject(); toast(`Track Linkage: ${state.linkage?'ON':'OFF'}`); };
-    document.getElementById('btnWhisper').onclick = () => { ['Welcome to EditQuik','Synced with Whisper','Styled by HyperFrames'].forEach((t,i)=>addClip({type:'text',name:t,text:t,duration:2.5,fontSize:40,color:'#00dae4',y:80},'T1',i*2.6)); toast('Whisper captions added'); };
+    // Real Voiceover Recorder (Timeline Mic Button -> records audio directly onto A1 at playhead)
+    let voRecorder = null, voStream = null, voChunks = [], voStartMs = 0, voStartPlayhead = 0, voTimer = null;
+    document.getElementById('btnWhisper').title = 'Record Voiceover (Click to Start / Stop)';
+    document.getElementById('btnWhisper').onclick = async () => {
+      const btn = document.getElementById('btnWhisper');
+      if (voRecorder && voRecorder.state === 'recording') {
+        voRecorder.stop();
+        clearInterval(voTimer);
+        btn.style.background = ''; btn.style.color = '';
+        btn.classList.remove('active');
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia) return toast('Microphone recording requires HTTPS / modern browser');
+      try {
+        voStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        voChunks = [];
+        voStartMs = Date.now();
+        voStartPlayhead = Number(state.playhead.toFixed(2));
+        voRecorder = new MediaRecorder(voStream);
+        voRecorder.ondataavailable = (e) => { if (e.data.size > 0) voChunks.push(e.data); };
+        voRecorder.onstop = () => {
+          voStream.getTracks().forEach((t) => t.stop());
+          const blob = new Blob(voChunks, { type: voRecorder.mimeType || 'audio/webm' });
+          const dur = Math.max(0.5, Number(((Date.now() - voStartMs) / 1000).toFixed(2)));
+          const url = URL.createObjectURL(blob);
+          const name = `Voiceover_${new Date().toTimeString().slice(0,8).replace(/:/g,'')}.webm`;
+          const item = { id: uid(), name, type: 'audio', url, duration: dur };
+          state.inputMedia.unshift(item);
+          const trk = state.trackOrder.includes('A1') ? 'A1' : nextTrackName('A', 'audio');
+          addClip(item, trk, voStartPlayhead);
+          renderLeft();
+          toast(`✓ Voiceover recorded (${dur}s) → ${trk}`);
+        };
+        voRecorder.start();
+        btn.style.background = '#ef4444'; btn.style.color = '#fff';
+        btn.classList.add('active');
+        toast('🎙 Recording voiceover... Click Mic again to stop');
+        voTimer = setInterval(() => {
+          const sec = ((Date.now() - voStartMs) / 1000).toFixed(1);
+          btn.title = `Recording ${sec}s — Click to stop`;
+        }, 200);
+      } catch (err) {
+        toast(`Microphone access denied: ${err?.message || 'Allow mic permission in browser'}`);
+      }
+    };
+
+    // Single-click Media Panel -> Auto-Preview / Auto-Play on Center Monitor
+    function stopMonitorMediaPreview() {
+      const ov = document.getElementById('monitorMediaPreview');
+      if (ov) {
+        const v = ov.querySelector('video,audio');
+        if (v) { try { v.pause(); } catch {} }
+        ov.remove();
+      }
+    }
+    function previewMediaOnMonitor(it) {
+      if (!it || !it.url) return;
+      stopMonitorMediaPreview();
+      if (state.playing) { state.playing = false; syncMediaPlayback(); }
+      const wrap = document.getElementById('canvasWrap') || document.getElementById('previewCanvas')?.parentElement;
+      if (!wrap) return;
+      const ov = document.createElement('div');
+      ov.id = 'monitorMediaPreview';
+      ov.style.cssText = 'position:absolute;inset:0;z-index:25;background:#000;display:flex;align-items:center;justify-content:center;border-radius:6px;overflow:hidden;';
+      if (it.type === 'image') {
+        ov.innerHTML = `<img src="${it.url}" style="max-width:100%;max-height:100%;object-fit:contain;"/>`;
+      } else if (it.type === 'audio') {
+        ov.innerHTML = `<div style="text-align:center;padding:20px;"><div style="font-size:36px;margin-bottom:8px;">🎵</div><div style="font-size:12px;color:#fff;margin-bottom:10px;">${it.name}</div><audio src="${it.url}" controls autoplay style="width:240px;"></audio></div>`;
+      } else {
+        ov.innerHTML = `<video src="${it.url}" autoplay controls playsinline style="width:100%;height:100%;object-fit:contain;"></video>`;
+      }
+      const badge = document.createElement('button');
+      badge.className = 'btn-ui';
+      badge.style.cssText = 'position:absolute;top:8px;right:8px;height:24px;font-size:10px;background:rgba(0,0,0,0.72);border-color:rgba(255,255,255,0.2);z-index:2;';
+      badge.textContent = `Preview: ${it.name} ✕`;
+      badge.onclick = stopMonitorMediaPreview;
+      ov.appendChild(badge);
+      wrap.appendChild(ov);
+    }
+    document.getElementById('tlScroll')?.addEventListener('pointerdown', stopMonitorMediaPreview);
+    document.getElementById('btnPlay')?.addEventListener('click', stopMonitorMediaPreview);
     document.getElementById('zSlider').oninput = (e) => { setTimelineZoom(Number(e.target.value)); };
     document.getElementById('btnZOut').onclick = () => { setTimelineZoom(state.pxPerSec - 30); };
     document.getElementById('btnZIn').onclick = () => { setTimelineZoom(state.pxPerSec + 45); };
@@ -4152,7 +4344,7 @@ Return STRICT JSON ONLY (EditGraph v4):
             card.innerHTML = `<div class="m-thumb">${isDir ? '📁' : f.thumbnailLink ? `<img src="${f.thumbnailLink}"/>` : '🎬'}${isSel ? '<span style="position:absolute;top:4px;left:4px;background:var(--teal);color:#000;font-size:9px;font-weight:800;padding:1px 4px;border-radius:3px;">✓</span>' : ''}</div><div class="m-foot">${f.name}</div>`;
           }
           card.onclick = () => {
-            if (isDir) { loadDriveFolder(f.id); return; }
+            if (isDir) { loadDriveFolder(f.id, f.name); return; }
             if (gdState.selectedIds.has(f.id)) gdState.selectedIds.delete(f.id); else gdState.selectedIds.add(f.id);
             renderDriveList();
           };
@@ -4540,6 +4732,22 @@ Return STRICT JSON ONLY (EditGraph v4):
       if (openAiAfter) document.getElementById('btnEditPilot').click();
     }
 
+    const TRASH_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
+    const trashSelectedIds = new Set();
+
+    function purgeExpiredTrash() {
+      const list = loadProjectsList();
+      const now = Date.now();
+      const kept = list.filter((p) => !p.trashed || !p.trashedAt || (now - p.trashedAt) < TRASH_RETENTION_MS);
+      if (kept.length !== list.length) saveProjectsList(kept);
+      return kept;
+    }
+
+    function updateTrashBulkUI(trashList) {
+      const selEl = document.getElementById('trashSelCount');
+      if (selEl) selEl.textContent = `${trashSelectedIds.size} of ${trashList.length} selected`;
+    }
+
     function renderHomeProjects() {
       syncHomeBrandAndUser();
       const grid = document.getElementById('homeProjGrid');
@@ -4547,58 +4755,60 @@ Return STRICT JSON ONLY (EditGraph v4):
       const heroWrap = document.getElementById('homeHeroWrap');
       const projSec = document.getElementById('homeProjSection');
       const driveSec = document.getElementById('homeDriveSection');
+      const trashHint = document.getElementById('trashHintBadge');
+      const trashBar = document.getElementById('trashBulkBar');
       const q = (document.getElementById('homeSearch')?.value || '').trim().toLowerCase();
 
       if (homeNavMode === 'drive') {
         if (heroWrap) heroWrap.classList.add('hidden');
         if (projSec) projSec.classList.add('hidden');
         if (driveSec) driveSec.classList.remove('hidden');
-        loadDriveFolder(gdState.currentFolderKey || 'input');
+        loadDriveFolder(gdState.homeDirStack?.length ? gdState.homeDirStack[gdState.homeDirStack.length - 1].id : 'root');
         return;
       }
-      if (heroWrap) heroWrap.classList.toggle('hidden', homeNavMode === 'trash');
+      const showTrash = homeNavMode === 'trash';
+      if (heroWrap) heroWrap.classList.toggle('hidden', showTrash);
       if (projSec) projSec.classList.remove('hidden');
       if (driveSec) driveSec.classList.add('hidden');
+      if (trashHint) trashHint.classList.toggle('hidden', !showTrash);
+      if (trashBar) trashBar.classList.toggle('hidden', !showTrash);
       if (!grid) return;
       grid.innerHTML = '';
 
-      if (homeNavMode === 'refs') {
-        titleEl.textContent = 'Reference Library (Cloud + Local)';
-        const refs = getAllRefs();
-        if (!refs.length) {
-          grid.innerHTML = `<div style="grid-column:1/-1;color:var(--text-dim);padding:24px;">No references saved yet. Upload one inside a project or Google Drive.</div>`;
-          return;
-        }
-        refs.forEach((r) => {
-          const card = document.createElement('div'); card.className = 'proj-card';
-          const media = r.type === 'video' ? `<video src="${r.url}" muted style="width:100%;height:100%;object-fit:cover;"></video>` : `<img src="${r.url}"/>`;
-          card.innerHTML = `<div class="proj-thumb">${media}</div><div class="proj-name">${r.cloud ? '☁ ' : ''}${r.name}</div><div class="proj-meta">Reference Style · ${Math.round(r.duration || 8)}s</div>`;
-          card.onclick = () => { state.activeRef = r.name; createNewProject(true); };
-          grid.appendChild(card);
-        });
-        return;
+      titleEl.textContent = showTrash ? 'Trash' : 'Projects';
+      const allProjects = purgeExpiredTrash();
+      const list = allProjects.filter((p) => (!!p.trashed === showTrash) && (!q || (p.name || '').toLowerCase().includes(q)));
+
+      if (showTrash) {
+        [...trashSelectedIds].forEach((id) => { if (!list.some((p) => p.id === id)) trashSelectedIds.delete(id); });
+        updateTrashBulkUI(list);
+      } else {
+        trashSelectedIds.clear();
       }
 
-      const showTrash = homeNavMode === 'trash';
-      titleEl.textContent = showTrash ? 'Trash' : 'Projects';
-      const list = loadProjectsList().filter((p) => (!!p.trashed === showTrash) && (!q || (p.name || '').toLowerCase().includes(q)));
-
       if (!list.length) {
-        grid.innerHTML = `<div style="grid-column:1/-1;color:var(--text-dim);padding:28px;text-align:center;border:1px dashed var(--border);border-radius:10px;">${showTrash ? 'Trash is empty.' : 'No projects yet — click "+ Create project" above to start editing.'}</div>`;
+        grid.innerHTML = `<div style="grid-column:1/-1;color:var(--text-dim);padding:28px;text-align:center;border:1px dashed var(--border);border-radius:10px;">${showTrash ? 'Trash is empty. Deleted projects stay here for 30 days before auto-deletion.' : 'No projects yet — click "+ Create project" above to start editing.'}</div>`;
         return;
       }
 
       list.forEach((p) => {
         const mm = String(Math.floor((p.duration || 0) / 60)).padStart(2, '0');
         const ss = String((p.duration || 0) % 60).padStart(2, '0');
+        const isSel = showTrash && trashSelectedIds.has(p.id);
+        const daysLeft = showTrash ? Math.max(1, Math.ceil((TRASH_RETENTION_MS - (Date.now() - (p.trashedAt || Date.now()))) / 86400000)) : 30;
         const card = document.createElement('div'); card.className = 'proj-card';
+        if (isSel) card.style.outline = '2px solid var(--teal)';
         const thumbHtml = p.thumb
           ? `<img src="${p.thumb}" alt="${p.name}"/>`
           : `<div style="color:var(--text-dim);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px;"><span style="font-size:22px;opacity:0.45;">🎬</span><span>${p.ratio || '9:16'}</span></div>`;
-        card.innerHTML = `<div class="proj-thumb">${thumbHtml}<div class="proj-acts">${showTrash ? `<button class="proj-act-btn p-rest" title="Restore">↺</button><button class="proj-act-btn p-del" title="Delete Forever">✕</button>` : `<button class="proj-act-btn p-ren" title="Rename">✎</button><button class="proj-act-btn p-del" title="Move to Trash">🗑</button>`}</div></div><div class="proj-name">${p.name}</div><div class="proj-meta">${p.clipCount || 0} clips | ${mm}:${ss}</div>`;
+        const selBadge = showTrash ? `<span style="position:absolute;top:6px;left:6px;width:18px;height:18px;border-radius:5px;border:1.5px solid ${isSel?'var(--teal)':'rgba(255,255,255,0.4)'};background:${isSel?'var(--teal)':'rgba(0,0,0,0.55)'};color:#000;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;z-index:4;">${isSel?'✓':''}</span>` : '';
+        card.innerHTML = `<div class="proj-thumb">${thumbHtml}${selBadge}<div class="proj-acts">${showTrash ? `<button class="proj-act-btn p-rest" title="Restore">↺</button><button class="proj-act-btn p-del" title="Delete Forever">✕</button>` : `<button class="proj-act-btn p-ren" title="Rename">✎</button><button class="proj-act-btn p-del" title="Move to Trash">🗑</button>`}</div></div><div class="proj-name">${p.name}</div><div class="proj-meta">${showTrash ? `Auto-deletes in ${daysLeft}d` : `${p.clipCount || 0} clips | ${mm}:${ss}`}</div>`;
         card.onclick = (e) => {
           if (e.target.closest('.proj-act-btn')) return;
-          if (!showTrash) openProjectById(p.id);
+          if (showTrash) {
+            if (trashSelectedIds.has(p.id)) trashSelectedIds.delete(p.id); else trashSelectedIds.add(p.id);
+            renderHomeProjects();
+          } else openProjectById(p.id);
         };
         card.querySelector('.p-ren')?.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -4611,18 +4821,38 @@ Return STRICT JSON ONLY (EditGraph v4):
         card.querySelector('.p-rest')?.addEventListener('click', (e) => {
           e.stopPropagation();
           const all = loadProjectsList(); const item = all.find((x) => x.id === p.id);
-          if (item) { item.trashed = false; saveProjectsList(all); renderHomeProjects(); toast('Project restored'); }
+          if (item) { item.trashed = false; delete item.trashedAt; saveProjectsList(all); renderHomeProjects(); toast('Project restored'); }
         });
         card.querySelector('.p-del')?.addEventListener('click', (e) => {
           e.stopPropagation();
           let all = loadProjectsList();
           if (showTrash) all = all.filter((x) => x.id !== p.id);
-          else { const item = all.find((x) => x.id === p.id); if (item) item.trashed = true; }
-          saveProjectsList(all); renderHomeProjects(); toast(showTrash ? 'Deleted permanently' : 'Moved to Trash');
+          else { const item = all.find((x) => x.id === p.id); if (item) { item.trashed = true; item.trashedAt = Date.now(); } }
+          saveProjectsList(all); renderHomeProjects(); toast(showTrash ? 'Deleted permanently' : 'Moved to Trash (auto-deletes in 30 days)');
         });
         grid.appendChild(card);
       });
     }
+
+    document.getElementById('btnTrashBack').onclick = () => setHomeNav('projects');
+    document.getElementById('btnTrashSelAll').onclick = () => {
+      const trashList = purgeExpiredTrash().filter((p) => p.trashed);
+      if (trashSelectedIds.size === trashList.length) trashSelectedIds.clear();
+      else trashList.forEach((p) => trashSelectedIds.add(p.id));
+      renderHomeProjects();
+    };
+    document.getElementById('btnTrashRestoreSel').onclick = () => {
+      if (!trashSelectedIds.size) return toast('Select at least 1 project in Trash');
+      const all = loadProjectsList();
+      all.forEach((p) => { if (trashSelectedIds.has(p.id)) { p.trashed = false; delete p.trashedAt; } });
+      saveProjectsList(all); trashSelectedIds.clear(); renderHomeProjects(); toast('Selected projects restored');
+    };
+    document.getElementById('btnTrashDelSel').onclick = () => {
+      if (!trashSelectedIds.size) return toast('Select at least 1 project in Trash');
+      const cnt = trashSelectedIds.size;
+      const all = loadProjectsList().filter((p) => !trashSelectedIds.has(p.id));
+      saveProjectsList(all); trashSelectedIds.clear(); renderHomeProjects(); toast(`Permanently deleted ${cnt} project(s)`);
+    };
 
     function showAppScreen(scr) {
       const sLog = document.getElementById('screenLogin'), sHome = document.getElementById('screenHome');
@@ -4634,7 +4864,7 @@ Return STRICT JSON ONLY (EditGraph v4):
         renderHomeProjects();
       } else {
         sLog.classList.add('hidden'); sHome.classList.add('hidden');
-        requestAnimationFrame(() => { renderMonitorRulers(); renderGuides(); });
+        requestAnimationFrame(() => { renderTimeline(); renderMonitorRulers(); renderGuides(); });
       }
     }
 
@@ -4690,16 +4920,71 @@ Return STRICT JSON ONLY (EditGraph v4):
       }
     };
 
-    // Unified Settings Modal Logic
-    function openSettingsModal(initialTab = 'general') {
+    // Real Media Cache Engine (caches played music, SFX & text previews with configurable auto-delete days)
+    const EQ_CACHE_NAME = 'editquik-media-cache-v1';
+    const EQ_CACHE_META_KEY = 'editquik_cache_meta_v1';
+    const eqCache = {
+      getMeta() { try { return JSON.parse(localStorage.getItem(EQ_CACHE_META_KEY) || '{}'); } catch { return {}; } },
+      saveMeta(m) { localStorage.setItem(EQ_CACHE_META_KEY, JSON.stringify(m)); },
+      async remember(url, bytesEstimate = 180000) {
+        if (!url) return;
+        const m = this.getMeta();
+        m[url] = { ts: Date.now(), size: bytesEstimate };
+        this.saveMeta(m);
+        if ('caches' in window && /^https?:/.test(url)) {
+          try { const c = await caches.open(EQ_CACHE_NAME); await c.add(url); } catch {}
+        }
+      },
+      async purgeExpired() {
+        const mode = localStorage.getItem('editquik_cache_mode') || 'auto';
+        if (mode === 'keep') return;
+        const days = Number(localStorage.getItem('editquik_cache_days') || 15);
+        const cutoff = Date.now() - days * 86400000;
+        const m = this.getMeta();
+        let changed = false;
+        const c = ('caches' in window) ? await caches.open(EQ_CACHE_NAME).catch(() => null) : null;
+        for (const [u, info] of Object.entries(m)) {
+          if ((info?.ts || 0) < cutoff) {
+            delete m[u]; changed = true;
+            if (c) try { await c.delete(u); } catch {}
+          }
+        }
+        if (changed) this.saveMeta(m);
+      },
+      async calcSizeMB() {
+        await this.purgeExpired();
+        const m = this.getMeta();
+        const totalBytes = Object.values(m).reduce((acc, v) => acc + (v?.size || 0), 0);
+        return (totalBytes / 1048576).toFixed(2);
+      },
+      async clearAll() {
+        localStorage.removeItem(EQ_CACHE_META_KEY);
+        if ('caches' in window) { try { await caches.delete(EQ_CACHE_NAME); } catch {} }
+      }
+    };
+    if (typeof togglePreviewAudio === 'function') {
+      const _origPrevAud = togglePreviewAudio;
+      togglePreviewAudio = function (url, btn) { eqCache.remember(url, 320000); return _origPrevAud(url, btn); };
+    }
+
+    // Unified CapCut-Style 4-Tab Settings Modal (Draft / Edit / Performance / General)
+    async function openSettingsModal(initialTab = 'draft') {
       updateGoogleAuthUI();
-      const defR = document.getElementById('stDefRatio');
-      if (defR) defR.value = localStorage.getItem('editquik_def_ratio') || '9:16';
-      const expP = document.getElementById('stExpPrefix');
-      if (expP) expP.value = localStorage.getItem('editquik_exp_prefix') || 'EQ_';
+      const cacheMode = localStorage.getItem('editquik_cache_mode') || 'auto';
+      const cacheDays = localStorage.getItem('editquik_cache_days') || '15';
+      document.getElementById('stCacheKeep').checked = cacheMode === 'keep';
+      document.getElementById('stCacheAuto').checked = cacheMode !== 'keep';
+      document.getElementById('stCacheDays').value = cacheDays;
+      document.getElementById('stCacheSizeVal').textContent = `${await eqCache.calcSizeMB()} MB`;
+      document.getElementById('stStepFrames').value = localStorage.getItem('editquik_step_frames') || '10';
+      document.getElementById('stAdjUnits').value = localStorage.getItem('editquik_adj_units') || '10';
+      document.getElementById('stImgDur').value = localStorage.getItem('editquik_img_dur') || '5.0';
+      document.getElementById('stTargetLufs').value = localStorage.getItem('editquik_target_lufs') || '-23';
+      document.getElementById('stDefRatio').value = localStorage.getItem('editquik_def_ratio') || '9:16';
+      document.getElementById('stExpPrefix').value = localStorage.getItem('editquik_exp_prefix') || 'EQ_';
+      document.getElementById('stLang').value = localStorage.getItem('editquik_lang') || 'en';
       const isStg = location.hostname.includes('staging-a');
-      const envT = document.getElementById('stEnvText');
-      if (envT) envT.textContent = isStg ? 'Staging A (Testing Environment)' : 'Live Production';
+      document.getElementById('stEnvText').textContent = isStg ? 'Staging A (Testing)' : 'Live Production';
       document.querySelectorAll('.st-tab').forEach((b) => b.classList.toggle('active', b.dataset.stab === initialTab));
       document.querySelectorAll('.st-pane').forEach((p) => p.classList.toggle('hidden', p.dataset.spane !== initialTab));
       document.getElementById('settingsModal').classList.remove('hidden');
@@ -4711,15 +4996,27 @@ Return STRICT JSON ONLY (EditGraph v4):
       };
     });
     document.getElementById('btnCloseSettings').onclick = () => document.getElementById('settingsModal').classList.add('hidden');
-    document.getElementById('btnHomeSettings').onclick = () => openSettingsModal('general');
-    document.getElementById('btnOpenSettings').onclick = () => openSettingsModal('general');
+    document.getElementById('btnOpenSettings').onclick = () => openSettingsModal('draft');
+    document.getElementById('stCacheKeep').onchange = () => { localStorage.setItem('editquik_cache_mode', 'keep'); toast('Cache set to never auto-delete'); };
+    document.getElementById('stCacheAuto').onchange = () => { localStorage.setItem('editquik_cache_mode', 'auto'); toast('Cache auto-delete enabled'); };
+    document.getElementById('stCacheDays').onchange = (e) => { localStorage.setItem('editquik_cache_days', e.target.value); toast(`Auto-delete cache older than ${e.target.value} days`); };
+    document.getElementById('btnClearMediaCache').onclick = async () => {
+      await eqCache.clearAll();
+      document.getElementById('stCacheSizeVal').textContent = '0.00 MB';
+      toast('✓ Media cache cleared');
+    };
+    document.getElementById('stStepFrames').onchange = (e) => localStorage.setItem('editquik_step_frames', e.target.value);
+    document.getElementById('stAdjUnits').onchange = (e) => localStorage.setItem('editquik_adj_units', e.target.value);
+    document.getElementById('stImgDur').onchange = (e) => localStorage.setItem('editquik_img_dur', e.target.value);
+    document.getElementById('stTargetLufs').onchange = (e) => { localStorage.setItem('editquik_target_lufs', e.target.value); toast(`Target loudness: ${e.target.value} LUFS`); };
+    document.getElementById('stDefRatio').onchange = (e) => { localStorage.setItem('editquik_def_ratio', e.target.value); toast(`Default ratio saved: ${e.target.value}`); };
+    document.getElementById('stExpPrefix').onchange = (e) => { localStorage.setItem('editquik_exp_prefix', e.target.value || 'EQ_'); toast('Export prefix saved'); };
+    document.getElementById('stLang').onchange = (e) => { localStorage.setItem('editquik_lang', e.target.value); toast('Language preference saved'); };
     document.getElementById('btnStLogoPicker').onclick = () => {
       document.getElementById('settingsModal').classList.add('hidden');
       renderLogoPicker();
       document.getElementById('logoModal').classList.remove('hidden');
     };
-    document.getElementById('stDefRatio').onchange = (e) => { localStorage.setItem('editquik_def_ratio', e.target.value); toast(`Default ratio saved: ${e.target.value}`); };
-    document.getElementById('stExpPrefix').onchange = (e) => { localStorage.setItem('editquik_exp_prefix', e.target.value || 'EQ_'); toast('Export filename prefix saved'); };
     document.getElementById('btnStConnectDrive').onclick = startGoogleLogin;
     document.getElementById('btnStCreateFolders').onclick = ensureEditQuikDriveTree;
     document.getElementById('btnStMcpToggle').onclick = () => {
@@ -4728,7 +5025,7 @@ Return STRICT JSON ONLY (EditGraph v4):
         const st = document.getElementById('stMcpStatus');
         const btn = document.getElementById('btnStMcpToggle');
         const connected = document.getElementById('mcpLbl')?.textContent?.includes('Live');
-        if (st) st.textContent = connected ? 'Connected to Antigravity MCP' : 'Disconnected (start local mcp-server.mjs)';
+        if (st) st.textContent = connected ? 'Connected to Antigravity MCP' : 'Disconnected';
         if (btn) btn.textContent = connected ? 'Disconnect MCP Bridge' : 'Connect MCP Bridge';
       }, 400);
     };
@@ -4737,15 +5034,56 @@ Return STRICT JSON ONLY (EditGraph v4):
       document.getElementById('btnShortcuts').click();
     };
 
-    // Inline Home Google Drive Controls
+    // Profile Dropdown Menu (Settings / Switch account / Sign out)
+    const profDd = document.getElementById('profileDropdown');
+    document.getElementById('homeUserCard').onclick = (e) => {
+      e.stopPropagation();
+      profDd.classList.toggle('hidden');
+    };
+    document.addEventListener('click', (e) => {
+      if (profDd && !profDd.classList.contains('hidden') && !e.target.closest('#profileDropdown') && !e.target.closest('#homeUserCard')) {
+        profDd.classList.add('hidden');
+      }
+    });
+    document.getElementById('ddSettings').onclick = () => { profDd.classList.add('hidden'); openSettingsModal('draft'); };
+    document.getElementById('ddSwitchAcc').onclick = () => {
+      profDd.classList.add('hidden');
+      sessionStorage.removeItem('editquik_entered_v1');
+      showAppScreen('login');
+    };
+    document.getElementById('ddSignOut').onclick = () => {
+      profDd.classList.add('hidden');
+      document.getElementById('btnSignOut').click();
+    };
+
+    // Inline Home Google Drive Controls (Direct Personal My Drive + Breadcrumb Navigation)
+    gdState.homeDirStack = [{ id: 'root', name: 'My Drive' }];
     function setHomeNav(mode) {
       homeNavMode = mode;
       document.querySelectorAll('.hnav-btn[data-hnav]').forEach((x) => x.classList.toggle('active', x.dataset.hnav === mode));
       renderHomeProjects();
     }
-    document.querySelectorAll('.hd-tab').forEach((b) => { b.onclick = () => loadDriveFolder(b.dataset.gd); });
-    document.getElementById('btnHdRefresh').onclick = () => loadDriveFolder(gdState.currentFolderKey || 'input');
-    document.getElementById('btnHdEnsure').onclick = ensureEditQuikDriveTree;
+    const _origLoadDriveFolder = loadDriveFolder;
+    loadDriveFolder = async function (folderKeyOrId, folderName) {
+      if (homeNavMode === 'drive') {
+        if (folderKeyOrId === 'root') {
+          gdState.homeDirStack = [{ id: 'root', name: 'My Drive' }];
+        } else if (folderName) {
+          gdState.homeDirStack.push({ id: folderKeyOrId, name: folderName });
+        }
+        const bc = document.getElementById('hdBreadcrumb');
+        if (bc) bc.textContent = '☁ ' + gdState.homeDirStack.map((x) => x.name).join('  ›  ');
+        document.getElementById('btnHdBackDir')?.classList.toggle('hidden', gdState.homeDirStack.length <= 1);
+      }
+      return _origLoadDriveFolder(folderKeyOrId);
+    };
+    document.getElementById('btnHdBackDir').onclick = () => {
+      if (gdState.homeDirStack.length > 1) {
+        gdState.homeDirStack.pop();
+        loadDriveFolder(gdState.homeDirStack[gdState.homeDirStack.length - 1].id);
+      }
+    };
+    document.getElementById('btnHdRefresh').onclick = () => loadDriveFolder(gdState.homeDirStack[gdState.homeDirStack.length - 1].id || 'root');
     document.getElementById('btnHdConnectGoogle').onclick = startGoogleLogin;
     document.getElementById('btnHdUpload').onclick = () => document.getElementById('hdUploadInp').click();
     document.getElementById('hdUploadInp').onchange = (e) => {
@@ -4755,13 +5093,12 @@ Return STRICT JSON ONLY (EditGraph v4):
     document.getElementById('btnHdLinkGo').onclick = () => {
       const val = document.getElementById('hdLinkInput').value.trim();
       const mFolder = val.match(/folders\/([a-zA-Z0-9_-]+)/);
-      if (mFolder) return loadDriveFolder(mFolder[1]);
+      if (mFolder) return loadDriveFolder(mFolder[1], 'Shared Folder');
       const mFile = val.match(/\/d\/([a-zA-Z0-9_-]+)/) || val.match(/id=([a-zA-Z0-9_-]+)/);
       if (mFile) {
         const url = `https://drive.google.com/uc?export=download&id=${mFile[1]}`;
         const it = { id: uid(), name: `GDrive_${mFile[1].slice(0,6)}.mp4`, type: 'video', url, duration: 8, fps: 30 };
-        if (gdState.currentFolderKey === 'ref') { state.refMedia.unshift(it); state.activeRef = it.name; }
-        else { state.inputMedia.unshift(it); state.selectedMediaIds = [it.id]; }
+        state.inputMedia.unshift(it); state.selectedMediaIds = [it.id];
         showAppScreen('editor'); renderLeft(); toast('Imported Drive link into Editor');
       } else toast('Paste a valid Google Drive File or Folder URL');
     };
@@ -4778,7 +5115,7 @@ Return STRICT JSON ONLY (EditGraph v4):
       }
       if (asNewProject) createNewProject(false);
       else showAppScreen('editor');
-      handleFiles(added, gdState.currentFolderKey === 'ref' ? 'ref' : 'input');
+      handleFiles(added, 'input');
     }
     document.getElementById('btnHdImportActive').onclick = () => importSelectedFromHomeDrive(false);
     document.getElementById('btnHdImportNew').onclick = () => importSelectedFromHomeDrive(true);
@@ -4799,12 +5136,7 @@ Return STRICT JSON ONLY (EditGraph v4):
     document.getElementById('qaOpenEditor').onclick = () => showAppScreen('editor');
     document.getElementById('homeSearch').oninput = renderHomeProjects;
     document.getElementById('btnHomeTrash').onclick = () => setHomeNav(homeNavMode === 'trash' ? 'projects' : 'trash');
-    document.getElementById('btnHomeSync').onclick = () => {
-      if (gdState.token) ensureEditQuikDriveTree();
-      else setHomeNav('drive');
-    };
     document.getElementById('homeLogoBtn').onclick = () => setHomeNav('projects');
-    document.getElementById('homeUserCard').onclick = () => { updateGoogleAuthUI(); document.getElementById('loginModal').classList.remove('hidden'); };
     document.querySelectorAll('.hnav-btn[data-hnav]').forEach((b) => {
       b.onclick = () => setHomeNav(b.dataset.hnav);
     });
@@ -4818,11 +5150,11 @@ Return STRICT JSON ONLY (EditGraph v4):
     const _origApplyLogo = applyEqLogo;
     applyEqLogo = function (id) { _origApplyLogo(id); syncHomeBrandAndUser(); };
     const _origUpdateAuth = updateGoogleAuthUI;
-    updateGoogleAuthUI = function () { _origUpdateAuth(); syncHomeBrandAndUser(); };
+    updateGoogleAuthUI = function () { _origUpdateAuth(); syncHomeBrandAndUser(); renderLeft(); };
     const _origSaveProject = saveProject;
     saveProject = function () { _origSaveProject(); if (currentProjId) saveCurrentProjectToList(); };
 
-    window.addEventListener('resize', () => { renderMonitorRulers(); renderGuides(); });
+    window.addEventListener('resize', () => { renderTimeline(); renderMonitorRulers(); renderGuides(); });
     renderLeft(); updateAspect(); renderAll();
     syncHomeBrandAndUser();
     showAppScreen(sessionStorage.getItem('editquik_entered_v1') ? 'home' : 'login');

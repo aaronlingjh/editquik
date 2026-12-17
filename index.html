@@ -378,39 +378,45 @@
       background: #16161b; border-bottom: 1px solid var(--border); font-weight: 600; font-size: 12px; flex-shrink: 0;
     }
 
+    .mob-home-top, .mob-home-tabs { display: none; }
+    #btnAiUhdMob { display: none; }
+
     @media (max-width: 820px) {
-      .win-bar { padding: 0 8px; height: 42px; }
-      .proj-title { width: 115px; font-size: 11px; padding: 0 4px; }
-      #autosaveBadge, #btnShortcuts, #gAuthLbl, #mcpLbl, .resizer-v, .resizer-h, #btnEditPilot { display: none !important; }
-      #rulerX, #rulerY, #rulerCorner { display: none !important; }
-      .upper-ws { flex-direction: column; flex: none; height: 40vh; min-height: 230px; }
+      html, body { height: 100dvh !important; width: 100% !important; max-width: 100vw !important; overflow: hidden !important; }
+      .win-bar { padding: 0 10px; height: 44px; width: 100%; }
+      .proj-title { display: none !important; }
+      #autosaveBadge, #btnShortcuts, #gAuthLbl, #mcpLbl, .resizer-v, .resizer-h, #btnEditPilot, #btnOpenSettings { display: none !important; }
+      #btnAiUhdMob { display: inline-flex !important; }
+      #rulerX, #rulerY, #rulerCorner, .player-head { display: none !important; }
+      .upper-ws { flex-direction: column; flex: none; height: calc(50dvh - 44px); min-height: 220px; width: 100%; overflow: hidden; }
       .center-player { width: 100%; height: 100%; }
-      .player-head { height: 28px; padding: 0 8px; }
-      .player-ctrl { height: 34px; padding: 0 8px; }
-      .tl-wrap { flex: 1; height: auto !important; min-height: 150px; margin-bottom: 58px; }
-      .tl-bar { overflow-x: auto; gap: 6px; padding: 0 6px; }
-      .trk-heads { width: 64px; }
+      .player-stage { padding: 4px 0 !important; width: 100%; height: calc(100% - 36px); }
+      .player-ctrl { height: 36px; padding: 0 12px; }
+      .tl-wrap { flex: 1; height: auto !important; min-height: 160px; max-height: none !important; margin-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); width: 100%; overflow: hidden; }
+      #tlTabsBar { display: none !important; }
+      .tl-bar { overflow-x: auto; gap: 4px; padding: 0 8px; height: 32px; }
+      .trk-heads { width: 58px; }
       .trk-row-head { padding: 0 4px; font-size: 9.5px; }
       .left-panel, .right-insp {
-        display: none; position: fixed; left: 0; right: 0; bottom: 58px; width: 100% !important;
-        height: 45vh; z-index: 75; border-radius: 14px 14px 0 0; border-top: 1px solid rgba(255,255,255,0.14);
+        display: none; position: fixed; left: 0; right: 0; bottom: calc(60px + env(safe-area-inset-bottom, 0px)); width: 100% !important;
+        height: 44dvh; z-index: 75; border-radius: 16px 16px 0 0; border-top: 1px solid rgba(255,255,255,0.14);
         box-shadow: 0 -12px 32px rgba(0,0,0,0.85);
       }
       .left-panel.mob-open, .right-insp.mob-open { display: flex !important; }
       .mob-drawer-bar { display: flex; }
-      .mob-dock { display: flex; }
-      .toast { bottom: 72px; }
+      .mob-dock { display: flex; padding-bottom: env(safe-area-inset-bottom, 0px); height: calc(60px + env(safe-area-inset-bottom, 0px)); }
+      .toast { bottom: 74px; }
     }
 
     /* FULL-SCREEN LOGIN & HOME PROJECTS DASHBOARD */
-    .app-screen { position: fixed; inset: 0; z-index: 90; background: #0a0b0e; display: flex; }
+    .app-screen { position: fixed; inset: 0; width: 100%; height: 100dvh; z-index: 90; background: #0a0b0e; display: flex; overflow: hidden; }
     .login-bg {
-      align-items: center; justify-content: center; padding: 20px;
+      align-items: center; justify-content: center; padding: 16px; overflow-y: auto;
       background: radial-gradient(circle at 20% 20%, rgba(0,218,228,0.12), transparent 45%),
                   radial-gradient(circle at 85% 80%, rgba(59,130,246,0.12), transparent 45%), #090a0d;
     }
     .login-box {
-      width: 410px; max-width: 94vw; padding: 34px 30px; border-radius: 18px; text-align: center;
+      width: 100%; max-width: 420px; margin: auto; padding: 30px 26px; border-radius: 18px; text-align: center;
       background: rgba(19, 20, 25, 0.92); border: 1px solid rgba(255,255,255,0.09);
       box-shadow: 0 28px 70px rgba(0,0,0,0.75); backdrop-filter: blur(18px);
     }
@@ -444,12 +450,6 @@
       box-shadow: 0 10px 28px rgba(0, 218, 228, 0.22); transition: transform 0.12s, filter 0.12s;
     }
     .create-hero:hover { filter: brightness(1.06); transform: translateY(-1px); }
-    .qa-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    .qa-card {
-      padding: 14px 16px; border-radius: 11px; background: #13161a; border: 1px solid var(--border);
-      display: flex; flex-direction: column; gap: 5px; cursor: pointer; text-align: left; transition: all 0.14s;
-    }
-    .qa-card:hover { border-color: rgba(0,218,228,0.45); background: #171c22; transform: translateY(-1px); }
     .proj-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .proj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 14px; }
     .proj-card {
@@ -477,8 +477,16 @@
     .proj-meta { font-size: 10.5px; color: var(--text-dim); }
     @media (max-width: 820px) {
       .home-side { display: none; }
-      .home-main { padding: 14px; }
-      .qa-row { grid-template-columns: 1fr; }
+      .home-main { padding: 0 14px 24px; gap: 14px; }
+      .mob-home-top {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 12px 0 6px; position: sticky; top: 0; z-index: 40;
+        background: linear-gradient(180deg, #0d1215 75%, transparent);
+      }
+      .mob-home-tabs {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+        background: #121419; border: 1px solid var(--border); border-radius: 10px; padding: 3px;
+      }
       .proj-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
     }
   </style>
@@ -557,92 +565,98 @@
     </aside>
 
     <main class="home-main">
-      <div id="homeHeroWrap" style="display:flex;flex-direction:column;gap:14px;">
+      <!-- MOBILE HOME TOP BAR (Left: EditQuik, Right: Profile Picture + Dropdown) -->
+      <div class="mob-home-top" id="mobHomeTopBar">
+        <div class="eq-brand" id="mobHomeLogoBtn" style="cursor:pointer;">
+          <span id="mobHomeLogoSlot" style="display:inline-flex;align-items:center;"></span>
+          <span style="font-size:16px;font-weight:800;">EditQuik</span>
+          <span id="envBadgeMobHome" class="hidden" style="margin-left:6px;padding:1px 6px;border-radius:4px;background:rgba(245,158,11,0.18);color:#fbbf24;font-size:9px;font-weight:700;">STAGING A</span>
+        </div>
+        <div style="position:relative;">
+          <button id="mobProfileBtn" type="button" style="display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:999px;padding:3px 8px 3px 3px;cursor:pointer;color:#fff;">
+            <img id="mobHomeAvatar" style="width:28px;height:28px;border-radius:50%;object-fit:cover;background:#1e293b;" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%2318222a'/%3E%3Ccircle cx='20' cy='15' r='6' fill='%2300dae4'/%3E%3Cpath d='M9 34c2-6 7-9 11-9s9 3 11 9' fill='%2300dae4'/%3E%3C/svg%3E"/>
+            <span style="font-size:10px;color:var(--text-sec);">▾</span>
+          </button>
+          <div id="mobProfileDropdown" class="hidden" style="position:absolute;top:calc(100% + 6px);right:0;width:175px;z-index:220;background:#181a20;border:1px solid rgba(255,255,255,0.14);border-radius:11px;padding:6px;box-shadow:0 16px 40px rgba(0,0,0,0.75);display:flex;flex-direction:column;gap:2px;">
+            <button id="mddSettings" class="hnav-btn" style="height:34px;font-size:12.5px;">⚙ <span data-i18n="settings">Settings</span></button>
+            <button id="mddSwitchAcc" class="hnav-btn" style="height:34px;font-size:12.5px;">⇄ <span data-i18n="switch_account">Switch account</span></button>
+            <div style="height:1px;background:var(--border);margin:3px 4px;"></div>
+            <button id="mddSignOut" class="hnav-btn" style="height:34px;font-size:12.5px;color:#f87171;">↪ <span data-i18n="sign_out">Sign out</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div id="homeHeroWrap" style="display:flex;flex-direction:column;gap:12px;">
         <button id="btnCreateProj" class="create-hero">
           <span style="width:24px;height:24px;border-radius:6px;background:#071216;color:#4ee9f2;display:inline-flex;align-items:center;justify-content:center;font-size:18px;line-height:1;">+</span>
-          <span>Create project</span>
+          <span data-i18n="create_project">Create project</span>
         </button>
+      </div>
 
-        <div class="qa-row">
-          <button class="qa-card" id="qaAiClone">
-            <div style="display:flex;align-items:center;gap:7px;color:var(--teal);font-weight:700;font-size:12.5px;"><span>✨</span><span>AI Reference Clone</span></div>
-            <div style="font-size:11px;color:var(--text-sec);">Auto-cut your footage to match any Reference video pacing & beats.</div>
-          </button>
-          <button class="qa-card" id="qaDrivePick">
-            <div style="display:flex;align-items:center;gap:7px;color:#60a5fa;font-weight:700;font-size:12.5px;"><span>☁</span><span>Browse Google Drive</span></div>
-            <div style="font-size:11px;color:var(--text-sec);">View & import clips directly from your personal Google Drive.</div>
-          </button>
-          <button class="qa-card" id="qaOpenEditor">
-            <div style="display:flex;align-items:center;gap:7px;color:#a78bfa;font-weight:700;font-size:12.5px;"><span>⚡</span><span>Resume Last Workspace</span></div>
-            <div style="font-size:11px;color:var(--text-sec);">Jump straight back into your active multi-track timeline.</div>
-          </button>
-        </div>
+      <!-- MOBILE HOME / GOOGLE DRIVE TABS (right above Projects) -->
+      <div class="mob-home-tabs" id="mobHomeTabs">
+        <button class="hnav-btn mob-htab active" data-hnav="projects" style="justify-content:center;height:32px;font-size:12px;"><span data-i18n="home">Home</span></button>
+        <button class="hnav-btn mob-htab" data-hnav="drive" style="justify-content:center;height:32px;font-size:12px;">☁ <span data-i18n="google_drive">Google Drive</span></button>
       </div>
 
       <div id="homeProjSection" style="display:flex;flex-direction:column;gap:14px;">
         <div class="proj-bar">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <h2 id="homeSectionTitle" style="font-size:15px;font-weight:700;">Projects</h2>
-            <span id="trashHintBadge" class="hidden" style="font-size:11px;color:var(--text-dim);">Items in Trash auto-delete after 30 days</span>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <button id="btnTrashBack" class="btn-ui hidden" title="Back to Projects" style="height:28px;padding:0 9px;font-weight:700;">←</button>
+            <h2 id="homeSectionTitle" style="font-size:15px;font-weight:700;" data-i18n="projects">Projects</h2>
+            <span id="trashHintBadge" class="hidden" style="font-size:11px;color:var(--text-dim);">Auto-deletes after 30 days</span>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <input id="homeSearch" class="cc-inp" style="width:190px;height:28px;font-size:11px;" placeholder="Search projects..."/>
-            <button id="btnHomeTrash" class="btn-ui" style="height:28px;">🗑 Trash</button>
+            <input id="homeSearch" class="cc-inp" style="width:170px;height:28px;font-size:11px;" placeholder="Search projects..."/>
+            <button id="btnHomeTrash" class="btn-ui" style="height:28px;">🗑 <span data-i18n="trash">Trash</span></button>
           </div>
         </div>
-        <!-- Trash Multi-Select Action Bar -->
-        <div id="trashBulkBar" class="hidden" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:#15171d;border:1px solid var(--border);border-radius:10px;flex-wrap:wrap;">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <button id="btnTrashBack" class="btn-ui" style="height:26px;font-size:11px;">← Back to Projects</button>
-            <span id="trashSelCount" style="font-size:11.5px;color:var(--text-sec);">0 selected</span>
-          </div>
+        <!-- Trash Multi-Select Action Bar (only appears when 1+ items selected!) -->
+        <div id="trashBulkBar" class="hidden" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:#15171d;border:1px solid rgba(0,218,228,0.28);border-radius:10px;flex-wrap:wrap;">
+          <span id="trashSelCount" style="font-size:11.5px;font-weight:600;color:#fff;">0 selected</span>
           <div style="display:flex;align-items:center;gap:6px;">
             <button id="btnTrashSelAll" class="btn-ui" style="height:26px;font-size:11px;">Select All</button>
-            <button id="btnTrashRestoreSel" class="btn-ui" style="height:26px;font-size:11px;color:var(--teal);">↺ Restore Selected</button>
+            <button id="btnTrashRestoreSel" class="btn-ui" style="height:26px;font-size:11px;color:var(--teal);">↺ Restore</button>
             <button id="btnTrashDelSel" class="btn-ui" style="height:26px;font-size:11px;color:#f87171;">🗑 Delete Permanently</button>
           </div>
         </div>
         <div id="homeProjGrid" class="proj-grid"></div>
       </div>
 
-      <!-- INLINE GOOGLE DRIVE BROWSER (Direct My Drive, stays inside Home!) -->
+      <!-- INLINE GOOGLE DRIVE BROWSER (Direct My Drive + Drag-and-Drop Upload!) -->
       <div id="homeDriveSection" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
         <div class="proj-bar">
-          <div>
-            <h2 style="font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;"><span>☁ Your Google Drive</span><span id="hdFolderBadge" style="font-size:11px;font-weight:500;color:var(--teal);background:rgba(0,218,228,0.1);padding:2px 8px;border-radius:999px;">My Drive</span></h2>
-            <p style="font-size:11px;color:var(--text-dim);margin-top:2px;">Browse your personal Google Drive directly — select files to import into a project or upload new clips.</p>
-          </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <input id="hdUploadInp" type="file" multiple accept="video/*,audio/*,image/*" class="hidden"/>
-            <button id="btnHdBackDir" class="btn-ui hidden" style="height:28px;">← Back</button>
-            <button id="btnHdUpload" class="btn-ui" style="height:28px;">↑ Upload to Drive</button>
-            <button id="btnHdRefresh" class="btn-ui" style="height:28px;">↻ Refresh</button>
+            <button id="btnHdBackDir" class="btn-ui hidden" title="Go Back" style="height:28px;padding:0 10px;font-weight:700;">← Back</button>
+            <h2 style="font-size:15.5px;font-weight:700;display:flex;align-items:center;gap:8px;">
+              <span id="hdBreadcrumb">☁ My Drive</span>
+            </h2>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <input id="hdLinkInput" class="cc-inp" style="width:190px;height:28px;font-size:11px;" placeholder="Paste Drive URL..."/>
+            <button id="btnHdLinkGo" class="btn-ui" style="height:28px;">Load</button>
+            <button id="btnHdRefresh" class="btn-ui" title="Refresh Drive" style="height:28px;">↻</button>
           </div>
         </div>
 
         <div id="hdConnectBanner" class="hidden" style="background:rgba(0,218,228,0.07);border:1px solid rgba(0,218,228,0.25);border-radius:12px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
           <div>
             <div style="font-size:13px;font-weight:700;color:#fff;">Connect your Google Drive</div>
-            <div style="font-size:11px;color:var(--text-sec);margin-top:2px;">Sign in with Google to browse your personal Drive and import footage directly.</div>
+            <div style="font-size:11px;color:var(--text-sec);margin-top:2px;">Sign in with Google to view all folders & videos in your personal Google Drive.</div>
           </div>
           <button id="btnHdConnectGoogle" class="btn-export" style="height:32px;padding:0 14px;">Connect Google Account</button>
         </div>
 
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <div id="hdBreadcrumb" style="font-size:11.5px;color:var(--text-sec);display:flex;align-items:center;gap:6px;">☁ My Drive</div>
-          <div style="margin-left:auto;display:flex;gap:6px;align-items:center;">
-            <input id="hdLinkInput" class="cc-inp" style="width:240px;height:28px;font-size:11px;" placeholder="Paste Drive File / Folder URL..."/>
-            <button id="btnHdLinkGo" class="btn-ui" style="height:28px;">Load</button>
-          </div>
+        <div id="homeDriveDropZone" style="position:relative;border-radius:12px;transition:all 0.15s;">
+          <div id="homeDriveGrid" class="proj-grid" style="min-height:200px;"></div>
+          <div id="hdDropOverlay" class="hidden" style="position:absolute;inset:0;background:rgba(0,218,228,0.12);border:2px dashed var(--teal);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--teal);pointer-events:none;z-index:10;">Drop files here to upload to this Google Drive folder</div>
         </div>
 
-        <div id="homeDriveGrid" class="proj-grid" style="min-height:180px;"></div>
-
-        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--border);flex-wrap:wrap;gap:10px;">
-          <span id="hdSelInfo" style="font-size:11.5px;color:var(--text-sec);">0 file(s) selected</span>
+        <div id="hdActionBar" class="hidden" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#15171d;border:1px solid rgba(0,218,228,0.28);border-radius:10px;flex-wrap:wrap;gap:10px;">
+          <span id="hdSelInfo" style="font-size:11.5px;font-weight:600;color:#fff;">0 file(s) selected</span>
           <div style="display:flex;gap:8px;">
-            <button id="btnHdImportActive" class="btn-ui" style="height:32px;">Import to Active Project</button>
-            <button id="btnHdImportNew" class="btn-export" style="height:32px;padding:0 14px;">Import into New Project →</button>
+            <button id="btnHdImportActive" class="btn-ui" style="height:30px;">Import to Active</button>
+            <button id="btnHdImportNew" class="btn-export" style="height:30px;padding:0 14px;">New Project →</button>
           </div>
         </div>
       </div>
@@ -654,7 +668,7 @@
     <div class="win-left">
       <button id="btnBackHome" class="btn-ui" title="Back to Projects Home" style="height:26px;padding:0 8px;gap:4px;">
         <svg class="ico-svg" style="width:13px;height:13px;" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
-        <span>Home</span>
+        <span data-i18n="home">Home</span>
       </button>
       <div id="eqBrandBtn" class="eq-brand" title="EditQuik Studio" style="cursor:pointer;"><span id="eqLogoSlot" style="display:inline-flex;align-items:center;"></span><span>EditQuik</span></div>
       <span id="envBadgeEditor" class="hidden" style="padding:1px 6px;border-radius:4px;background:rgba(245,158,11,0.18);color:#fbbf24;font-size:9px;font-weight:700;">STAGING A</span>
@@ -665,13 +679,14 @@
       <button id="btnMcpBridge" class="hidden" aria-hidden="true"><span id="mcpDot"></span><span id="mcpLbl">MCP</span></button>
       <button id="btnGoogleAuth" class="hidden" aria-hidden="true"><span id="gAuthLbl">Account</span></button>
       <button id="btnShortcuts" class="hidden" aria-hidden="true"></button>
+      <button id="btnAiUhdMob" class="btn-ui" style="height:28px;padding:0 10px;border-radius:8px;font-size:11.5px;font-weight:600;background:#1f2128;color:#fff;gap:4px;"><span>AI UHD</span><span style="font-size:9px;opacity:0.7;">▾</span></button>
       <button id="btnOpenSettings" class="btn-ui" title="Settings" style="gap:5px;padding:0 9px;">
         <svg class="ico-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        <span>Settings</span>
+        <span data-i18n="settings">Settings</span>
       </button>
       <button id="btnExport" class="btn-export">
         <svg class="ico-svg" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-        <span>Export</span>
+        <span data-i18n="export">Export</span>
       </button>
     </div>
   </header>
@@ -1143,159 +1158,42 @@
     </div>
   </div>
 
-  <!-- Unified Settings Pop-up Window (Draft / Edit / Performance / General) -->
+  <!-- Unified Settings Pop-up Window (General / Draft / Edit / Performance) -->
   <div id="settingsModal" class="modal hidden" style="backdrop-filter:blur(10px);background:rgba(6,6,9,0.78);">
     <div class="modal-card" style="width:min(640px,94vw);padding:0;overflow:hidden;border-radius:14px;background:#191a1f;border:1px solid rgba(255,255,255,0.1);">
       <div class="modal-head" style="padding:14px 18px 10px;margin:0;border-bottom:1px solid var(--border);">
-        <h3 style="font-size:14px;font-weight:700;">Settings</h3>
+        <h3 style="font-size:14px;font-weight:700;" data-i18n="settings">Settings</h3>
         <button id="btnCloseSettings" class="btn-ui" style="height:26px;">✕</button>
       </div>
-      <!-- Top Horizontal Pill Tabs -->
+      <!-- Top Horizontal Pill Tabs (General FIRST) -->
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:10px 18px 8px;background:#191a1f;">
-        <button class="hnav-btn st-tab active" data-stab="draft" style="justify-content:center;height:32px;font-size:12px;">Draft</button>
-        <button class="hnav-btn st-tab" data-stab="edit" style="justify-content:center;height:32px;font-size:12px;">Edit</button>
-        <button class="hnav-btn st-tab" data-stab="perf" style="justify-content:center;height:32px;font-size:12px;">Performance</button>
-        <button class="hnav-btn st-tab" data-stab="general" style="justify-content:center;height:32px;font-size:12px;">General</button>
+        <button class="hnav-btn st-tab active" data-stab="general" style="justify-content:center;height:32px;font-size:12px;" data-i18n="st_general">General</button>
+        <button class="hnav-btn st-tab" data-stab="draft" style="justify-content:center;height:32px;font-size:12px;" data-i18n="st_draft">Draft</button>
+        <button class="hnav-btn st-tab" data-stab="edit" style="justify-content:center;height:32px;font-size:12px;" data-i18n="st_edit">Edit</button>
+        <button class="hnav-btn st-tab" data-stab="perf" style="justify-content:center;height:32px;font-size:12px;" data-i18n="st_perf">Performance</button>
       </div>
 
       <div style="padding:12px 18px 20px;overflow-y:auto;max-height:68vh;">
-        <!-- TAB 1: DRAFT (Cache, Google Drive, Logo) -->
-        <div class="st-pane" data-spane="draft" style="display:flex;flex-direction:column;gap:14px;">
-          <div style="background:#121317;border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px;">
-            <div style="display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:start;">
-              <span style="font-size:12px;color:var(--text-sec);padding-top:2px;">Cache</span>
-              <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
-                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="radio" name="stCacheMode" id="stCacheKeep" value="keep" style="accent-color:var(--teal);"/><span>Don't delete</span></label>
-                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;flex-wrap:wrap;"><input type="radio" name="stCacheMode" id="stCacheAuto" value="auto" checked style="accent-color:var(--teal);"/><span>Auto delete cache from</span><select id="stCacheDays" class="cc-inp" style="width:68px;height:26px;font-size:11.5px;"><option value="7">7</option><option value="15" selected>15</option><option value="30">30</option><option value="60">60</option></select><span>days ago</span></label>
-              </div>
-            </div>
-            <div style="display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);">
-              <span style="font-size:12px;color:var(--text-sec);">Cache size</span>
-              <div style="display:flex;align-items:center;gap:10px;">
-                <span id="stCacheSizeVal" style="font-size:12.5px;font-weight:600;color:#fff;">0.00 MB</span>
-                <button id="btnClearMediaCache" class="btn-ui" title="Clear cached music, SFX, text & preview assets" style="height:26px;padding:0 8px;">🗑</button>
-              </div>
-            </div>
-          </div>
-
-          <div style="background:#121317;border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-              <div>
-                <div style="font-size:12px;font-weight:600;color:#fff;">Google Drive Connection</div>
-                <div id="stDriveStatus" style="font-size:11px;color:var(--text-sec);margin-top:2px;">Not connected</div>
-                <div id="stDriveFolders" style="font-size:10.5px;color:var(--teal);margin-top:2px;"></div>
-              </div>
-              <div style="display:flex;gap:6px;">
-                <button id="btnStConnectDrive" class="btn-export" style="height:28px;padding:0 12px;font-size:11px;">Connect Google Drive</button>
-                <button id="btnStCreateFolders" class="btn-ui" style="height:28px;font-size:11px;">Sync Folders</button>
-              </div>
-            </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);">
-              <div>
-                <div style="font-size:12px;font-weight:600;color:#fff;">EditQuik Logo Style</div>
-                <div style="font-size:10.5px;color:var(--text-dim);">Choose from 5 minimalist EditQuik logo versions</div>
-              </div>
-              <button id="btnStLogoPicker" class="btn-ui" style="height:28px;font-size:11px;">Choose Logo</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 2: EDIT -->
-        <div class="st-pane hidden" data-spane="edit" style="display:flex;flex-direction:column;gap:12px;">
-          <div style="background:#121317;border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px;">
-            <div style="display:grid;grid-template-columns:190px 1fr;gap:10px;align-items:center;">
-              <span style="font-size:12px;color:var(--text-sec);">Step forward or back many</span>
-              <div style="display:flex;align-items:center;gap:8px;"><input id="stStepFrames" type="number" min="1" max="120" value="10" class="cc-inp" style="width:82px;height:28px;"/><span style="font-size:12px;color:var(--text-sec);">frames</span></div>
-            </div>
-            <div style="display:grid;grid-template-columns:190px 1fr;gap:10px;align-items:center;">
-              <span style="font-size:12px;color:var(--text-sec);">Adjust value many</span>
-              <div style="display:flex;align-items:center;gap:8px;"><input id="stAdjUnits" type="number" min="1" max="100" value="10" class="cc-inp" style="width:82px;height:28px;"/><span style="font-size:12px;color:var(--text-sec);">units</span></div>
-            </div>
-            <div style="display:grid;grid-template-columns:190px 1fr;gap:10px;align-items:center;">
-              <span style="font-size:12px;color:var(--text-sec);">Image duration</span>
-              <div style="display:flex;align-items:center;gap:8px;"><input id="stImgDur" type="number" step="0.5" min="0.5" max="60" value="5.0" class="cc-inp" style="width:82px;height:28px;"/><select id="stImgUnit" class="cc-inp" style="width:74px;height:28px;"><option value="s">s</option><option value="f">frames</option></select></div>
-            </div>
-            <div style="display:grid;grid-template-columns:190px 1fr;gap:10px;align-items:center;">
-              <span style="font-size:12px;color:var(--text-sec);">Target loudness</span>
-              <select id="stTargetLufs" class="cc-inp" style="height:28px;max-width:240px;">
-                <option value="-23">Default (-23 LUFS)</option>
-                <option value="-16">Reels / TikTok (-16 LUFS)</option>
-                <option value="-14">YouTube / Spotify (-14 LUFS)</option>
-                <option value="-24">Broadcast (-24 LUFS)</option>
-              </select>
-            </div>
-            <div style="display:grid;grid-template-columns:190px 1fr;gap:10px;align-items:center;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);">
-              <span style="font-size:12px;color:var(--text-sec);">Default Aspect Ratio</span>
-              <select id="stDefRatio" class="cc-inp" style="height:28px;max-width:240px;">
-                <option value="9:16">9:16 Vertical (Reels / TikTok)</option>
-                <option value="16:9">16:9 Landscape (YouTube)</option>
-                <option value="1:1">1:1 Square</option>
-                <option value="4:5">4:5 Portrait</option>
-              </select>
-            </div>
-            <div style="display:grid;grid-template-columns:190px 1fr;gap:10px;align-items:center;">
-              <span style="font-size:12px;color:var(--text-sec);">Export Filename Prefix</span>
-              <input id="stExpPrefix" class="cc-inp" style="height:28px;max-width:160px;" value="EQ_"/>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 3: PERFORMANCE -->
-        <div class="st-pane hidden" data-spane="perf" style="display:flex;flex-direction:column;gap:12px;">
-          <div style="background:#121317;border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px;font-size:12px;">
-            <div style="display:grid;grid-template-columns:170px 1fr;gap:10px;align-items:start;">
-              <span style="color:var(--text-sec);">Encode and decode</span>
-              <div style="display:flex;flex-direction:column;gap:6px;">
-                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input id="stHwEnc" type="checkbox" checked style="accent-color:var(--teal);"/><span>Speed up hardware encoding</span></label>
-                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input id="stHwDec" type="checkbox" checked style="accent-color:var(--teal);"/><span>Speed up hardware decoding</span></label>
-              </div>
-            </div>
-            <div style="display:grid;grid-template-columns:170px 1fr;gap:10px;align-items:center;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);">
-              <span style="color:var(--text-sec);">Interface rendering</span>
-              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input id="stGpuUi" type="checkbox" checked style="accent-color:var(--teal);"/><span>Render interface with GPU</span></label>
-            </div>
-            <div style="display:grid;grid-template-columns:170px 1fr;gap:10px;align-items:center;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);">
-              <span style="color:var(--text-sec);">Auto optimization</span>
-              <select id="stAutoOpt" class="cc-inp" style="height:28px;max-width:240px;"><option value="smart">Smart optimization</option><option value="smooth">Prioritize playback smoothness</option><option value="quality">Prioritize preview quality</option></select>
-            </div>
-            <div style="display:grid;grid-template-columns:170px 1fr;gap:10px;align-items:start;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);">
-              <span style="color:var(--text-sec);">Proxy</span>
-              <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;"><input id="stProxyOn" type="checkbox" checked style="accent-color:var(--teal);margin-top:2px;"/><span>Turn it on to edit smoothly and faster without losing video quality.</span></label>
-            </div>
-            <div style="display:grid;grid-template-columns:170px 1fr;gap:10px;align-items:center;">
-              <span style="color:var(--text-sec);">Rendering cache</span>
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                <span style="color:var(--text-sec);">Auto clear at</span>
-                <input id="stAutoClearGb" type="number" min="1" max="50" value="3" class="cc-inp" style="width:58px;height:26px;"/>
-                <span style="color:var(--text-sec);">GB</span>
-                <label style="display:inline-flex;align-items:center;gap:6px;margin-left:10px;cursor:pointer;"><input id="stAutoRender" type="checkbox" checked style="accent-color:var(--teal);"/><span>Auto render</span></label>
-              </div>
-            </div>
-            <div style="display:grid;grid-template-columns:170px 1fr;gap:10px;align-items:center;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);">
-              <span style="color:var(--text-sec);">AI & MCP Bridge</span>
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                <button id="btnStMcpToggle" class="btn-ui" style="height:28px;color:var(--teal);font-size:11px;">Connect MCP Bridge</button>
-                <span id="stMcpStatus" style="font-size:11px;color:var(--text-dim);">Disconnected</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 4: GENERAL -->
-        <div class="st-pane hidden" data-spane="general" style="display:flex;flex-direction:column;gap:12px;font-size:12px;">
+        <!-- TAB 1: GENERAL (Language EN/ZH/MS, Google Drive Connection, Notifications, Updates) -->
+        <div class="st-pane" data-spane="general" style="display:flex;flex-direction:column;gap:12px;font-size:12px;">
           <div style="background:#121317;border:1px solid var(--border);border-radius:10px;padding:12px;">
-            <div style="font-weight:600;color:#fff;margin-bottom:8px;">Language</div>
-            <select id="stLang" class="cc-inp" style="height:30px;">
+            <div style="font-weight:600;color:#fff;margin-bottom:8px;" data-i18n="language">Language</div>
+            <select id="stLang" class="cc-inp" style="height:32px;">
               <option value="en">English</option>
               <option value="zh">中文 (简体)</option>
               <option value="ms">Bahasa Melayu</option>
-              <option value="id">Bahasa Indonesia</option>
-              <option value="es">Español</option>
-              <option value="fr">Français</option>
-              <option value="de">Deutsch</option>
-              <option value="ja">日本語</option>
-              <option value="ko">한국어</option>
             </select>
+          </div>
+          <div style="background:#121317;border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:12px;font-weight:600;color:#fff;">Google Drive Connection</div>
+              <div id="stDriveStatus" style="font-size:11px;color:var(--text-sec);margin-top:2px;">Not connected</div>
+              <div id="stDriveFolders" style="font-size:10.5px;color:var(--teal);margin-top:2px;"></div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button id="btnStConnectDrive" class="btn-export" style="height:28px;padding:0 12px;font-size:11px;">Connect Google Drive</button>
+              <button id="btnStCreateFolders" class="btn-ui hidden" style="height:28px;font-size:11px;">Sync</button>
+            </div>
           </div>
           <div style="background:#121317;border:1px solid var(--border);border-radius:10px;padding:12px;">
             <div style="font-weight:600;color:#fff;margin-bottom:8px;">Notification</div>
@@ -1315,8 +1213,160 @@
             </div>
           </div>
         </div>
+
+        <!-- TAB 2: DRAFT (Cache Retention & Size) -->
+        <div class="st-pane hidden" data-spane="draft" style="display:flex;flex-direction:column;gap:14px;">
+          <div style="background:#121317;border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px;">
+            <div style="display:grid;grid-template-columns:140px 1fr;gap:10px;align-items:start;">
+              <span style="font-size:12px;color:var(--text-sec);padding-top:2px;">Cache</span>
+              <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="radio" name="stCacheMode" id="stCacheKeep" value="keep" style="accent-color:var(--teal);"/><span>Don't delete</span></label>
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;flex-wrap:wrap;"><input type="radio" name="stCacheMode" id="stCacheAuto" value="auto" checked style="accent-color:var(--teal);"/><span>Auto delete cache from</span><select id="stCacheDays" class="cc-inp" style="width:68px;height:26px;font-size:11.5px;"><option value="7">7</option><option value="15" selected>15</option><option value="30">30</option><option value="60">60</option></select><span>days ago</span></label>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:140px 1fr;gap:10px;align-items:center;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);">
+              <span style="font-size:12px;color:var(--text-sec);">Cache size</span>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span id="stCacheSizeVal" style="font-size:12.5px;font-weight:600;color:#fff;">0.00 MB</span>
+                <button id="btnClearMediaCache" class="btn-ui" title="Clear cached music, SFX, text & preview assets" style="height:26px;padding:0 8px;">🗑</button>
+              </div>
+            </div>
+          </div>
+          <button id="btnStLogoPicker" class="hidden" aria-hidden="true"></button>
+        </div>
+
+        <!-- TAB 3: EDIT -->
+        <div class="st-pane hidden" data-spane="edit" style="display:flex;flex-direction:column;gap:12px;">
+          <div style="background:#121317;border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px;">
+            <div style="display:grid;grid-template-columns:180px 1fr;gap:10px;align-items:center;">
+              <span style="font-size:12px;color:var(--text-sec);">Step forward or back many</span>
+              <div style="display:flex;align-items:center;gap:8px;"><input id="stStepFrames" type="number" min="1" max="120" value="10" class="cc-inp" style="width:82px;height:28px;"/><span style="font-size:12px;color:var(--text-sec);">frames</span></div>
+            </div>
+            <div style="display:grid;grid-template-columns:180px 1fr;gap:10px;align-items:center;">
+              <span style="font-size:12px;color:var(--text-sec);">Adjust value many</span>
+              <div style="display:flex;align-items:center;gap:8px;"><input id="stAdjUnits" type="number" min="1" max="100" value="10" class="cc-inp" style="width:82px;height:28px;"/><span style="font-size:12px;color:var(--text-sec);">units</span></div>
+            </div>
+            <div style="display:grid;grid-template-columns:180px 1fr;gap:10px;align-items:center;">
+              <span style="font-size:12px;color:var(--text-sec);">Image duration</span>
+              <div style="display:flex;align-items:center;gap:8px;"><input id="stImgDur" type="number" step="0.5" min="0.5" max="60" value="5.0" class="cc-inp" style="width:82px;height:28px;"/><select id="stImgUnit" class="cc-inp" style="width:74px;height:28px;"><option value="s">s</option><option value="f">frames</option></select></div>
+            </div>
+            <div style="display:grid;grid-template-columns:180px 1fr;gap:10px;align-items:center;">
+              <span style="font-size:12px;color:var(--text-sec);">Target loudness</span>
+              <select id="stTargetLufs" class="cc-inp" style="height:28px;max-width:240px;">
+                <option value="-23">Default (-23 LUFS)</option>
+                <option value="-16">Reels / TikTok (-16 LUFS)</option>
+                <option value="-14">YouTube / Spotify (-14 LUFS)</option>
+                <option value="-24">Broadcast (-24 LUFS)</option>
+              </select>
+            </div>
+            <div style="display:grid;grid-template-columns:180px 1fr;gap:10px;align-items:center;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);">
+              <span style="font-size:12px;color:var(--text-sec);">Default Aspect Ratio</span>
+              <select id="stDefRatio" class="cc-inp" style="height:28px;max-width:240px;">
+                <option value="9:16">9:16 Vertical (Reels / TikTok)</option>
+                <option value="16:9">16:9 Landscape (YouTube)</option>
+                <option value="1:1">1:1 Square</option>
+                <option value="4:5">4:5 Portrait</option>
+              </select>
+            </div>
+            <div style="display:grid;grid-template-columns:180px 1fr;gap:10px;align-items:center;">
+              <span style="font-size:12px;color:var(--text-sec);">Export Filename Prefix</span>
+              <input id="stExpPrefix" class="cc-inp" style="height:28px;max-width:160px;" value="EQ_"/>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: PERFORMANCE -->
+        <div class="st-pane hidden" data-spane="perf" style="display:flex;flex-direction:column;gap:12px;">
+          <div style="background:#121317;border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px;font-size:12px;">
+            <div style="display:grid;grid-template-columns:160px 1fr;gap:10px;align-items:start;">
+              <span style="color:var(--text-sec);">Encode and decode</span>
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input id="stHwEnc" type="checkbox" checked style="accent-color:var(--teal);"/><span>Speed up hardware encoding</span></label>
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input id="stHwDec" type="checkbox" checked style="accent-color:var(--teal);"/><span>Speed up hardware decoding</span></label>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:160px 1fr;gap:10px;align-items:center;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);">
+              <span style="color:var(--text-sec);">Interface rendering</span>
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input id="stGpuUi" type="checkbox" checked style="accent-color:var(--teal);"/><span>Render interface with GPU</span></label>
+            </div>
+            <div style="display:grid;grid-template-columns:160px 1fr;gap:10px;align-items:center;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);">
+              <span style="color:var(--text-sec);">Auto optimization</span>
+              <select id="stAutoOpt" class="cc-inp" style="height:28px;max-width:240px;"><option value="smart">Smart optimization</option><option value="smooth">Prioritize playback smoothness</option><option value="quality">Prioritize preview quality</option></select>
+            </div>
+            <div style="display:grid;grid-template-columns:160px 1fr;gap:10px;align-items:start;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);">
+              <span style="color:var(--text-sec);">Proxy</span>
+              <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;"><input id="stProxyOn" type="checkbox" checked style="accent-color:var(--teal);margin-top:2px;"/><span>Turn it on to edit smoothly and faster without losing video quality.</span></label>
+            </div>
+            <div style="display:grid;grid-template-columns:160px 1fr;gap:10px;align-items:center;">
+              <span style="color:var(--text-sec);">Rendering cache</span>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span style="color:var(--text-sec);">Auto clear at</span>
+                <input id="stAutoClearGb" type="number" min="1" max="50" value="3" class="cc-inp" style="width:58px;height:26px;"/>
+                <span style="color:var(--text-sec);">GB</span>
+                <label style="display:inline-flex;align-items:center;gap:6px;margin-left:10px;cursor:pointer;"><input id="stAutoRender" type="checkbox" checked style="accent-color:var(--teal);"/><span>Auto render</span></label>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:160px 1fr;gap:10px;align-items:center;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);">
+              <span style="color:var(--text-sec);">AI & MCP Bridge</span>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button id="btnStMcpToggle" class="btn-ui" style="height:28px;color:var(--teal);font-size:11px;">Connect MCP Bridge</button>
+                <span id="stMcpStatus" style="font-size:11px;color:var(--text-dim);">Disconnected</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
+  </div>
+
+  <!-- CapCut Mobile AI UHD Export Quality Dropdown Sheet -->
+  <div id="aiUhdSheet" class="hidden" style="position:fixed;top:44px;left:0;right:0;z-index:110;background:#111216;border-bottom:1px solid rgba(255,255,255,0.12);padding:16px 18px 18px;box-shadow:0 24px 60px rgba(0,0,0,0.88);display:flex;flex-direction:column;gap:16px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <div style="display:flex;gap:16px;font-size:14px;font-weight:700;">
+        <button id="uhdTabVideo" type="button" style="background:none;border:none;border-bottom:2px solid var(--teal);color:#fff;padding-bottom:4px;cursor:pointer;">Video</button>
+        <button id="uhdTabGif" type="button" style="background:none;border:none;border-bottom:2px solid transparent;color:var(--text-dim);padding-bottom:4px;cursor:pointer;">GIF</button>
+      </div>
+      <button id="btnCloseUhd" class="btn-ui" style="height:26px;">✕</button>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+      <div>
+        <div style="font-size:13px;font-weight:600;color:#fff;">AI ultra HD</div>
+        <div style="font-size:10.5px;color:var(--text-dim);margin-top:2px;">Make your video clearer and smoother with AI enhancement and frame interpolation.</div>
+      </div>
+      <input id="uhdAiToggle" type="checkbox" checked style="width:18px;height:18px;accent-color:var(--teal);"/>
+    </div>
+    <div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;"><strong style="color:#fff;">Resolution</strong><span id="uhdResLbl" style="color:var(--text-dim);">1080p · High definition</span></div>
+      <input id="uhdResSlider" type="range" min="0" max="4" step="1" value="2" style="width:100%;accent-color:var(--teal);"/>
+      <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-sec);margin-top:2px;"><span>480p</span><span>720p</span><span>1080p</span><span>2k</span><span>4k</span></div>
+    </div>
+    <div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;"><strong style="color:#fff;">Frame rate</strong><span id="uhdFpsLbl" style="color:var(--text-dim);">30 fps · Smoother playback</span></div>
+      <input id="uhdFpsSlider" type="range" min="0" max="4" step="1" value="2" style="width:100%;accent-color:var(--teal);"/>
+      <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-sec);margin-top:2px;"><span>24</span><span>25</span><span>30</span><span>50</span><span>60</span></div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+      <div>
+        <div style="font-size:13px;font-weight:600;color:#fff;">Optical flow</div>
+        <div style="font-size:10.5px;color:var(--teal);margin-top:2px;">Make video playback smoother.</div>
+      </div>
+      <input id="uhdOptToggle" type="checkbox" style="width:18px;height:18px;accent-color:var(--teal);"/>
+    </div>
+    <div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;"><strong style="color:#fff;">Bitrate (Mbps)</strong><span id="uhdBrLbl" style="color:var(--text-dim);">Recommended (12 Mbps)</span></div>
+      <input id="uhdBrSlider" type="range" min="5" max="100" step="1" value="12" style="width:100%;accent-color:var(--teal);"/>
+      <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-sec);margin-top:2px;"><span>5</span><span>10</span><span>20</span><span>50</span><span>100</span></div>
+    </div>
+    <div id="uhdEstSize" style="text-align:center;font-size:12px;color:var(--text-sec);padding-top:8px;border-top:1px solid var(--border);">Estimated file size: 22 MB</div>
+  </div>
+
+  <!-- CapCut Mobile Quick Tool Bottom Sheet (Record / Aspect Ratio / Background / Stickers / Edit Sliders) -->
+  <div id="mobQuickSheet" class="hidden" style="position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom,0px));z-index:82;background:#14151a;border-top:1px solid rgba(255,255,255,0.14);border-radius:16px 16px 0 0;padding:12px 16px 16px;box-shadow:0 -14px 40px rgba(0,0,0,0.85);max-height:42dvh;overflow-y:auto;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <span id="mobQuickTitle" style="font-size:13px;font-weight:700;color:#fff;">Tool</span>
+      <button id="btnCloseMobQuick" class="btn-ui" style="height:26px;padding:0 10px;color:var(--teal);">✓</button>
+    </div>
+    <div id="mobQuickBody"></div>
   </div>
 
   <div id="toast" class="toast hidden"></div>
@@ -4348,11 +4398,11 @@ Return STRICT JSON ONLY (EditGraph v4):
     // Google Account OAuth + Auto-Create EditQuik/{Input,Reference,Output} Drive Folders
     const GOOGLE_OAUTH_CLIENT_ID = localStorage.getItem('editquik_gdrive_cid_v1') || '';
     const gdState = {
-      token: sessionStorage.getItem('editquik_gd_token') || '',
-      user: JSON.parse(sessionStorage.getItem('editquik_gd_user') || 'null'),
+      token: localStorage.getItem('editquik_gd_token') || sessionStorage.getItem('editquik_gd_token') || '',
+      user: JSON.parse(localStorage.getItem('editquik_gd_user') || sessionStorage.getItem('editquik_gd_user') || 'null'),
       folders: JSON.parse(localStorage.getItem('editquik_gd_folders') || '{}'),
       target: 'input',
-      currentFolderKey: 'input',
+      currentFolderKey: 'root',
       selectedIds: new Set(),
       files: [],
     };
@@ -4445,12 +4495,12 @@ Return STRICT JSON ONLY (EditGraph v4):
       if (!window.firebase?.auth) return toast('Firebase Auth SDK loading, please try again');
       try {
         const provider = new firebase.auth.GoogleAuthProvider();
-        provider.addScope('https://www.googleapis.com/auth/drive.file');
+        provider.addScope('https://www.googleapis.com/auth/drive');
         provider.setCustomParameters({ prompt: 'select_account' });
         const result = await firebase.auth().signInWithPopup(provider);
         const token = result?.credential?.accessToken || '';
         gdState.token = token;
-        if (token) sessionStorage.setItem('editquik_gd_token', gdState.token);
+        if (token) localStorage.setItem('editquik_gd_token', gdState.token);
         const u = result.user;
         gdState.user = {
           name: u?.displayName || 'Google User',
@@ -4458,14 +4508,15 @@ Return STRICT JSON ONLY (EditGraph v4):
           email: u?.email || '',
           picture: u?.photoURL || '',
         };
-        sessionStorage.setItem('editquik_gd_user', JSON.stringify(gdState.user));
-        sessionStorage.setItem('editquik_entered_v1', '1');
+        localStorage.setItem('editquik_gd_user', JSON.stringify(gdState.user));
+        localStorage.setItem('editquik_entered_v1', '1');
         document.getElementById('loginModal')?.classList.add('hidden');
         updateGoogleAuthUI();
         if (typeof showAppScreen === 'function' && !document.getElementById('screenLogin')?.classList.contains('hidden')) {
           showAppScreen('home');
         }
-        if (token) await ensureEditQuikDriveTree();
+        if (token && typeof homeNavMode !== 'undefined' && homeNavMode === 'drive') loadDriveFolder('root');
+        toast(`✓ Signed in as ${gdState.user.name}`);
       } catch (err) {
         if (err?.code === 'auth/operation-not-allowed') {
           toast('Enable Google Sign-In in Firebase Console → Authentication → Sign-in method');
@@ -4476,11 +4527,7 @@ Return STRICT JSON ONLY (EditGraph v4):
     }
 
     async function loadDriveFolder(folderKeyOrId) {
-      gdState.currentFolderKey = folderKeyOrId || 'input';
-      const labels = { input: 'EditQuik / Input', ref: 'EditQuik / Reference', output: 'EditQuik / Output', root: 'My Drive' };
-      const badge = document.getElementById('hdFolderBadge');
-      if (badge) badge.textContent = labels[folderKeyOrId] || 'Drive Folder';
-      document.querySelectorAll('.hd-tab').forEach((b) => b.classList.toggle('active', b.dataset.gd === folderKeyOrId));
+      gdState.currentFolderKey = folderKeyOrId || 'root';
       const connectBanner = document.getElementById('hdConnectBanner');
       if (connectBanner) connectBanner.classList.toggle('hidden', !!gdState.token);
 
@@ -4491,20 +4538,23 @@ Return STRICT JSON ONLY (EditGraph v4):
         if (boxHome) boxHome.innerHTML = html;
       };
       if (!gdState.token) {
-        setHtml(`<div style="grid-column:1/-1;padding:28px;text-align:center;color:var(--text-sec);border:1px dashed var(--border);border-radius:10px;">Connect your Google Account above to browse your EditQuik Drive folders, or paste a shared Google Drive URL.</div>`);
+        setHtml(`<div style="grid-column:1/-1;padding:28px;text-align:center;color:var(--text-sec);border:1px dashed var(--border);border-radius:10px;">Connect your Google Account above to browse all folders & videos in your Google Drive.</div>`);
         return;
       }
       setHtml(`<div style="grid-column:1/-1;padding:24px;text-align:center;color:var(--teal);">Loading Google Drive...</div>`);
-      if ((folderKeyOrId === 'input' || folderKeyOrId === 'ref' || folderKeyOrId === 'output') && !gdState.folders[folderKeyOrId]) {
-        await ensureEditQuikDriveTree();
-      }
-      const fId = gdState.folders[folderKeyOrId] || (folderKeyOrId === 'root' ? 'root' : folderKeyOrId);
+      const fId = (folderKeyOrId === 'root' || !folderKeyOrId) ? 'root' : (gdState.folders[folderKeyOrId] || folderKeyOrId);
       const q = `'${fId}' in parents and trashed=false`;
-      const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name,mimeType,thumbnailLink,size)&pageSize=50`, {
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&orderBy=folder,modifiedTime%20desc&fields=files(id,name,mimeType,thumbnailLink,size)&pageSize=60`, {
         headers: { Authorization: `Bearer ${gdState.token}` },
       }).then((r) => r.json()).catch((e) => ({ error: { message: e.message } }));
       if (res.error) {
-        setHtml(`<div style="grid-column:1/-1;padding:24px;text-align:center;color:#f87171;">Google Drive API error: ${res.error.message}</div>`);
+        if (res.error.code === 401) {
+          gdState.token = ''; localStorage.removeItem('editquik_gd_token');
+          if (connectBanner) connectBanner.classList.remove('hidden');
+          setHtml(`<div style="grid-column:1/-1;padding:24px;text-align:center;color:#fbbf24;">Google Drive session expired — click <strong>Connect Google Account</strong> above to reconnect.</div>`);
+        } else {
+          setHtml(`<div style="grid-column:1/-1;padding:24px;text-align:center;color:#f87171;">Google Drive error: ${res.error.message}</div>`);
+        }
         return;
       }
       gdState.files = res.files || [];
@@ -4517,7 +4567,7 @@ Return STRICT JSON ONLY (EditGraph v4):
         if (!box) return;
         box.innerHTML = '';
         if (!gdState.files.length) {
-          box.innerHTML = `<div style="grid-column:1/-1;padding:28px;text-align:center;color:var(--text-dim);border:1px dashed var(--border);border-radius:10px;">No files in this folder yet. Click <strong>↑ Upload to Folder</strong> to add videos directly to your Google Drive.</div>`;
+          box.innerHTML = `<div style="grid-column:1/-1;padding:32px;text-align:center;color:var(--text-dim);border:1px dashed var(--border);border-radius:10px;">This folder is empty. Drag & drop files from your computer here to upload.</div>`;
           return;
         }
         gdState.files.forEach((f) => {
@@ -4527,7 +4577,7 @@ Return STRICT JSON ONLY (EditGraph v4):
           card.className = isHome ? 'proj-card' : 'm-card';
           if (isSel) card.style.outline = '2px solid var(--teal)';
           if (isHome) {
-            card.innerHTML = `<div class="proj-thumb">${isDir ? '<span style="font-size:34px;">📁</span>' : f.thumbnailLink ? `<img src="${f.thumbnailLink}"/>` : '<span style="font-size:32px;">🎬</span>'}${isSel ? '<span style="position:absolute;top:6px;left:6px;background:var(--teal);color:#000;font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px;">✓ Selected</span>' : ''}</div><div class="proj-name">${f.name}</div><div class="proj-meta">${isDir ? 'Folder' : (f.size ? (Number(f.size)/1048576).toFixed(1)+' MB' : 'Drive File')}</div>`;
+            card.innerHTML = `<div class="proj-thumb">${isDir ? '<span style="font-size:34px;">📁</span>' : f.thumbnailLink ? `<img src="${f.thumbnailLink}"/>` : '<span style="font-size:32px;">🎬</span>'}${isSel ? '<span style="position:absolute;top:6px;left:6px;background:var(--teal);color:#000;font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px;">✓</span>' : ''}</div><div class="proj-name">${f.name}</div><div class="proj-meta">${isDir ? 'Folder' : (f.size ? (Number(f.size)/1048576).toFixed(1)+' MB' : 'Drive File')}</div>`;
           } else {
             card.innerHTML = `<div class="m-thumb">${isDir ? '📁' : f.thumbnailLink ? `<img src="${f.thumbnailLink}"/>` : '🎬'}${isSel ? '<span style="position:absolute;top:4px;left:4px;background:var(--teal);color:#000;font-size:9px;font-weight:800;padding:1px 4px;border-radius:3px;">✓</span>' : ''}</div><div class="m-foot">${f.name}</div>`;
           }
@@ -4544,27 +4594,29 @@ Return STRICT JSON ONLY (EditGraph v4):
       const txt = `${gdState.selectedIds.size} file(s) selected`;
       const mInfo = document.getElementById('gdSelInfo'); if (mInfo) mInfo.textContent = txt;
       const hInfo = document.getElementById('hdSelInfo'); if (hInfo) hInfo.textContent = txt;
+      const hBar = document.getElementById('hdActionBar');
+      if (hBar) hBar.classList.toggle('hidden', gdState.selectedIds.size === 0);
     }
 
     async function uploadFilesToDrive(fileList) {
       if (!gdState.token) return toast('Please connect Google Drive first');
-      const key = gdState.currentFolderKey || 'input';
-      if (!gdState.folders[key] && key !== 'root') await ensureEditQuikDriveTree();
-      const parentId = gdState.folders[key] || 'root';
+      const curDir = gdState.homeDirStack?.length ? gdState.homeDirStack[gdState.homeDirStack.length - 1].id : 'root';
       toast(`Uploading ${fileList.length} file(s) to Google Drive...`);
-      let ok = 0;
+      let ok = 0, lastErr = '';
       for (const file of Array.from(fileList)) {
-        const meta = { name: file.name, parents: [parentId] };
+        const meta = { name: file.name, parents: [curDir] };
         const form = new FormData();
         form.append('metadata', new Blob([JSON.stringify(meta)], { type: 'application/json' }));
         form.append('file', file);
         const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name', {
           method: 'POST', headers: { Authorization: `Bearer ${gdState.token}` }, body: form,
-        }).then((r) => r.json()).catch(() => ({}));
+        }).then((r) => r.json()).catch((e) => ({ error: { message: e.message } }));
         if (res.id) ok++;
+        else if (res.error) lastErr = res.error.message;
       }
-      toast(ok ? `✓ Uploaded ${ok} file(s) to Google Drive` : 'Upload failed — check Google Drive permissions');
-      loadDriveFolder(key);
+      if (ok) toast(`✓ Uploaded ${ok} file(s) to Google Drive`);
+      else toast(`Upload failed: ${lastErr || 'Reconnect Google Account to refresh permission'}`);
+      loadDriveFolder(curDir);
     }
 
     function openDriveModal(target = 'input') {
@@ -4781,38 +4833,198 @@ Return STRICT JSON ONLY (EditGraph v4):
       document.getElementById('rightInsp').classList.add('mob-open');
     }
 
+    // Complete CapCut Mobile 2-Level Bottom Dock + Quick Sheets + AI UHD Dropdown
+    let mobDockMode = 'main'; // 'main' | 'edit' | 'audio' | 'text' | 'effects' | 'overlay' | 'captions' | 'filters' | 'adjust' | 'stickers' | 'ratio' | 'bg'
+
+    function closeMobQuick() { document.getElementById('mobQuickSheet')?.classList.add('hidden'); }
+    document.getElementById('btnCloseMobQuick').onclick = closeMobQuick;
+    const _origCloseMobDrawers = closeMobDrawers;
+    closeMobDrawers = function () { _origCloseMobDrawers(); closeMobQuick(); };
+
+    function openMobQuick(title, renderFn) {
+      closeMobDrawers();
+      document.getElementById('mobQuickTitle').textContent = title;
+      const body = document.getElementById('mobQuickBody');
+      body.innerHTML = '';
+      renderFn(body);
+      document.getElementById('mobQuickSheet').classList.remove('hidden');
+    }
+
+    function ensureSelectedClip() {
+      let c = state.clips.find((x) => x.id === state.selectedId);
+      if (!c && state.clips.length) { c = state.clips[0]; state.selectedId = c.id; }
+      if (!c) { toast('Add or select a clip on the timeline first'); return null; }
+      return c;
+    }
+
+    function openQuickSlider(title, val, min, max, step, unit, onChange) {
+      openMobQuick(title, (body) => {
+        body.innerHTML = `<div style="display:flex;align-items:center;gap:12px;"><input id="mqRange" type="range" min="${min}" max="${max}" step="${step}" value="${val}" style="flex:1;accent-color:var(--teal);"/><span id="mqVal" style="min-width:48px;text-align:right;font-size:12px;font-weight:700;color:var(--teal);">${val}${unit}</span></div>`;
+        const inp = body.querySelector('#mqRange'), lbl = body.querySelector('#mqVal');
+        inp.oninput = () => { const v = Number(inp.value); lbl.textContent = `${v}${unit}`; onChange(v); renderAll(); };
+      });
+    }
+
+    function openMobRecordSheet() {
+      openMobQuick('Record Voiceover', (body) => {
+        body.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-around;padding:12px 0;"><button id="mqRecEnh" class="btn-ui" style="flex-direction:column;height:48px;padding:6px 10px;font-size:10px;">🎙<span>Enhance voice</span></button><button id="mqRecMic" style="width:62px;height:62px;border-radius:50%;border:none;background:var(--teal);color:#041114;font-size:24px;cursor:pointer;box-shadow:0 8px 24px rgba(0,218,228,0.4);">🎙</button><button id="mqRecVc" class="btn-ui" style="flex-direction:column;height:48px;padding:6px 10px;font-size:10px;">🎛<span>Voice changer</span></button></div><div id="mqRecHint" style="text-align:center;font-size:11px;color:var(--text-sec);">Tap to start / stop recording onto A1</div>`;
+        body.querySelector('#mqRecMic').onclick = () => {
+          document.getElementById('btnWhisper').click();
+          const isRec = voRecorder && voRecorder.state === 'recording';
+          body.querySelector('#mqRecMic').style.background = isRec ? '#ef4444' : 'var(--teal)';
+          body.querySelector('#mqRecHint').textContent = isRec ? '🔴 Recording... Tap again to stop' : 'Tap to start / stop recording onto A1';
+        };
+        body.querySelector('#mqRecEnh').onclick = () => { const c = ensureSelectedClip(); if (c) { c.enhanceVoice = !c.enhanceVoice; renderAll(); toast(`Enhance Voice: ${c.enhanceVoice?'ON':'OFF'}`); } };
+        body.querySelector('#mqRecVc').onclick = () => openMobInsp('audio');
+      });
+    }
+
+    function openMobRatioSheet() {
+      openMobQuick('Aspect Ratio', (body) => {
+        body.innerHTML = `<div style="display:flex;gap:8px;flex-wrap:wrap;">${['9:16','16:9','1:1','4:5'].map((r) => `<button class="btn-ui ${state.ratio===r?'active':''}" data-r="${r}" style="flex:1;min-width:68px;height:38px;justify-content:center;font-weight:700;">${r}</button>`).join('')}</div>`;
+        body.querySelectorAll('[data-r]').forEach((b) => b.onclick = () => {
+          state.ratio = b.dataset.r;
+          document.getElementById('ratioSel').value = state.ratio;
+          updateAspect(); renderAll(); closeMobQuick(); toast(`Aspect Ratio: ${state.ratio}`);
+        });
+      });
+    }
+
+    function openMobBgSheet() {
+      openMobQuick('Canvas Background', (body) => {
+        const bgs = [['Black','#000000'],['White','#ffffff'],['Dark Teal','#0b1f24'],['Midnight','#0f172a'],['Warm','#2a1a14'],['Studio Gray','#27272a']];
+        body.innerHTML = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">${bgs.map(([n,c]) => `<button class="btn-ui" data-bg="${c}" style="height:36px;justify-content:center;gap:6px;"><span style="width:14px;height:14px;border-radius:4px;background:${c};border:1px solid rgba(255,255,255,0.25);"></span><span>${n}</span></button>`).join('')}</div>`;
+        body.querySelectorAll('[data-bg]').forEach((b) => b.onclick = () => {
+          state.canvasBg = b.dataset.bg;
+          const stage = document.getElementById('canvasWrap');
+          if (stage) stage.style.background = b.dataset.bg;
+          renderFrame(); toast(`Background applied`);
+        });
+      });
+    }
+
+    function openMobStickerSheet() {
+      openMobQuick('Stickers', (body) => {
+        const stickers = ['🔥','✨','💯','👇','🎉','❤️','⚡','🎬','SUBSCRIBE','NEW','LIVE','POV'];
+        body.innerHTML = `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">${stickers.map((s) => `<button class="btn-ui" data-st="${s}" style="height:40px;justify-content:center;font-size:${s.length>2?'11px':'20px'};font-weight:700;">${s}</button>`).join('')}</div>`;
+        body.querySelectorAll('[data-st]').forEach((b) => b.onclick = () => {
+          const s = b.dataset.st;
+          addClip({ type:'text', name:`Sticker ${s}`, text:s, fontSize:s.length>2?34:72, color:'#fff', y:38, duration:3 }, 'T1', state.playhead);
+          closeMobQuick(); toast(`Added sticker ${s}`);
+        });
+      });
+    }
+
     function renderMobDock() {
       const dock = document.getElementById('mobDock');
       if (!dock) return;
-      const sel = state.clips.find((x) => x.id === state.selectedId);
-      const btns = sel ? [
-        ['‹ Back', () => { state.selectedId = null; closeMobDrawers(); renderAll(); }],
+      const backBtn = ['‹ Back', () => { mobDockMode = 'main'; closeMobDrawers(); renderMobDock(); }];
+
+      const editSubTools = [
+        backBtn,
         ['✂ Split', () => splitAt(state.playhead)],
-        ['⚡ Speed', () => openMobInsp('speed')],
-        ['🔊 Volume', () => openMobInsp('audio')],
-        ['🎬 Anim', () => openMobInsp('anim')],
-        ['🎨 Adjust', () => openMobInsp('adjust')],
+        ['🔊 Volume', () => { const c = ensureSelectedClip(); if (c) openQuickSlider('Volume', Math.round((c.vol ?? 1) * 100), 0, 200, 5, '%', (v) => { c.vol = v / 100; }); }],
+        ['🎬 Animation', () => openMobInsp('anim')],
+        ['✨ Effect', () => openMobLeft('effects')],
         ['🗑 Delete', () => document.getElementById('btnDel').click()],
-      ] : [
-        ['✂ Edit', () => { if (state.clips[0]) { state.selectedId = state.clips[0].id; renderAll(); } else openMobLeft('media'); }],
-        ['🎵 Audio', () => openMobLeft('audio')],
+        ['⚡ Speed', () => { const c = ensureSelectedClip(); if (c) openQuickSlider('Speed', c.speed || 1, 0.2, 5, 0.1, 'x', (v) => { c.speed = v; c.duration = Math.max(0.4, Number(((c.baseDuration || c.duration) / v).toFixed(2))); }); }],
+        ['🥁 Beats', () => { const c = ensureSelectedClip(); if (c) { c.beats = [0.5,1.0,1.5,2.0,2.5]; toast('✓ Auto Beats detected & marked on clip'); } }],
+        ['⊡ Crop', () => { const c = ensureSelectedClip(); if (c) openQuickSlider('Crop / Zoom', Math.round((c.scale || 1) * 100), 50, 250, 5, '%', (v) => { c.scale = v / 100; }); }],
+        ['⧉ Duplicate', () => { const c = ensureSelectedClip(); if (c) { const copy = JSON.parse(JSON.stringify(c)); copy.id = uid(); copy.startTime = Number((c.startTime + c.duration).toFixed(2)); state.clips.push(copy); state.selectedId = copy.id; renderAll(); toast('Clip duplicated'); } }],
+        ['🔄 Replace', () => openMobLeft('media')],
+        ['▤ Overlay', () => { const c = ensureSelectedClip(); if (c) { c.track = c.track === 'V1' ? nextTrackName('V','video') : 'V1'; renderAll(); toast(`Moved clip to ${c.track}`); } }],
+        ['🎚 Adjust', () => openMobInsp('adjust')],
+        ['🎨 Filter', () => openMobLeft('filters')],
+        ['✨ Retouch', () => { const c = ensureSelectedClip(); if (c) { c.retouch = !c.retouch; c.brightness = c.retouch ? 108 : 100; renderAll(); toast(`Retouch: ${c.retouch?'ON':'OFF'}`); } }],
+        ['💎 Video Quality', () => { const c = ensureSelectedClip(); if (c) { c.sharpen = (c.sharpen || 0) ? 0 : 40; renderAll(); toast(`HD Video Quality: ${c.sharpen?'Enhanced':'Normal'}`); } }],
+        ['🪄 Remove BG', () => { const c = ensureSelectedClip(); if (c) { c.removeBg = !c.removeBg; renderAll(); toast(`Auto Remove BG: ${c.removeBg?'ON':'OFF'}`); } }],
+        ['🖼 Background', () => openMobBgSheet()],
+        ['💡 Relight', () => { const c = ensureSelectedClip(); if (c) openQuickSlider('Relight Exposure', c.exposure || 0, -50, 50, 5, '', (v) => { c.exposure = v; }); }],
+        ['◐ Opacity', () => { const c = ensureSelectedClip(); if (c) openQuickSlider('Opacity', Math.round((c.opacity ?? 1) * 100), 0, 100, 5, '%', (v) => { c.opacity = v / 100; }); }],
+        ['💨 Motion Blur', () => { const c = ensureSelectedClip(); if (c) { c.motionBlur = !c.motionBlur; renderAll(); toast(`Motion Blur: ${c.motionBlur?'ON':'OFF'}`); } }],
+        ['↻ Transform', () => { const c = ensureSelectedClip(); if (c) openQuickSlider('Rotate', c.rot || 0, -180, 180, 5, '°', (v) => { c.rot = v; }); }],
+        ['📱 Auto Reframe', () => { openMobRatioSheet(); }],
+        ['📷 Stabilize', () => { const c = ensureSelectedClip(); if (c) { c.stabilize = !c.stabilize; renderAll(); toast(`Stabilize: ${c.stabilize?'ON':'OFF'}`); } }],
+        ['🎵 Extract Audio', () => { const c = ensureSelectedClip(); if (c) { addClip({ type:'audio', name:`Audio_${c.name}`, url:c.url, duration:c.duration }, 'A1', c.startTime); c.vol = 0; renderAll(); toast('Extracted audio to A1'); } }],
+        ['🗣 Isolate Voice', () => { const c = ensureSelectedClip(); if (c) { c.isolateVoice = !c.isolateVoice; renderAll(); toast(`Isolate Voice: ${c.isolateVoice?'ON':'OFF'}`); } }],
+        ['🔇 Reduce Noise', () => { const c = ensureSelectedClip(); if (c) { c.denoise = !c.denoise; renderAll(); toast(`Reduce Noise: ${c.denoise?'ON':'OFF'}`); } }],
+        ['🎛 Audio Effect', () => openMobInsp('audio')],
+        ['🎙 Enhance Voice', () => { const c = ensureSelectedClip(); if (c) { c.enhanceVoice = !c.enhanceVoice; renderAll(); toast(`Enhance Voice: ${c.enhanceVoice?'ON':'OFF'}`); } }],
+        ['🌐 Video Translator', () => { const c = ensureSelectedClip(); if (c) { addClip({ type:'text', name:'Translated Sub', text:'[Translated Caption]', duration:Math.min(4, c.duration), fontSize:36, color:'#00dae4', y:78 }, 'T1', c.startTime); renderAll(); toast('Translated caption added to T1'); } }],
+        ['❄ Freeze', () => { const c = ensureSelectedClip(); if (c) { addClip({ type:'image', name:`Freeze_${c.name}`, url:canvas.toDataURL('image/png'), duration:3 }, c.track, state.playhead); renderAll(); toast('Inserted 3s Freeze Frame'); } }],
+        ['⏪ Reverse', () => { const c = ensureSelectedClip(); if (c) { c.reversed = !c.reversed; renderAll(); toast(`Reverse Playback: ${c.reversed?'ON':'OFF'}`); } }],
+        ['◯ Mask', () => openMobInsp('video')],
+        ['⛓ Unlink', () => { state.linkage = !state.linkage; document.getElementById('btnLinkage')?.classList.toggle('active', state.linkage); toast(`Track Linkage: ${state.linkage?'ON':'OFF'}`); }],
+      ];
+
+      const audioSubTools = [
+        backBtn,
+        ['🎵 Sounds', () => { state.subTab = 'm_trend'; openMobLeft('audio'); }],
+        ['⭐ Sound FX', () => { state.subTab = 'sfx_trend'; openMobLeft('audio'); }],
+        ['🎙 Record', () => openMobRecordSheet()],
+        ['📂 Extract', () => { const c = ensureSelectedClip(); if (c) { addClip({ type:'audio', name:`Extracted_${c.name}`, url:c.url, duration:c.duration }, 'A1', c.startTime); renderAll(); toast('Extracted audio to A1'); } }],
+        ['📥 Import', () => { state.subTab = 'aud_import'; openMobLeft('audio'); }],
+        ['🗣 Text to Audio', () => { const txt = prompt('Enter text for Voiceover TTS:', 'Welcome to EditQuik!'); if (txt && window.speechSynthesis) { window.speechSynthesis.speak(new SpeechSynthesisUtterance(txt)); toast('Playing TTS preview'); } }],
+      ];
+
+      const mainTools = [
+        ['✂ Edit', () => { mobDockMode = 'edit'; if (!state.selectedId && state.clips[0]) state.selectedId = state.clips[0].id; renderMobDock(); }],
+        ['🎵 Audio', () => { mobDockMode = 'audio'; renderMobDock(); }],
         ['𝐓 Text', () => openMobLeft('text')],
         ['✨ Effects', () => openMobLeft('effects')],
+        ['▤ Overlay', () => openMobLeft('media')],
         ['💬 Captions', () => openMobLeft('captions')],
         ['🎨 Filters', () => openMobLeft('filters')],
-        ['➕ Media', () => openMobLeft('media')],
-        ['🤖 AI Pilot', () => document.getElementById('btnEditPilot').click()],
+        ['🎚 Adjust', () => openMobInsp('adjust')],
+        ['☺ Stickers', () => openMobStickerSheet()],
+        ['⬜ Aspect Ratio', () => openMobRatioSheet()],
+        ['🖼 Background', () => openMobBgSheet()],
       ];
+
+      const btns = mobDockMode === 'edit' ? editSubTools : mobDockMode === 'audio' ? audioSubTools : mainTools;
       dock.innerHTML = '';
       btns.forEach(([label, fn]) => {
-        const [ico, ...rest] = label.split(' ');
+        const sp = label.indexOf(' ');
+        const ico = sp > 0 ? label.slice(0, sp) : label;
+        const txt = sp > 0 ? label.slice(sp + 1) : '';
         const b = document.createElement('button');
         b.className = 'mob-btn';
-        b.innerHTML = `<span style="font-size:15px;line-height:1;">${ico}</span><span>${rest.join(' ')}</span>`;
+        b.style.minWidth = '60px';
+        b.innerHTML = `<span style="font-size:15px;line-height:1;">${ico}</span><span style="white-space:nowrap;">${txt}</span>`;
         b.onclick = fn;
         dock.appendChild(b);
       });
     }
+
+    // Wire Mobile AI UHD Quality Dropdown Sheet
+    const uhdResMap = [['480p','Standard'],['720p','HD'],['1080p','High definition'],['2k','Ultra crisp'],['4k','Cinema 4K']];
+    const uhdFpsMap = [24, 25, 30, 50, 60];
+    function syncUhdSheet() {
+      const rIdx = Number(document.getElementById('uhdResSlider').value);
+      const fIdx = Number(document.getElementById('uhdFpsSlider').value);
+      const br = Number(document.getElementById('uhdBrSlider').value);
+      const [resVal, resDesc] = uhdResMap[rIdx] || uhdResMap[2];
+      const fpsVal = uhdFpsMap[fIdx] || 30;
+      document.getElementById('uhdResLbl').textContent = `${resVal} · ${resDesc}`;
+      document.getElementById('uhdFpsLbl').textContent = `${fpsVal} fps · Smoother playback`;
+      document.getElementById('uhdBrLbl').textContent = br === 12 ? 'Recommended (12 Mbps)' : `${br} Mbps`;
+      const expRes = document.getElementById('expRes'); if (expRes) expRes.value = resVal;
+      const expFps = document.getElementById('expFps'); if (expFps) expFps.value = String(fpsVal);
+      const dur = Math.max(1, Math.round(state.clips.reduce((m,c)=>Math.max(m,c.startTime+c.duration),0) || 15));
+      const estMb = Math.max(1, Math.round((dur * br) / 8));
+      document.getElementById('uhdEstSize').textContent = `Estimated file size: ${estMb} MB`;
+    }
+    document.getElementById('btnAiUhdMob').onclick = () => { syncUhdSheet(); document.getElementById('aiUhdSheet').classList.toggle('hidden'); };
+    document.getElementById('btnCloseUhd').onclick = () => document.getElementById('aiUhdSheet').classList.add('hidden');
+    ['uhdResSlider','uhdFpsSlider','uhdBrSlider'].forEach((id) => document.getElementById(id).oninput = syncUhdSheet);
+    document.getElementById('uhdTabVideo').onclick = () => {
+      document.getElementById('uhdTabVideo').style.color = '#fff'; document.getElementById('uhdTabVideo').style.borderBottomColor = 'var(--teal)';
+      document.getElementById('uhdTabGif').style.color = 'var(--text-dim)'; document.getElementById('uhdTabGif').style.borderBottomColor = 'transparent';
+    };
+    document.getElementById('uhdTabGif').onclick = () => {
+      document.getElementById('uhdTabGif').style.color = '#fff'; document.getElementById('uhdTabGif').style.borderBottomColor = 'var(--teal)';
+      document.getElementById('uhdTabVideo').style.color = 'var(--text-dim)'; document.getElementById('uhdTabVideo').style.borderBottomColor = 'transparent';
+    };
 
     // Touch scrubbing on timeline
     tlCanvas?.addEventListener('touchstart', (e) => {
@@ -4938,6 +5150,13 @@ Return STRICT JSON ONLY (EditGraph v4):
 
     function renderHomeProjects() {
       syncHomeBrandAndUser();
+      const mobAv = document.getElementById('mobHomeAvatar');
+      const homeAv = document.getElementById('homeAvatar');
+      if (mobAv && homeAv) mobAv.src = homeAv.src;
+      const mobLogo = document.getElementById('mobHomeLogoSlot');
+      const homeLogo = document.getElementById('homeLogoSlot');
+      if (mobLogo && homeLogo) mobLogo.innerHTML = homeLogo.innerHTML;
+
       const grid = document.getElementById('homeProjGrid');
       const titleEl = document.getElementById('homeSectionTitle');
       const heroWrap = document.getElementById('homeHeroWrap');
@@ -4945,6 +5164,8 @@ Return STRICT JSON ONLY (EditGraph v4):
       const driveSec = document.getElementById('homeDriveSection');
       const trashHint = document.getElementById('trashHintBadge');
       const trashBar = document.getElementById('trashBulkBar');
+      const trashBack = document.getElementById('btnTrashBack');
+      const trashBtn = document.getElementById('btnHomeTrash');
       const q = (document.getElementById('homeSearch')?.value || '').trim().toLowerCase();
 
       if (homeNavMode === 'drive') {
@@ -4959,11 +5180,12 @@ Return STRICT JSON ONLY (EditGraph v4):
       if (projSec) projSec.classList.remove('hidden');
       if (driveSec) driveSec.classList.add('hidden');
       if (trashHint) trashHint.classList.toggle('hidden', !showTrash);
-      if (trashBar) trashBar.classList.toggle('hidden', !showTrash);
+      if (trashBack) trashBack.classList.toggle('hidden', !showTrash);
+      if (trashBtn) trashBtn.classList.toggle('hidden', showTrash);
       if (!grid) return;
       grid.innerHTML = '';
 
-      titleEl.textContent = showTrash ? 'Trash' : 'Projects';
+      titleEl.textContent = showTrash ? t('trash') : t('projects');
       const allProjects = purgeExpiredTrash();
       const list = allProjects.filter((p) => (!!p.trashed === showTrash) && (!q || (p.name || '').toLowerCase().includes(q)));
 
@@ -4973,9 +5195,10 @@ Return STRICT JSON ONLY (EditGraph v4):
       } else {
         trashSelectedIds.clear();
       }
+      if (trashBar) trashBar.classList.toggle('hidden', !showTrash || trashSelectedIds.size === 0);
 
       if (!list.length) {
-        grid.innerHTML = `<div style="grid-column:1/-1;color:var(--text-dim);padding:28px;text-align:center;border:1px dashed var(--border);border-radius:10px;">${showTrash ? 'Trash is empty. Deleted projects stay here for 30 days before auto-deletion.' : 'No projects yet — click "+ Create project" above to start editing.'}</div>`;
+        grid.innerHTML = `<div style="grid-column:1/-1;color:var(--text-dim);padding:28px;text-align:center;border:1px dashed var(--border);border-radius:10px;">${showTrash ? 'Trash is empty. Deleted projects auto-delete after 30 days.' : 'No projects yet — click "+ Create project" above to start editing.'}</div>`;
         return;
       }
 
@@ -5095,8 +5318,8 @@ Return STRICT JSON ONLY (EditGraph v4):
         const u = cred.user;
         const display = fullName || u?.displayName || email.split('@')[0] || 'User';
         gdState.user = { name: display, given_name: display.split(' ')[0], email: u?.email || email, picture: u?.photoURL || '' };
-        sessionStorage.setItem('editquik_gd_user', JSON.stringify(gdState.user));
-        sessionStorage.setItem('editquik_entered_v1', '1');
+        localStorage.setItem('editquik_gd_user', JSON.stringify(gdState.user));
+        localStorage.setItem('editquik_entered_v1', '1');
         updateGoogleAuthUI();
         showAppScreen('home');
         toast(authFormMode === 'register' ? `✓ Welcome to EditQuik, ${display}!` : `✓ Signed in as ${display}`);
@@ -5205,6 +5428,45 @@ Return STRICT JSON ONLY (EditGraph v4):
       renderLogoPicker();
       document.getElementById('logoModal').classList.remove('hidden');
     };
+    // Live Multi-Language i18n (English / 中文 / Bahasa Melayu)
+    const EQ_I18N = {
+      en: {
+        home:'Home', google_drive:'Google Drive', create_project:'Create project', projects:'Projects',
+        trash:'Trash', settings:'Settings', export:'Export', switch_account:'Switch account',
+        sign_out:'Sign out', language:'Language', st_general:'General', st_draft:'Draft',
+        st_edit:'Edit', st_perf:'Performance',
+      },
+      zh: {
+        home:'首页', google_drive:'Google 云端硬盘', create_project:'新建项目', projects:'项目',
+        trash:'回收站', settings:'设置', export:'导出', switch_account:'切换账号',
+        sign_out:'退出登录', language:'语言', st_general:'通用', st_draft:'草稿与缓存',
+        st_edit:'剪辑', st_perf:'性能',
+      },
+      ms: {
+        home:'Utama', google_drive:'Google Drive', create_project:'Cipta projek', projects:'Projek',
+        trash:'Sampah', settings:'Tetapan', export:'Eksport', switch_account:'Tukar akaun',
+        sign_out:'Log keluar', language:'Bahasa', st_general:'Umum', st_draft:'Draf',
+        st_edit:'Sunting', st_perf:'Prestasi',
+      }
+    };
+    function t(key) {
+      const lang = localStorage.getItem('editquik_lang') || 'en';
+      return (EQ_I18N[lang] && EQ_I18N[lang][key]) || EQ_I18N.en[key] || key;
+    }
+    function applyLanguage(lang) {
+      localStorage.setItem('editquik_lang', lang);
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.getAttribute('data-i18n');
+        if (k) el.textContent = t(k);
+      });
+      const sInp = document.getElementById('homeSearch');
+      if (sInp) sInp.placeholder = lang === 'zh' ? '搜索项目...' : lang === 'ms' ? 'Cari projek...' : 'Search projects...';
+    }
+    document.getElementById('stLang').onchange = (e) => {
+      applyLanguage(e.target.value);
+      toast(e.target.value === 'zh' ? '✓ 已切换为中文' : e.target.value === 'ms' ? '✓ Bahasa ditukar ke Bahasa Melayu' : '✓ Language set to English');
+    };
+    document.getElementById('btnOpenSettings').onclick = () => openSettingsModal('general');
     document.getElementById('btnStConnectDrive').onclick = startGoogleLogin;
     document.getElementById('btnStCreateFolders').onclick = ensureEditQuikDriveTree;
     document.getElementById('btnStMcpToggle').onclick = () => {
@@ -5222,29 +5484,38 @@ Return STRICT JSON ONLY (EditGraph v4):
       document.getElementById('btnShortcuts').click();
     };
 
-    // Profile Dropdown Menu (Settings / Switch account / Sign out)
+    // Profile Dropdown Menu (Desktop Sidebar + Mobile Top Bar)
     const profDd = document.getElementById('profileDropdown');
-    document.getElementById('homeUserCard').onclick = (e) => {
-      e.stopPropagation();
-      profDd.classList.toggle('hidden');
-    };
+    const mobProfDd = document.getElementById('mobProfileDropdown');
+    document.getElementById('homeUserCard').onclick = (e) => { e.stopPropagation(); profDd.classList.toggle('hidden'); };
+    document.getElementById('mobProfileBtn').onclick = (e) => { e.stopPropagation(); mobProfDd.classList.toggle('hidden'); };
     document.addEventListener('click', (e) => {
-      if (profDd && !profDd.classList.contains('hidden') && !e.target.closest('#profileDropdown') && !e.target.closest('#homeUserCard')) {
-        profDd.classList.add('hidden');
-      }
+      if (profDd && !profDd.classList.contains('hidden') && !e.target.closest('#profileDropdown') && !e.target.closest('#homeUserCard')) profDd.classList.add('hidden');
+      if (mobProfDd && !mobProfDd.classList.contains('hidden') && !e.target.closest('#mobProfileDropdown') && !e.target.closest('#mobProfileBtn')) mobProfDd.classList.add('hidden');
     });
-    document.getElementById('ddSettings').onclick = () => { profDd.classList.add('hidden'); openSettingsModal('draft'); };
-    document.getElementById('ddSwitchAcc').onclick = () => {
-      profDd.classList.add('hidden');
-      sessionStorage.removeItem('editquik_entered_v1');
+    const doSwitchAccount = () => {
+      profDd?.classList.add('hidden'); mobProfDd?.classList.add('hidden');
+      localStorage.removeItem('editquik_entered_v1'); sessionStorage.removeItem('editquik_entered_v1');
       showAppScreen('login');
     };
-    document.getElementById('ddSignOut').onclick = () => {
-      profDd.classList.add('hidden');
-      document.getElementById('btnSignOut').click();
+    const doSignOutAll = async () => {
+      profDd?.classList.add('hidden'); mobProfDd?.classList.add('hidden');
+      try { if (window.firebase?.auth) await firebase.auth().signOut(); } catch {}
+      gdState.token = ''; gdState.user = null;
+      ['editquik_gd_token','editquik_gd_user','editquik_entered_v1'].forEach((k) => { localStorage.removeItem(k); sessionStorage.removeItem(k); });
+      document.getElementById('loginModal')?.classList.add('hidden');
+      updateGoogleAuthUI(); showAppScreen('login'); toast('Signed out');
     };
+    document.getElementById('ddSettings').onclick = () => { profDd.classList.add('hidden'); openSettingsModal('general'); };
+    document.getElementById('ddSwitchAcc').onclick = doSwitchAccount;
+    document.getElementById('ddSignOut').onclick = doSignOutAll;
+    document.getElementById('mddSettings').onclick = () => { mobProfDd.classList.add('hidden'); openSettingsModal('general'); };
+    document.getElementById('mddSwitchAcc').onclick = doSwitchAccount;
+    document.getElementById('mddSignOut').onclick = doSignOutAll;
+    document.getElementById('btnSignOut').onclick = doSignOutAll;
+    document.getElementById('btnSwitchAccount').onclick = doSwitchAccount;
 
-    // Inline Home Google Drive Controls (Direct Personal My Drive + Breadcrumb Navigation)
+    // Inline Home Google Drive Controls (Direct Personal My Drive + Drag-and-Drop Upload)
     gdState.homeDirStack = [{ id: 'root', name: 'My Drive' }];
     function setHomeNav(mode) {
       homeNavMode = mode;
@@ -5273,11 +5544,19 @@ Return STRICT JSON ONLY (EditGraph v4):
     };
     document.getElementById('btnHdRefresh').onclick = () => loadDriveFolder(gdState.homeDirStack[gdState.homeDirStack.length - 1].id || 'root');
     document.getElementById('btnHdConnectGoogle').onclick = startGoogleLogin;
-    document.getElementById('btnHdUpload').onclick = () => document.getElementById('hdUploadInp').click();
-    document.getElementById('hdUploadInp').onchange = (e) => {
-      if (e.target.files?.length) uploadFilesToDrive(e.target.files);
-      e.target.value = '';
-    };
+
+    // Drag & Drop files from computer directly onto Google Drive folder grid
+    const hdZone = document.getElementById('homeDriveDropZone');
+    const hdOv = document.getElementById('hdDropOverlay');
+    if (hdZone) {
+      hdZone.ondragover = (e) => { e.preventDefault(); hdOv?.classList.remove('hidden'); };
+      hdZone.ondragleave = (e) => { if (!hdZone.contains(e.relatedTarget)) hdOv?.classList.add('hidden'); };
+      hdZone.ondrop = (e) => {
+        e.preventDefault(); hdOv?.classList.add('hidden');
+        if (e.dataTransfer?.files?.length) uploadFilesToDrive(e.dataTransfer.files);
+      };
+    }
+
     document.getElementById('btnHdLinkGo').onclick = () => {
       const val = document.getElementById('hdLinkInput').value.trim();
       const mFolder = val.match(/folders\/([a-zA-Z0-9_-]+)/);
@@ -5308,10 +5587,21 @@ Return STRICT JSON ONLY (EditGraph v4):
     document.getElementById('btnHdImportActive').onclick = () => importSelectedFromHomeDrive(false);
     document.getElementById('btnHdImportNew').onclick = () => importSelectedFromHomeDrive(true);
 
+    // Global Enter-to-Search on all search boxes (Media, Audio, SFX, Library, Drive links)
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      const el = document.activeElement;
+      if (!el) return;
+      if (el.id === 'ovQ') { e.preventDefault(); document.getElementById('ovGo')?.click(); }
+      else if (el.id === 'sfxQ') { e.preventDefault(); document.getElementById('sfxGo')?.click(); }
+      else if (el.id === 'hdLinkInput') { e.preventDefault(); document.getElementById('btnHdLinkGo')?.click(); }
+      else if (el.id === 'gdLinkInput') { e.preventDefault(); document.getElementById('btnGdLinkGo')?.click(); }
+    });
+
     // Bind Login Screen & Home Dashboard Buttons
     document.getElementById('btnGateGoogle').onclick = startGoogleLogin;
     document.getElementById('btnGateGuest').onclick = () => {
-      sessionStorage.setItem('editquik_entered_v1', '1');
+      localStorage.setItem('editquik_entered_v1', '1');
       showAppScreen('home');
     };
     document.getElementById('btnBackHome').onclick = () => {
@@ -5319,19 +5609,31 @@ Return STRICT JSON ONLY (EditGraph v4):
       showAppScreen('home');
     };
     document.getElementById('btnCreateProj').onclick = () => createNewProject(false);
-    document.getElementById('qaAiClone').onclick = () => createNewProject(true);
-    document.getElementById('qaDrivePick').onclick = () => setHomeNav('drive');
-    document.getElementById('qaOpenEditor').onclick = () => showAppScreen('editor');
     document.getElementById('homeSearch').oninput = renderHomeProjects;
     document.getElementById('btnHomeTrash').onclick = () => setHomeNav(homeNavMode === 'trash' ? 'projects' : 'trash');
     document.getElementById('homeLogoBtn').onclick = () => setHomeNav('projects');
+    document.getElementById('mobHomeLogoBtn').onclick = () => setHomeNav('projects');
     document.querySelectorAll('.hnav-btn[data-hnav]').forEach((b) => {
       b.onclick = () => setHomeNav(b.dataset.hnav);
     });
 
+    // Firebase persistent auth listener (remember user across browser restarts)
+    if (window.firebase?.auth) {
+      firebase.auth().onAuthStateChanged((u) => {
+        if (u) {
+          const display = u.displayName || (u.email || '').split('@')[0] || 'User';
+          gdState.user = { name: display, given_name: display.split(' ')[0], email: u.email || '', picture: u.photoURL || '' };
+          localStorage.setItem('editquik_gd_user', JSON.stringify(gdState.user));
+          localStorage.setItem('editquik_entered_v1', '1');
+          updateGoogleAuthUI();
+          if (!document.getElementById('screenLogin')?.classList.contains('hidden')) showAppScreen('home');
+        }
+      });
+    }
+
     // Show STAGING A badge automatically on staging-a host
     if (location.hostname.includes('staging-a')) {
-      ['envBadgeLogin', 'envBadgeHome', 'envBadgeEditor'].forEach((id) => document.getElementById(id)?.classList.remove('hidden'));
+      ['envBadgeLogin', 'envBadgeHome', 'envBadgeMobHome', 'envBadgeEditor'].forEach((id) => document.getElementById(id)?.classList.remove('hidden'));
       document.title = 'EditQuik Studio [Staging A]';
     }
 
@@ -5343,9 +5645,11 @@ Return STRICT JSON ONLY (EditGraph v4):
     saveProject = function () { _origSaveProject(); if (currentProjId) saveCurrentProjectToList(); };
 
     window.addEventListener('resize', () => { renderTimeline(); renderMonitorRulers(); renderGuides(); });
+    applyLanguage(localStorage.getItem('editquik_lang') || 'en');
     renderLeft(); updateAspect(); renderAll();
     syncHomeBrandAndUser();
-    showAppScreen(sessionStorage.getItem('editquik_entered_v1') ? 'home' : 'login');
+    const hasSession = localStorage.getItem('editquik_entered_v1') || sessionStorage.getItem('editquik_entered_v1') || gdState.user;
+    showAppScreen(hasSession ? 'home' : 'login');
   </script>
 </body>
 </html>

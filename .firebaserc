@@ -1,5 +1,17 @@
 {
   "projects": {
     "default": "editquik-3a18e"
+  },
+  "targets": {
+    "editquik-3a18e": {
+      "hosting": {
+        "live": [
+          "editquik-3a18e"
+        ],
+        "staging-a": [
+          "editquik-staging-a"
+        ]
+      }
+    }
   }
 }

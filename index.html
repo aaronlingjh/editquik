@@ -484,33 +484,60 @@
   </style>
 </head>
 <body>
-  <!-- SCREEN 1: FULL-PAGE MINIMALIST LOGIN SCREEN -->
+  <!-- SCREEN 1: FULL-PAGE MINIMALIST LOGIN & REGISTER SCREEN -->
   <section id="screenLogin" class="app-screen login-bg">
-    <div class="login-box">
-      <div id="screenLoginLogo" style="width:52px;height:52px;margin:0 auto 14px;"></div>
-      <h1 style="font-size:22px;font-weight:800;letter-spacing:-0.4px;margin-bottom:6px;">EditQuik Studio</h1>
-      <p style="font-size:12px;color:var(--text-sec);line-height:1.5;margin-bottom:24px;">AI-Powered Video Editor · Reference Style Clone · Google Drive Sync</p>
-      <button id="btnGateGoogle" style="width:100%;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:#ffffff;color:#111827;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,0.4);">
+    <div class="login-box" style="width:min(440px,92vw);padding:30px 28px;">
+      <div id="envBadgeLogin" class="hidden" style="display:inline-block;margin-bottom:10px;padding:2px 9px;border-radius:999px;background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.45);color:#fbbf24;font-size:10px;font-weight:700;letter-spacing:0.6px;">STAGING A</div>
+      <div id="screenLoginLogo" style="width:48px;height:48px;margin:0 auto 12px;"></div>
+      <h1 style="font-size:21px;font-weight:800;letter-spacing:-0.4px;margin-bottom:4px;">EditQuik Studio</h1>
+      <p style="font-size:11.5px;color:var(--text-sec);line-height:1.45;margin-bottom:18px;">AI-Powered Video Editor · Reference Style Clone · Google Drive Sync</p>
+
+      <!-- Login / Register Mode Tabs -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#0b0c10;border:1px solid var(--border);border-radius:10px;padding:3px;margin-bottom:14px;">
+        <button id="tabAuthLogin" type="button" style="height:32px;border:none;border-radius:7px;background:#1e222b;color:#fff;font-size:12px;font-weight:600;cursor:pointer;">Log In</button>
+        <button id="tabAuthReg" type="button" style="height:32px;border:none;border-radius:7px;background:transparent;color:var(--text-sec);font-size:12px;font-weight:600;cursor:pointer;">Register</button>
+      </div>
+
+      <form id="authEmailForm" style="display:flex;flex-direction:column;gap:9px;text-align:left;">
+        <div id="authNameWrap" class="hidden">
+          <input id="authNameInp" class="cc-inp" type="text" placeholder="Full Name" autocomplete="name" style="height:38px;border-radius:9px;font-size:12.5px;padding:0 12px;"/>
+        </div>
+        <input id="authEmailInp" class="cc-inp" type="email" placeholder="Email address" autocomplete="email" required style="height:38px;border-radius:9px;font-size:12.5px;padding:0 12px;"/>
+        <input id="authPassInp" class="cc-inp" type="password" placeholder="Password (min. 6 characters)" autocomplete="current-password" required style="height:38px;border-radius:9px;font-size:12.5px;padding:0 12px;"/>
+        <div id="authErrMsg" class="hidden" style="font-size:11px;color:#f87171;padding:2px 2px;"></div>
+        <button id="btnAuthEmailSubmit" type="submit" style="width:100%;height:40px;margin-top:2px;border-radius:10px;border:none;background:linear-gradient(90deg,#00dae4,#19b8c8);color:#041114;font-size:13px;font-weight:700;cursor:pointer;">Sign In</button>
+      </form>
+
+      <div style="display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--text-dim);font-size:11px;">
+        <span style="flex:1;height:1px;background:var(--border);"></span><span>or</span><span style="flex:1;height:1px;background:var(--border);"></span>
+      </div>
+
+      <button id="btnGateGoogle" type="button" style="width:100%;height:42px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:#ffffff;color:#111827;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,0.4);">
         <svg style="width:18px;height:18px;" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1C3.3 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.3 14.2c-.2-.7-.4-1.5-.4-2.2s.2-1.5.4-2.2V6.7H1.3C.5 8.3 0 10.1 0 12s.5 3.7 1.3 5.3l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.7l4 3.1c.9-2.9 3.6-5 6.7-5z"/></svg>
         <span>Continue with Google Account</span>
       </button>
-      <button id="btnGateGuest" class="btn-ui" style="width:100%;height:38px;margin-top:12px;border-radius:10px;justify-content:center;color:var(--text-sec);font-size:12px;">Continue in Local Studio Mode</button>
-      <div style="margin-top:18px;font-size:10.5px;color:var(--text-dim);">Your Google Drive folders (<code style="color:var(--teal);">EditQuik/Input</code>, <code style="color:var(--teal);">Reference</code>, <code style="color:var(--teal);">Output</code>) auto-create on sign-in.</div>
+      <button id="btnGateGuest" type="button" class="btn-ui" style="width:100%;height:34px;margin-top:10px;border-radius:9px;justify-content:center;color:var(--text-sec);font-size:11.5px;">Continue in Local Studio Mode</button>
+      <div style="margin-top:16px;font-size:10.5px;color:var(--text-dim);display:flex;justify-content:center;gap:12px;">
+        <a href="/privacy.html" target="_blank" style="color:var(--text-sec);text-decoration:none;">Privacy Policy</a>
+        <span>·</span>
+        <a href="/terms.html" target="_blank" style="color:var(--text-sec);text-decoration:none;">Terms of Service</a>
+      </div>
     </div>
   </section>
 
   <!-- SCREEN 2: EDITQUIK HOME & PROJECTS DASHBOARD -->
   <section id="screenHome" class="app-screen hidden">
     <aside class="home-side">
-      <div class="eq-brand" style="padding:2px 6px 6px;cursor:pointer;" id="homeLogoBtn" title="Choose EditQuik Logo">
+      <div class="eq-brand" style="padding:2px 6px 6px;cursor:pointer;" id="homeLogoBtn" title="EditQuik Studio">
         <span id="homeLogoSlot" style="display:inline-flex;align-items:center;"></span>
         <span style="font-size:15px;font-weight:800;">EditQuik</span>
+        <span id="envBadgeHome" class="hidden" style="margin-left:auto;padding:1px 6px;border-radius:4px;background:rgba(245,158,11,0.18);color:#fbbf24;font-size:9px;font-weight:700;">STAGING A</span>
       </div>
-      <div class="home-user" id="homeUserCard" title="Account & Google Drive Settings">
+      <div class="home-user" id="homeUserCard" title="Account, Switch Account & Sign Out">
         <img id="homeAvatar" style="width:32px;height:32px;border-radius:50%;background:#1e293b;object-fit:cover;flex-shrink:0;" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%2318222a'/%3E%3Ccircle cx='20' cy='15' r='6' fill='%2300dae4'/%3E%3Cpath d='M9 34c2-6 7-9 11-9s9 3 11 9' fill='%2300dae4'/%3E%3C/svg%3E"/>
         <div style="min-width:0;flex:1;">
           <div id="homeUserName" style="font-size:12px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Local Studio</div>
-          <div id="homeUserSub" style="font-size:10px;color:var(--text-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Click to sign in</div>
+          <div id="homeUserSub" style="font-size:10px;color:var(--text-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Click profile for account</div>
         </div>
       </div>
       <nav class="home-nav">
@@ -520,42 +547,89 @@
         <button class="hnav-btn" data-hnav="trash"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg><span>Trash</span></button>
       </nav>
       <div style="margin-top:auto;padding-top:10px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:6px;">
-        <button id="btnHomeMcp" class="hnav-btn"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/></svg><span>Antigravity MCP</span></button>
-        <button id="btnHomeLogout" class="hnav-btn" style="color:#f87171;"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Switch Account</span></button>
+        <button id="btnHomeSettings" class="hnav-btn"><svg class="ico-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button>
       </div>
     </aside>
 
     <main class="home-main">
-      <button id="btnCreateProj" class="create-hero">
-        <span style="width:24px;height:24px;border-radius:6px;background:#071216;color:#4ee9f2;display:inline-flex;align-items:center;justify-content:center;font-size:18px;line-height:1;">+</span>
-        <span>Create project</span>
-      </button>
+      <div id="homeHeroWrap" style="display:flex;flex-direction:column;gap:14px;">
+        <button id="btnCreateProj" class="create-hero">
+          <span style="width:24px;height:24px;border-radius:6px;background:#071216;color:#4ee9f2;display:inline-flex;align-items:center;justify-content:center;font-size:18px;line-height:1;">+</span>
+          <span>Create project</span>
+        </button>
 
-      <div class="qa-row">
-        <button class="qa-card" id="qaAiClone">
-          <div style="display:flex;align-items:center;gap:7px;color:var(--teal);font-weight:700;font-size:12.5px;"><span>✨</span><span>AI Reference Clone</span></div>
-          <div style="font-size:11px;color:var(--text-sec);">Auto-cut your footage to match any Reference video pacing & beats.</div>
-        </button>
-        <button class="qa-card" id="qaDrivePick">
-          <div style="display:flex;align-items:center;gap:7px;color:#60a5fa;font-weight:700;font-size:12.5px;"><span>☁</span><span>Import from Google Drive</span></div>
-          <div style="font-size:11px;color:var(--text-sec);">Pick raw clips & references directly from your EditQuik Drive folders.</div>
-        </button>
-        <button class="qa-card" id="qaOpenEditor">
-          <div style="display:flex;align-items:center;gap:7px;color:#a78bfa;font-weight:700;font-size:12.5px;"><span>⚡</span><span>Resume Last Workspace</span></div>
-          <div style="font-size:11px;color:var(--text-sec);">Jump straight back into your active multi-track timeline.</div>
-        </button>
-      </div>
-
-      <div class="proj-bar">
-        <h2 id="homeSectionTitle" style="font-size:15px;font-weight:700;">Projects</h2>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <input id="homeSearch" class="cc-inp" style="width:190px;height:28px;font-size:11px;" placeholder="Search projects..."/>
-          <button id="btnHomeTrash" class="btn-ui" style="height:28px;">🗑 Trash</button>
-          <button id="btnHomeSync" class="btn-ui" style="height:28px;color:var(--teal);">☁ Sync Drive</button>
+        <div class="qa-row">
+          <button class="qa-card" id="qaAiClone">
+            <div style="display:flex;align-items:center;gap:7px;color:var(--teal);font-weight:700;font-size:12.5px;"><span>✨</span><span>AI Reference Clone</span></div>
+            <div style="font-size:11px;color:var(--text-sec);">Auto-cut your footage to match any Reference video pacing & beats.</div>
+          </button>
+          <button class="qa-card" id="qaDrivePick">
+            <div style="display:flex;align-items:center;gap:7px;color:#60a5fa;font-weight:700;font-size:12.5px;"><span>☁</span><span>Browse Google Drive</span></div>
+            <div style="font-size:11px;color:var(--text-sec);">View & import clips directly from your EditQuik Drive folders.</div>
+          </button>
+          <button class="qa-card" id="qaOpenEditor">
+            <div style="display:flex;align-items:center;gap:7px;color:#a78bfa;font-weight:700;font-size:12.5px;"><span>⚡</span><span>Resume Last Workspace</span></div>
+            <div style="font-size:11px;color:var(--text-sec);">Jump straight back into your active multi-track timeline.</div>
+          </button>
         </div>
       </div>
 
-      <div id="homeProjGrid" class="proj-grid"></div>
+      <div id="homeProjSection" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="proj-bar">
+          <h2 id="homeSectionTitle" style="font-size:15px;font-weight:700;">Projects</h2>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <input id="homeSearch" class="cc-inp" style="width:190px;height:28px;font-size:11px;" placeholder="Search projects..."/>
+            <button id="btnHomeTrash" class="btn-ui" style="height:28px;">🗑 Trash</button>
+            <button id="btnHomeSync" class="btn-ui" style="height:28px;color:var(--teal);">☁ Sync Drive</button>
+          </div>
+        </div>
+        <div id="homeProjGrid" class="proj-grid"></div>
+      </div>
+
+      <!-- INLINE GOOGLE DRIVE BROWSER (stays inside Home, no popup!) -->
+      <div id="homeDriveSection" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="proj-bar">
+          <div>
+            <h2 style="font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;"><span>☁ Google Drive</span><span id="hdFolderBadge" style="font-size:11px;font-weight:500;color:var(--teal);background:rgba(0,218,228,0.1);padding:2px 8px;border-radius:999px;">EditQuik / Input</span></h2>
+            <p style="font-size:11px;color:var(--text-dim);margin-top:2px;">Browse your EditQuik folders, upload clips to Drive, or import directly into a project.</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <input id="hdUploadInp" type="file" multiple accept="video/*,audio/*,image/*" class="hidden"/>
+            <button id="btnHdUpload" class="btn-ui" style="height:28px;">↑ Upload to Folder</button>
+            <button id="btnHdEnsure" class="btn-ui" style="height:28px;">+ Auto-Create Folders</button>
+            <button id="btnHdRefresh" class="btn-ui" style="height:28px;">↻ Refresh</button>
+          </div>
+        </div>
+
+        <div id="hdConnectBanner" class="hidden" style="background:rgba(0,218,228,0.07);border:1px solid rgba(0,218,228,0.25);border-radius:12px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#fff;">Connect your Google Drive</div>
+            <div style="font-size:11px;color:var(--text-sec);margin-top:2px;">Sign in with Google to auto-create and browse <code>EditQuik/Input</code>, <code>Reference</code>, and <code>Output</code>.</div>
+          </div>
+          <button id="btnHdConnectGoogle" class="btn-export" style="height:32px;padding:0 14px;">Connect Google Account</button>
+        </div>
+
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button class="btn-ui hd-tab active" data-gd="input" style="height:28px;font-size:11px;">📁 EditQuik / Input</button>
+          <button class="btn-ui hd-tab" data-gd="ref" style="height:28px;font-size:11px;">🎬 EditQuik / Reference</button>
+          <button class="btn-ui hd-tab" data-gd="output" style="height:28px;font-size:11px;">📤 EditQuik / Output</button>
+          <button class="btn-ui hd-tab" data-gd="root" style="height:28px;font-size:11px;">☁ My Drive</button>
+          <div style="margin-left:auto;display:flex;gap:6px;align-items:center;">
+            <input id="hdLinkInput" class="cc-inp" style="width:220px;height:28px;font-size:11px;" placeholder="Paste Drive File / Folder URL..."/>
+            <button id="btnHdLinkGo" class="btn-ui" style="height:28px;">Load</button>
+          </div>
+        </div>
+
+        <div id="homeDriveGrid" class="proj-grid" style="min-height:180px;"></div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--border);flex-wrap:wrap;gap:10px;">
+          <span id="hdSelInfo" style="font-size:11.5px;color:var(--text-sec);">0 file(s) selected</span>
+          <div style="display:flex;gap:8px;">
+            <button id="btnHdImportActive" class="btn-ui" style="height:32px;">Import to Active Project</button>
+            <button id="btnHdImportNew" class="btn-export" style="height:32px;padding:0 14px;">Import into New Project →</button>
+          </div>
+        </div>
+      </div>
     </main>
   </section>
 
@@ -566,23 +640,22 @@
         <svg class="ico-svg" style="width:13px;height:13px;" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
         <span>Home</span>
       </button>
-      <div id="eqBrandBtn" class="eq-brand" title="Click to choose EditQuik Logo (5 Minimalist Versions)" style="cursor:pointer;"><span id="eqLogoSlot" style="display:inline-flex;align-items:center;"></span><span>EditQuik</span></div>
+      <div id="eqBrandBtn" class="eq-brand" title="EditQuik Studio" style="cursor:pointer;"><span id="eqLogoSlot" style="display:inline-flex;align-items:center;"></span><span>EditQuik</span></div>
+      <span id="envBadgeEditor" class="hidden" style="padding:1px 6px;border-radius:4px;background:rgba(245,158,11,0.18);color:#fbbf24;font-size:9px;font-weight:700;">STAGING A</span>
       <span id="autosaveBadge" style="font-size:10px;color:var(--text-dim);margin-left:6px;">● Saved</span>
     </div>
     <input id="projTitle" class="proj-title" value="EditQuik_Project_v1" />
     <div class="win-right">
-      <button id="btnMcpBridge" class="btn-ui" title="Connect to Antigravity / EditQuik MCP Bridge (localhost:3789)" style="gap:5px;padding:0 9px;">
-        <span id="mcpDot" style="width:7px;height:7px;border-radius:50%;background:#6b7280;display:inline-block;"></span>
-        <span id="mcpLbl">MCP</span>
+      <button id="btnMcpBridge" class="hidden" aria-hidden="true"><span id="mcpDot"></span><span id="mcpLbl">MCP</span></button>
+      <button id="btnOpenSettings" class="btn-ui" title="Settings" style="gap:5px;padding:0 9px;">
+        <svg class="ico-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings</span>
       </button>
-      <button id="btnGoogleAuth" class="btn-ui" title="Google Account & Drive Sync" style="gap:6px;padding:0 10px;">
+      <button id="btnGoogleAuth" class="btn-ui" title="Account & Google Drive" style="gap:6px;padding:0 10px;">
         <svg style="width:14px;height:14px;flex-shrink:0;" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1C3.3 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.3 14.2c-.2-.7-.4-1.5-.4-2.2s.2-1.5.4-2.2V6.7H1.3C.5 8.3 0 10.1 0 12s.5 3.7 1.3 5.3l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.7l4 3.1c.9-2.9 3.6-5 6.7-5z"/></svg>
-        <span id="gAuthLbl">Sign in</span>
+        <span id="gAuthLbl">Account</span>
       </button>
-      <button id="btnShortcuts" class="btn-ui" title="Keyboard & Mouse Shortcuts">
-        <svg class="ico-svg" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg>
-        <span>Shortcuts</span>
-      </button>
+      <button id="btnShortcuts" class="hidden" aria-hidden="true"></button>
       <button id="btnExport" class="btn-export">
         <svg class="ico-svg" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
         <span>Export</span>
@@ -994,41 +1067,40 @@
     <div id="logoGrid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;"></div>
   </div></div>
 
-  <!-- Minimalist Studio Login Page (Google Account + Auto Drive Workspace Setup) -->
-  <div id="loginModal" class="modal hidden" style="backdrop-filter:blur(12px);background:rgba(6,6,9,0.82);">
-    <div class="modal-card" style="width:420px;padding:28px 26px;border-radius:16px;background:linear-gradient(165deg,#16161c 0%,#0f0f13 100%);border:1px solid rgba(255,255,255,0.1);box-shadow:0 24px 64px rgba(0,0,0,0.75);text-align:center;">
-      <div style="display:flex;justify-content:flex-end;margin:-10px -8px 0 0;"><button id="btnCloseLogin" class="tbtn" title="Close">✕</button></div>
-      <div id="loginLogoPreview" style="width:46px;height:46px;margin:0 auto 12px;"></div>
-      <h2 style="font-size:19px;font-weight:700;letter-spacing:-0.3px;margin-bottom:4px;">Welcome to EditQuik</h2>
-      <p style="font-size:11.5px;color:var(--text-sec);margin-bottom:20px;line-height:1.45;">Connect your Google Account to sync Raw Footage, Reference Styles & Exports directly with Google Drive.</p>
+  <!-- Account & Profile Pop-up (opened by clicking profile avatar) -->
+  <div id="loginModal" class="modal hidden" style="backdrop-filter:blur(12px);background:rgba(6,6,9,0.78);">
+    <div class="modal-card" style="width:400px;padding:24px;border-radius:16px;background:linear-gradient(165deg,#16161c 0%,#0f0f13 100%);border:1px solid rgba(255,255,255,0.1);box-shadow:0 24px 64px rgba(0,0,0,0.75);text-align:center;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <span style="font-size:13px;font-weight:700;color:#fff;">Account</span>
+        <button id="btnCloseLogin" class="tbtn" title="Close">✕</button>
+      </div>
+      <div id="loginLogoPreview" class="hidden"></div>
 
-      <div id="loginUserCard" class="hidden" style="background:rgba(0,218,228,0.06);border:1px solid rgba(0,218,228,0.28);border-radius:12px;padding:12px;margin-bottom:16px;text-align:left;">
+      <div id="loginUserCard" class="hidden" style="background:rgba(0,218,228,0.06);border:1px solid rgba(0,218,228,0.28);border-radius:12px;padding:14px;margin-bottom:14px;text-align:left;">
         <div style="display:flex;align-items:center;gap:10px;">
-          <img id="loginAvatar" style="width:36px;height:36px;border-radius:50%;border:1px solid var(--teal);object-fit:cover;"/>
+          <img id="loginAvatar" style="width:40px;height:40px;border-radius:50%;border:1px solid var(--teal);object-fit:cover;"/>
           <div style="flex:1;min-width:0;">
-            <div id="loginName" style="font-size:12.5px;font-weight:700;color:#fff;overflow:hidden;text-overflow:ellipsis;"></div>
-            <div id="loginEmail" style="font-size:10.5px;color:var(--text-sec);overflow:hidden;text-overflow:ellipsis;"></div>
+            <div id="loginName" style="font-size:13px;font-weight:700;color:#fff;overflow:hidden;text-overflow:ellipsis;"></div>
+            <div id="loginEmail" style="font-size:11px;color:var(--text-sec);overflow:hidden;text-overflow:ellipsis;"></div>
           </div>
-          <button id="btnSignOut" class="btn-ui" style="height:24px;font-size:10px;">Sign out</button>
         </div>
         <div id="loginFolderStatus" style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);font-size:10.5px;color:var(--teal);display:flex;flex-direction:column;gap:3px;"></div>
       </div>
 
-      <button id="btnGoogleSignIn" style="width:100%;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:#ffffff;color:#111827;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,0.35);transition:transform 0.12s,box-shadow 0.12s;">
-        <svg style="width:18px;height:18px;" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1C3.3 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.3 14.2c-.2-.7-.4-1.5-.4-2.2s.2-1.5.4-2.2V6.7H1.3C.5 8.3 0 10.1 0 12s.5 3.7 1.3 5.3l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.7l4 3.1c.9-2.9 3.6-5 6.7-5z"/></svg>
-        <span>Continue with Google Account</span>
+      <button id="btnGoogleSignIn" style="width:100%;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:#ffffff;color:#111827;font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,0.35);">
+        <svg style="width:16px;height:16px;" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1C3.3 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.3 14.2c-.2-.7-.4-1.5-.4-2.2s.2-1.5.4-2.2V6.7H1.3C.5 8.3 0 10.1 0 12s.5 3.7 1.3 5.3l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.7l4 3.1c.9-2.9 3.6-5 6.7-5z"/></svg>
+        <span>Connect / Reconnect Google Drive</span>
       </button>
 
-      <div style="margin-top:14px;text-align:left;">
-        <label style="font-size:10px;color:var(--text-dim);display:block;margin-bottom:4px;">Google OAuth Client ID (for Drive API access)</label>
-        <input id="gdriveClientId" class="cc-inp" style="height:30px;font-size:10.5px;border-radius:8px;" placeholder="xxxxxx.apps.googleusercontent.com"/>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+        <button id="btnSwitchAccount" class="btn-ui" style="height:34px;border-radius:8px;justify-content:center;">Switch Account</button>
+        <button id="btnSignOut" class="btn-ui" style="height:34px;border-radius:8px;justify-content:center;color:#f87171;">Sign Out</button>
       </div>
-
-      <button id="btnGuestMode" class="btn-ui" style="width:100%;height:34px;margin-top:12px;border-radius:8px;justify-content:center;color:var(--text-sec);">Continue in Local Studio Mode</button>
+      <button id="btnGuestMode" class="hidden"></button>
     </div>
   </div>
 
-  <!-- Google Drive Browser & File Picker Modal -->
+  <!-- Google Drive Browser & File Picker Modal (used when importing inside Editor) -->
   <div id="gdriveModal" class="modal hidden">
     <div class="modal-card" style="width:680px;">
       <div class="modal-head">
@@ -1052,6 +1124,106 @@
         <div style="display:flex;gap:8px;">
           <button id="btnGdNewFolder" class="btn-ui">+ Auto-Create Folders</button>
           <button id="btnGdImport" class="btn-export">Import Selected → EditQuik</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unified Settings Pop-up Window -->
+  <div id="settingsModal" class="modal hidden" style="backdrop-filter:blur(10px);background:rgba(6,6,9,0.78);">
+    <div class="modal-card" style="width:min(680px,94vw);padding:0;overflow:hidden;border-radius:16px;background:#131419;border:1px solid rgba(255,255,255,0.1);">
+      <div class="modal-head" style="padding:14px 18px;border-bottom:1px solid var(--border);margin:0;">
+        <h3 style="font-size:14px;font-weight:700;">⚙ EditQuik Settings</h3>
+        <button id="btnCloseSettings" class="btn-ui" style="height:26px;">✕</button>
+      </div>
+      <div style="display:grid;grid-template-columns:168px 1fr;min-height:360px;">
+        <div style="background:#0e0f13;border-right:1px solid var(--border);padding:10px;display:flex;flex-direction:column;gap:4px;">
+          <button class="hnav-btn st-tab active" data-stab="general">🎨 General & Brand</button>
+          <button class="hnav-btn st-tab" data-stab="drive">☁ Google Drive</button>
+          <button class="hnav-btn st-tab" data-stab="mcp">🤖 AI & MCP Bridge</button>
+          <button class="hnav-btn st-tab" data-stab="shortcuts">⌨ Shortcuts</button>
+        </div>
+        <div style="padding:18px;overflow-y:auto;max-height:68vh;">
+          <!-- Tab 1: General -->
+          <div class="st-pane" data-spane="general" style="display:flex;flex-direction:column;gap:14px;">
+            <div>
+              <div style="font-size:12px;font-weight:700;color:#fff;margin-bottom:6px;">Workspace Preferences</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div>
+                  <label style="font-size:10.5px;color:var(--text-sec);display:block;margin-bottom:4px;">Default Aspect Ratio</label>
+                  <select id="stDefRatio" class="cc-inp" style="height:30px;">
+                    <option value="9:16">9:16 Vertical (Reels / TikTok)</option>
+                    <option value="16:9">16:9 Landscape (YouTube)</option>
+                    <option value="1:1">1:1 Square</option>
+                    <option value="4:5">4:5 Portrait</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="font-size:10.5px;color:var(--text-sec);display:block;margin-bottom:4px;">Export Filename Prefix</label>
+                  <input id="stExpPrefix" class="cc-inp" style="height:30px;" value="EQ_"/>
+                </div>
+              </div>
+            </div>
+            <div style="padding-top:10px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+              <div>
+                <div style="font-size:12px;font-weight:600;color:#fff;">EditQuik Logo Style</div>
+                <div style="font-size:10.5px;color:var(--text-dim);">Choose from 5 minimalist EditQuik logo versions.</div>
+              </div>
+              <button id="btnStLogoPicker" class="btn-ui" style="height:30px;">Choose Logo</button>
+            </div>
+            <div style="padding-top:10px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+              <div>
+                <div style="font-size:12px;font-weight:600;color:#fff;">Environment</div>
+                <div id="stEnvText" style="font-size:10.5px;color:var(--teal);">Live Production</div>
+              </div>
+              <div style="display:flex;gap:10px;font-size:11px;">
+                <a href="/privacy.html" target="_blank" style="color:var(--teal);text-decoration:none;">Privacy Policy</a>
+                <a href="/terms.html" target="_blank" style="color:var(--teal);text-decoration:none;">Terms</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Google Drive -->
+          <div class="st-pane hidden" data-spane="drive" style="display:flex;flex-direction:column;gap:12px;">
+            <div style="font-size:12px;font-weight:700;color:#fff;">Google Drive Integration</div>
+            <div style="background:#0c0d11;border:1px solid var(--border);border-radius:10px;padding:12px;font-size:11.5px;color:var(--text-sec);line-height:1.5;">
+              <div>Status: <strong id="stDriveStatus" style="color:#fff;">Not connected</strong></div>
+              <div>Permission Scope: <code style="color:var(--teal);">drive.file</code> (App-created folders & selected files only)</div>
+              <div id="stDriveFolders" style="margin-top:6px;color:var(--teal);font-size:11px;"></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="btnStConnectDrive" class="btn-export" style="height:32px;padding:0 14px;">Connect Google Drive</button>
+              <button id="btnStCreateFolders" class="btn-ui" style="height:32px;">+ Auto-Create EditQuik Folders</button>
+            </div>
+          </div>
+
+          <!-- Tab 3: AI & MCP Bridge -->
+          <div class="st-pane hidden" data-spane="mcp" style="display:flex;flex-direction:column;gap:12px;">
+            <div style="font-size:12px;font-weight:700;color:#fff;">Antigravity MCP Bridge (Optional)</div>
+            <p style="font-size:11.5px;color:var(--text-sec);line-height:1.5;">Connect EditQuik to a local Antigravity MCP server so an external AI agent can read your timeline and push automated edit plans directly into EditQuik.</p>
+            <div>
+              <label style="font-size:10.5px;color:var(--text-sec);display:block;margin-bottom:4px;">MCP Bridge Endpoint</label>
+              <input id="stMcpUrl" class="cc-inp" style="height:32px;" value="http://127.0.0.1:3789"/>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <button id="btnStMcpToggle" class="btn-ui" style="height:32px;color:var(--teal);">Connect MCP Bridge</button>
+              <span id="stMcpStatus" style="font-size:11px;color:var(--text-dim);">Disconnected</span>
+            </div>
+          </div>
+
+          <!-- Tab 4: Shortcuts -->
+          <div class="st-pane hidden" data-spane="shortcuts" style="display:flex;flex-direction:column;gap:10px;">
+            <div style="font-size:12px;font-weight:700;color:#fff;">Keyboard & Mouse Shortcuts</div>
+            <div style="font-size:11.5px;color:var(--text-sec);line-height:1.65;background:#0c0d11;border:1px solid var(--border);border-radius:10px;padding:12px;">
+              <div><code style="color:var(--teal);">Space</code> — Play / Pause</div>
+              <div><code style="color:var(--teal);">Ctrl + B</code> — Split Clip at Playhead</div>
+              <div><code style="color:var(--teal);">Ctrl + Z / Y</code> — Undo / Redo</div>
+              <div><code style="color:var(--teal);">Delete / Backspace</code> — Delete Selected Clip</div>
+              <div><code style="color:var(--teal);">Ctrl + Wheel</code> — Zoom Timeline Around Playhead</div>
+              <div><code style="color:var(--teal);">Shift + Wheel</code> — Horizontal Scroll</div>
+            </div>
+            <button id="btnStOpenFullShortcuts" class="btn-ui" style="height:30px;width:fit-content;">Open Full Shortcut Sheet</button>
+          </div>
         </div>
       </div>
     </div>
@@ -3800,6 +3972,7 @@ Return STRICT JSON ONLY (EditGraph v4):
       user: JSON.parse(sessionStorage.getItem('editquik_gd_user') || 'null'),
       folders: JSON.parse(localStorage.getItem('editquik_gd_folders') || '{}'),
       target: 'input',
+      currentFolderKey: 'input',
       selectedIds: new Set(),
       files: [],
     };
@@ -3807,21 +3980,36 @@ Return STRICT JSON ONLY (EditGraph v4):
     function updateGoogleAuthUI() {
       const lbl = document.getElementById('gAuthLbl');
       const card = document.getElementById('loginUserCard');
-      if (gdState.token && gdState.user) {
-        if (lbl) lbl.textContent = gdState.user.given_name || gdState.user.name || 'Connected';
+      const gdAuthBtn = document.getElementById('btnGdAuthPrompt');
+      const stDriveStatus = document.getElementById('stDriveStatus');
+      const stDriveFolders = document.getElementById('stDriveFolders');
+      if (gdState.user) {
+        if (lbl) lbl.textContent = gdState.user.given_name || gdState.user.name || 'Account';
         if (card) {
           card.classList.remove('hidden');
-          document.getElementById('loginAvatar').src = gdState.user.picture || '';
-          document.getElementById('loginName').textContent = gdState.user.name || 'Google User';
+          const fallbackAv = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%2318222a'/%3E%3Ccircle cx='20' cy='15' r='6' fill='%2300dae4'/%3E%3Cpath d='M9 34c2-6 7-9 11-9s9 3 11 9' fill='%2300dae4'/%3E%3C/svg%3E";
+          document.getElementById('loginAvatar').src = gdState.user.picture || fallbackAv;
+          document.getElementById('loginName').textContent = gdState.user.name || 'EditQuik User';
           document.getElementById('loginEmail').textContent = gdState.user.email || '';
           const fs = document.getElementById('loginFolderStatus');
-          fs.innerHTML = gdState.folders.input
-            ? `<div>✓ EditQuik/Input</div><div>✓ EditQuik/Reference</div><div>✓ EditQuik/Output</div>`
-            : `<div>⏳ Ready to auto-create EditQuik Drive folders...</div>`;
+          if (gdState.token) {
+            fs.innerHTML = gdState.folders.input
+              ? `<div>✓ Google Drive Connected (<code>drive.file</code>)</div><div>✓ EditQuik / Input · Reference · Output</div>`
+              : `<div>✓ Google Drive Connected — click Auto-Create Folders to sync</div>`;
+          } else {
+            fs.innerHTML = `<div style="color:var(--text-sec);">Google Drive not connected yet. Click below to link Drive.</div>`;
+          }
         }
       } else {
-        if (lbl) lbl.textContent = 'Sign in';
+        if (lbl) lbl.textContent = 'Account';
         if (card) card.classList.add('hidden');
+      }
+      if (gdAuthBtn) gdAuthBtn.classList.toggle('hidden', !!gdState.token);
+      if (stDriveStatus) stDriveStatus.textContent = gdState.token ? `Connected (${gdState.user?.email || 'Google Account'})` : 'Not connected';
+      if (stDriveFolders) {
+        stDriveFolders.innerHTML = gdState.token && gdState.folders.input
+          ? '✓ EditQuik/Input &nbsp;·&nbsp; ✓ EditQuik/Reference &nbsp;·&nbsp; ✓ EditQuik/Output'
+          : (gdState.token ? 'Folders not created yet.' : '');
       }
     }
 
@@ -3830,6 +4018,7 @@ Return STRICT JSON ONLY (EditGraph v4):
       const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name)`, {
         headers: { Authorization: `Bearer ${gdState.token}` },
       }).then((r) => r.json());
+      if (res.error) throw new Error(res.error.message || 'Drive API error');
       if (res.files?.length) return res.files[0].id;
       const body = { name, mimeType: 'application/vnd.google-apps.folder' };
       if (parentId) body.parents = [parentId];
@@ -3838,22 +4027,28 @@ Return STRICT JSON ONLY (EditGraph v4):
         headers: { Authorization: `Bearer ${gdState.token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       }).then((r) => r.json());
+      if (created.error) throw new Error(created.error.message || 'Drive folder creation failed');
       return created.id;
     }
 
     async function ensureEditQuikDriveTree() {
-      if (!gdState.token) return toast('Please sign in with Google first');
-      toast('Checking & creating EditQuik folders in Google Drive...');
-      const rootId = await ensureDriveFolder('EditQuik');
-      const [inputId, refId, outputId] = await Promise.all([
-        ensureDriveFolder('Input', rootId),
-        ensureDriveFolder('Reference', rootId),
-        ensureDriveFolder('Output', rootId),
-      ]);
-      gdState.folders = { root: rootId, input: inputId, ref: refId, output: outputId };
-      localStorage.setItem('editquik_gd_folders', JSON.stringify(gdState.folders));
-      updateGoogleAuthUI();
-      toast('✓ Google Drive folders ready: EditQuik/{Input, Reference, Output}');
+      if (!gdState.token) return toast('Please connect your Google Account first');
+      try {
+        toast('Checking & creating EditQuik folders in Google Drive...');
+        const rootId = await ensureDriveFolder('EditQuik');
+        const [inputId, refId, outputId] = await Promise.all([
+          ensureDriveFolder('Input', rootId),
+          ensureDriveFolder('Reference', rootId),
+          ensureDriveFolder('Output', rootId),
+        ]);
+        gdState.folders = { root: rootId, input: inputId, ref: refId, output: outputId };
+        localStorage.setItem('editquik_gd_folders', JSON.stringify(gdState.folders));
+        updateGoogleAuthUI();
+        toast('✓ Google Drive folders ready: EditQuik/{Input, Reference, Output}');
+        if (typeof homeNavMode !== 'undefined' && homeNavMode === 'drive') loadDriveFolder(gdState.currentFolderKey || 'input');
+      } catch (err) {
+        toast(`Google Drive error: ${err?.message || 'Enable Google Drive API in Google Cloud Console'}`);
+      }
     }
 
     const FIREBASE_CONFIG = {
@@ -3870,13 +4065,12 @@ Return STRICT JSON ONLY (EditGraph v4):
       if (!window.firebase?.auth) return toast('Firebase Auth SDK loading, please try again');
       try {
         const provider = new firebase.auth.GoogleAuthProvider();
-        provider.addScope('https://www.googleapis.com/auth/drive');
-        provider.setCustomParameters({ prompt: 'consent' });
+        provider.addScope('https://www.googleapis.com/auth/drive.file');
+        provider.setCustomParameters({ prompt: 'select_account' });
         const result = await firebase.auth().signInWithPopup(provider);
-        const token = result?.credential?.accessToken;
-        if (!token) return toast('Signed in, but no Drive access token was returned');
+        const token = result?.credential?.accessToken || '';
         gdState.token = token;
-        sessionStorage.setItem('editquik_gd_token', gdState.token);
+        if (token) sessionStorage.setItem('editquik_gd_token', gdState.token);
         const u = result.user;
         gdState.user = {
           name: u?.displayName || 'Google User',
@@ -3886,9 +4080,12 @@ Return STRICT JSON ONLY (EditGraph v4):
         };
         sessionStorage.setItem('editquik_gd_user', JSON.stringify(gdState.user));
         sessionStorage.setItem('editquik_entered_v1', '1');
+        document.getElementById('loginModal')?.classList.add('hidden');
         updateGoogleAuthUI();
-        if (typeof showAppScreen === 'function') showAppScreen('home');
-        await ensureEditQuikDriveTree();
+        if (typeof showAppScreen === 'function' && !document.getElementById('screenLogin')?.classList.contains('hidden')) {
+          showAppScreen('home');
+        }
+        if (token) await ensureEditQuikDriveTree();
       } catch (err) {
         if (err?.code === 'auth/operation-not-allowed') {
           toast('Enable Google Sign-In in Firebase Console → Authentication → Sign-in method');
@@ -3899,43 +4096,95 @@ Return STRICT JSON ONLY (EditGraph v4):
     }
 
     async function loadDriveFolder(folderKeyOrId) {
-      const box = document.getElementById('gdList');
+      gdState.currentFolderKey = folderKeyOrId || 'input';
+      const labels = { input: 'EditQuik / Input', ref: 'EditQuik / Reference', output: 'EditQuik / Output', root: 'My Drive' };
+      const badge = document.getElementById('hdFolderBadge');
+      if (badge) badge.textContent = labels[folderKeyOrId] || 'Drive Folder';
+      document.querySelectorAll('.hd-tab').forEach((b) => b.classList.toggle('active', b.dataset.gd === folderKeyOrId));
+      const connectBanner = document.getElementById('hdConnectBanner');
+      if (connectBanner) connectBanner.classList.toggle('hidden', !!gdState.token);
+
+      const boxModal = document.getElementById('gdList');
+      const boxHome = document.getElementById('homeDriveGrid');
+      const setHtml = (html) => {
+        if (boxModal) boxModal.innerHTML = html;
+        if (boxHome) boxHome.innerHTML = html;
+      };
       if (!gdState.token) {
-        box.innerHTML = `<div style="grid-column:1/-1;padding:24px;text-align:center;color:var(--text-sec);">Sign in with Google Account to browse Drive folders, or paste a shared Google Drive file URL above.</div>`;
+        setHtml(`<div style="grid-column:1/-1;padding:28px;text-align:center;color:var(--text-sec);border:1px dashed var(--border);border-radius:10px;">Connect your Google Account above to browse your EditQuik Drive folders, or paste a shared Google Drive URL.</div>`);
         return;
       }
-      box.innerHTML = `<div style="grid-column:1/-1;padding:20px;text-align:center;color:var(--teal);">Loading Google Drive...</div>`;
+      setHtml(`<div style="grid-column:1/-1;padding:24px;text-align:center;color:var(--teal);">Loading Google Drive...</div>`);
+      if ((folderKeyOrId === 'input' || folderKeyOrId === 'ref' || folderKeyOrId === 'output') && !gdState.folders[folderKeyOrId]) {
+        await ensureEditQuikDriveTree();
+      }
       const fId = gdState.folders[folderKeyOrId] || (folderKeyOrId === 'root' ? 'root' : folderKeyOrId);
       const q = `'${fId}' in parents and trashed=false`;
-      const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name,mimeType,thumbnailLink,size)&pageSize=40`, {
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name,mimeType,thumbnailLink,size)&pageSize=50`, {
         headers: { Authorization: `Bearer ${gdState.token}` },
-      }).then((r) => r.json()).catch(() => ({ files: [] }));
+      }).then((r) => r.json()).catch((e) => ({ error: { message: e.message } }));
+      if (res.error) {
+        setHtml(`<div style="grid-column:1/-1;padding:24px;text-align:center;color:#f87171;">Google Drive API error: ${res.error.message}</div>`);
+        return;
+      }
       gdState.files = res.files || [];
       gdState.selectedIds.clear();
       renderDriveList();
     }
 
     function renderDriveList() {
-      const box = document.getElementById('gdList');
-      box.innerHTML = '';
-      if (!gdState.files.length) {
-        box.innerHTML = `<div style="grid-column:1/-1;padding:24px;text-align:center;color:var(--text-dim);">No files in this folder yet.</div>`;
+      const renderInto = (box, isHome) => {
+        if (!box) return;
+        box.innerHTML = '';
+        if (!gdState.files.length) {
+          box.innerHTML = `<div style="grid-column:1/-1;padding:28px;text-align:center;color:var(--text-dim);border:1px dashed var(--border);border-radius:10px;">No files in this folder yet. Click <strong>↑ Upload to Folder</strong> to add videos directly to your Google Drive.</div>`;
+          return;
+        }
+        gdState.files.forEach((f) => {
+          const isDir = f.mimeType === 'application/vnd.google-apps.folder';
+          const isSel = gdState.selectedIds.has(f.id);
+          const card = document.createElement('div');
+          card.className = isHome ? 'proj-card' : 'm-card';
+          if (isSel) card.style.outline = '2px solid var(--teal)';
+          if (isHome) {
+            card.innerHTML = `<div class="proj-thumb">${isDir ? '<span style="font-size:34px;">📁</span>' : f.thumbnailLink ? `<img src="${f.thumbnailLink}"/>` : '<span style="font-size:32px;">🎬</span>'}${isSel ? '<span style="position:absolute;top:6px;left:6px;background:var(--teal);color:#000;font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px;">✓ Selected</span>' : ''}</div><div class="proj-name">${f.name}</div><div class="proj-meta">${isDir ? 'Folder' : (f.size ? (Number(f.size)/1048576).toFixed(1)+' MB' : 'Drive File')}</div>`;
+          } else {
+            card.innerHTML = `<div class="m-thumb">${isDir ? '📁' : f.thumbnailLink ? `<img src="${f.thumbnailLink}"/>` : '🎬'}${isSel ? '<span style="position:absolute;top:4px;left:4px;background:var(--teal);color:#000;font-size:9px;font-weight:800;padding:1px 4px;border-radius:3px;">✓</span>' : ''}</div><div class="m-foot">${f.name}</div>`;
+          }
+          card.onclick = () => {
+            if (isDir) { loadDriveFolder(f.id); return; }
+            if (gdState.selectedIds.has(f.id)) gdState.selectedIds.delete(f.id); else gdState.selectedIds.add(f.id);
+            renderDriveList();
+          };
+          box.appendChild(card);
+        });
+      };
+      renderInto(document.getElementById('gdList'), false);
+      renderInto(document.getElementById('homeDriveGrid'), true);
+      const txt = `${gdState.selectedIds.size} file(s) selected`;
+      const mInfo = document.getElementById('gdSelInfo'); if (mInfo) mInfo.textContent = txt;
+      const hInfo = document.getElementById('hdSelInfo'); if (hInfo) hInfo.textContent = txt;
+    }
+
+    async function uploadFilesToDrive(fileList) {
+      if (!gdState.token) return toast('Please connect Google Drive first');
+      const key = gdState.currentFolderKey || 'input';
+      if (!gdState.folders[key] && key !== 'root') await ensureEditQuikDriveTree();
+      const parentId = gdState.folders[key] || 'root';
+      toast(`Uploading ${fileList.length} file(s) to Google Drive...`);
+      let ok = 0;
+      for (const file of Array.from(fileList)) {
+        const meta = { name: file.name, parents: [parentId] };
+        const form = new FormData();
+        form.append('metadata', new Blob([JSON.stringify(meta)], { type: 'application/json' }));
+        form.append('file', file);
+        const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name', {
+          method: 'POST', headers: { Authorization: `Bearer ${gdState.token}` }, body: form,
+        }).then((r) => r.json()).catch(() => ({}));
+        if (res.id) ok++;
       }
-      gdState.files.forEach((f) => {
-        const isDir = f.mimeType === 'application/vnd.google-apps.folder';
-        const isSel = gdState.selectedIds.has(f.id);
-        const card = document.createElement('div');
-        card.className = 'm-card';
-        if (isSel) card.style.border = '2px solid var(--teal)';
-        card.innerHTML = `<div class="m-thumb">${isDir ? '📁' : f.thumbnailLink ? `<img src="${f.thumbnailLink}"/>` : '🎬'}${isSel ? '<span style="position:absolute;top:4px;left:4px;background:var(--teal);color:#000;font-size:9px;font-weight:800;padding:1px 4px;border-radius:3px;">✓</span>' : ''}</div><div class="m-foot">${f.name}</div>`;
-        card.onclick = () => {
-          if (isDir) { loadDriveFolder(f.id); return; }
-          if (gdState.selectedIds.has(f.id)) gdState.selectedIds.delete(f.id); else gdState.selectedIds.add(f.id);
-          renderDriveList();
-        };
-        box.appendChild(card);
-      });
-      document.getElementById('gdSelInfo').textContent = `${gdState.selectedIds.size} file(s) selected`;
+      toast(ok ? `✓ Uploaded ${ok} file(s) to Google Drive` : 'Upload failed — check Google Drive permissions');
+      loadDriveFolder(key);
     }
 
     function openDriveModal(target = 'input') {
@@ -3949,10 +4198,20 @@ Return STRICT JSON ONLY (EditGraph v4):
     document.getElementById('btnCloseLogin').onclick = () => document.getElementById('loginModal').classList.add('hidden');
     document.getElementById('btnGuestMode').onclick = () => document.getElementById('loginModal').classList.add('hidden');
     document.getElementById('btnGoogleSignIn').onclick = startGoogleLogin;
-    document.getElementById('btnSignOut').onclick = () => {
+    document.getElementById('btnSwitchAccount').onclick = () => {
+      document.getElementById('loginModal').classList.add('hidden');
+      sessionStorage.removeItem('editquik_entered_v1');
+      if (typeof showAppScreen === 'function') showAppScreen('login');
+    };
+    document.getElementById('btnSignOut').onclick = async () => {
+      try { if (window.firebase?.auth) await firebase.auth().signOut(); } catch {}
       gdState.token = ''; gdState.user = null;
       sessionStorage.removeItem('editquik_gd_token'); sessionStorage.removeItem('editquik_gd_user');
-      updateGoogleAuthUI(); toast('Signed out of Google');
+      sessionStorage.removeItem('editquik_entered_v1');
+      document.getElementById('loginModal').classList.add('hidden');
+      updateGoogleAuthUI();
+      if (typeof showAppScreen === 'function') showAppScreen('login');
+      toast('Signed out');
     };
     document.getElementById('btnCloseGd').onclick = () => document.getElementById('gdriveModal').classList.add('hidden');
     document.getElementById('btnGdAuthPrompt').onclick = () => { document.getElementById('gdriveModal').classList.add('hidden'); document.getElementById('loginModal').classList.remove('hidden'); };
@@ -4285,7 +4544,21 @@ Return STRICT JSON ONLY (EditGraph v4):
       syncHomeBrandAndUser();
       const grid = document.getElementById('homeProjGrid');
       const titleEl = document.getElementById('homeSectionTitle');
+      const heroWrap = document.getElementById('homeHeroWrap');
+      const projSec = document.getElementById('homeProjSection');
+      const driveSec = document.getElementById('homeDriveSection');
       const q = (document.getElementById('homeSearch')?.value || '').trim().toLowerCase();
+
+      if (homeNavMode === 'drive') {
+        if (heroWrap) heroWrap.classList.add('hidden');
+        if (projSec) projSec.classList.add('hidden');
+        if (driveSec) driveSec.classList.remove('hidden');
+        loadDriveFolder(gdState.currentFolderKey || 'input');
+        return;
+      }
+      if (heroWrap) heroWrap.classList.toggle('hidden', homeNavMode === 'trash');
+      if (projSec) projSec.classList.remove('hidden');
+      if (driveSec) driveSec.classList.add('hidden');
       if (!grid) return;
       grid.innerHTML = '';
 
@@ -4365,6 +4638,151 @@ Return STRICT JSON ONLY (EditGraph v4):
       }
     }
 
+    // Email & Password Login / Register Logic
+    let authFormMode = 'login';
+    function setAuthFormMode(mode) {
+      authFormMode = mode;
+      const isReg = mode === 'register';
+      document.getElementById('authNameWrap').classList.toggle('hidden', !isReg);
+      document.getElementById('btnAuthEmailSubmit').textContent = isReg ? 'Create Account' : 'Sign In';
+      const tLog = document.getElementById('tabAuthLogin'), tReg = document.getElementById('tabAuthReg');
+      tLog.style.background = isReg ? 'transparent' : '#1e222b';
+      tLog.style.color = isReg ? 'var(--text-sec)' : '#fff';
+      tReg.style.background = isReg ? '#1e222b' : 'transparent';
+      tReg.style.color = isReg ? '#fff' : 'var(--text-sec)';
+      document.getElementById('authErrMsg').classList.add('hidden');
+    }
+    document.getElementById('tabAuthLogin').onclick = () => setAuthFormMode('login');
+    document.getElementById('tabAuthReg').onclick = () => setAuthFormMode('register');
+
+    document.getElementById('authEmailForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('authErrMsg');
+      errBox.classList.add('hidden');
+      const email = document.getElementById('authEmailInp').value.trim();
+      const pass = document.getElementById('authPassInp').value;
+      const fullName = document.getElementById('authNameInp').value.trim();
+      if (!window.firebase?.auth) { errBox.textContent = 'Auth service loading...'; errBox.classList.remove('hidden'); return; }
+      const btn = document.getElementById('btnAuthEmailSubmit');
+      const origTxt = btn.textContent;
+      btn.disabled = true; btn.textContent = authFormMode === 'register' ? 'Creating account...' : 'Signing in...';
+      try {
+        let cred;
+        if (authFormMode === 'register') {
+          cred = await firebase.auth().createUserWithEmailAndPassword(email, pass);
+          if (fullName && cred.user) await cred.user.updateProfile({ displayName: fullName });
+        } else {
+          cred = await firebase.auth().signInWithEmailAndPassword(email, pass);
+        }
+        const u = cred.user;
+        const display = fullName || u?.displayName || email.split('@')[0] || 'User';
+        gdState.user = { name: display, given_name: display.split(' ')[0], email: u?.email || email, picture: u?.photoURL || '' };
+        sessionStorage.setItem('editquik_gd_user', JSON.stringify(gdState.user));
+        sessionStorage.setItem('editquik_entered_v1', '1');
+        updateGoogleAuthUI();
+        showAppScreen('home');
+        toast(authFormMode === 'register' ? `✓ Welcome to EditQuik, ${display}!` : `✓ Signed in as ${display}`);
+      } catch (err) {
+        errBox.textContent = err?.message?.replace(/^Firebase:\s*/i, '') || 'Authentication failed';
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false; btn.textContent = origTxt;
+      }
+    };
+
+    // Unified Settings Modal Logic
+    function openSettingsModal(initialTab = 'general') {
+      updateGoogleAuthUI();
+      const defR = document.getElementById('stDefRatio');
+      if (defR) defR.value = localStorage.getItem('editquik_def_ratio') || '9:16';
+      const expP = document.getElementById('stExpPrefix');
+      if (expP) expP.value = localStorage.getItem('editquik_exp_prefix') || 'EQ_';
+      const isStg = location.hostname.includes('staging-a');
+      const envT = document.getElementById('stEnvText');
+      if (envT) envT.textContent = isStg ? 'Staging A (Testing Environment)' : 'Live Production';
+      document.querySelectorAll('.st-tab').forEach((b) => b.classList.toggle('active', b.dataset.stab === initialTab));
+      document.querySelectorAll('.st-pane').forEach((p) => p.classList.toggle('hidden', p.dataset.spane !== initialTab));
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+    document.querySelectorAll('.st-tab').forEach((b) => {
+      b.onclick = () => {
+        document.querySelectorAll('.st-tab').forEach((x) => x.classList.toggle('active', x === b));
+        document.querySelectorAll('.st-pane').forEach((p) => p.classList.toggle('hidden', p.dataset.spane !== b.dataset.stab));
+      };
+    });
+    document.getElementById('btnCloseSettings').onclick = () => document.getElementById('settingsModal').classList.add('hidden');
+    document.getElementById('btnHomeSettings').onclick = () => openSettingsModal('general');
+    document.getElementById('btnOpenSettings').onclick = () => openSettingsModal('general');
+    document.getElementById('btnStLogoPicker').onclick = () => {
+      document.getElementById('settingsModal').classList.add('hidden');
+      renderLogoPicker();
+      document.getElementById('logoModal').classList.remove('hidden');
+    };
+    document.getElementById('stDefRatio').onchange = (e) => { localStorage.setItem('editquik_def_ratio', e.target.value); toast(`Default ratio saved: ${e.target.value}`); };
+    document.getElementById('stExpPrefix').onchange = (e) => { localStorage.setItem('editquik_exp_prefix', e.target.value || 'EQ_'); toast('Export filename prefix saved'); };
+    document.getElementById('btnStConnectDrive').onclick = startGoogleLogin;
+    document.getElementById('btnStCreateFolders').onclick = ensureEditQuikDriveTree;
+    document.getElementById('btnStMcpToggle').onclick = () => {
+      document.getElementById('btnMcpBridge').click();
+      setTimeout(() => {
+        const st = document.getElementById('stMcpStatus');
+        const btn = document.getElementById('btnStMcpToggle');
+        const connected = document.getElementById('mcpLbl')?.textContent?.includes('Live');
+        if (st) st.textContent = connected ? 'Connected to Antigravity MCP' : 'Disconnected (start local mcp-server.mjs)';
+        if (btn) btn.textContent = connected ? 'Disconnect MCP Bridge' : 'Connect MCP Bridge';
+      }, 400);
+    };
+    document.getElementById('btnStOpenFullShortcuts').onclick = () => {
+      document.getElementById('settingsModal').classList.add('hidden');
+      document.getElementById('btnShortcuts').click();
+    };
+
+    // Inline Home Google Drive Controls
+    function setHomeNav(mode) {
+      homeNavMode = mode;
+      document.querySelectorAll('.hnav-btn[data-hnav]').forEach((x) => x.classList.toggle('active', x.dataset.hnav === mode));
+      renderHomeProjects();
+    }
+    document.querySelectorAll('.hd-tab').forEach((b) => { b.onclick = () => loadDriveFolder(b.dataset.gd); });
+    document.getElementById('btnHdRefresh').onclick = () => loadDriveFolder(gdState.currentFolderKey || 'input');
+    document.getElementById('btnHdEnsure').onclick = ensureEditQuikDriveTree;
+    document.getElementById('btnHdConnectGoogle').onclick = startGoogleLogin;
+    document.getElementById('btnHdUpload').onclick = () => document.getElementById('hdUploadInp').click();
+    document.getElementById('hdUploadInp').onchange = (e) => {
+      if (e.target.files?.length) uploadFilesToDrive(e.target.files);
+      e.target.value = '';
+    };
+    document.getElementById('btnHdLinkGo').onclick = () => {
+      const val = document.getElementById('hdLinkInput').value.trim();
+      const mFolder = val.match(/folders\/([a-zA-Z0-9_-]+)/);
+      if (mFolder) return loadDriveFolder(mFolder[1]);
+      const mFile = val.match(/\/d\/([a-zA-Z0-9_-]+)/) || val.match(/id=([a-zA-Z0-9_-]+)/);
+      if (mFile) {
+        const url = `https://drive.google.com/uc?export=download&id=${mFile[1]}`;
+        const it = { id: uid(), name: `GDrive_${mFile[1].slice(0,6)}.mp4`, type: 'video', url, duration: 8, fps: 30 };
+        if (gdState.currentFolderKey === 'ref') { state.refMedia.unshift(it); state.activeRef = it.name; }
+        else { state.inputMedia.unshift(it); state.selectedMediaIds = [it.id]; }
+        showAppScreen('editor'); renderLeft(); toast('Imported Drive link into Editor');
+      } else toast('Paste a valid Google Drive File or Folder URL');
+    };
+    async function importSelectedFromHomeDrive(asNewProject) {
+      if (!gdState.selectedIds.size) return toast('Select at least 1 file from Google Drive first');
+      toast(`Downloading ${gdState.selectedIds.size} file(s) from Google Drive...`);
+      const added = [];
+      for (const fid of gdState.selectedIds) {
+        const meta = gdState.files.find((x) => x.id === fid);
+        const blob = await fetch(`https://www.googleapis.com/drive/v3/files/${fid}?alt=media`, {
+          headers: { Authorization: `Bearer ${gdState.token}` },
+        }).then((r) => r.blob());
+        added.push(new File([blob], meta?.name || `drive_${fid}.mp4`, { type: meta?.mimeType || blob.type || 'video/mp4' }));
+      }
+      if (asNewProject) createNewProject(false);
+      else showAppScreen('editor');
+      handleFiles(added, gdState.currentFolderKey === 'ref' ? 'ref' : 'input');
+    }
+    document.getElementById('btnHdImportActive').onclick = () => importSelectedFromHomeDrive(false);
+    document.getElementById('btnHdImportNew').onclick = () => importSelectedFromHomeDrive(true);
+
     // Bind Login Screen & Home Dashboard Buttons
     document.getElementById('btnGateGoogle').onclick = startGoogleLogin;
     document.getElementById('btnGateGuest').onclick = () => {
@@ -4377,30 +4795,25 @@ Return STRICT JSON ONLY (EditGraph v4):
     };
     document.getElementById('btnCreateProj').onclick = () => createNewProject(false);
     document.getElementById('qaAiClone').onclick = () => createNewProject(true);
-    document.getElementById('qaDrivePick').onclick = () => { showAppScreen('editor'); openDriveModal('input'); };
+    document.getElementById('qaDrivePick').onclick = () => setHomeNav('drive');
     document.getElementById('qaOpenEditor').onclick = () => showAppScreen('editor');
     document.getElementById('homeSearch').oninput = renderHomeProjects;
-    document.getElementById('btnHomeTrash').onclick = () => { homeNavMode = homeNavMode === 'trash' ? 'projects' : 'trash'; renderHomeProjects(); };
+    document.getElementById('btnHomeTrash').onclick = () => setHomeNav(homeNavMode === 'trash' ? 'projects' : 'trash');
     document.getElementById('btnHomeSync').onclick = () => {
       if (gdState.token) ensureEditQuikDriveTree();
-      else document.getElementById('loginModal').classList.remove('hidden');
+      else setHomeNav('drive');
     };
-    document.getElementById('homeLogoBtn').onclick = () => { renderLogoPicker(); document.getElementById('logoModal').classList.remove('hidden'); };
+    document.getElementById('homeLogoBtn').onclick = () => setHomeNav('projects');
     document.getElementById('homeUserCard').onclick = () => { updateGoogleAuthUI(); document.getElementById('loginModal').classList.remove('hidden'); };
-    document.getElementById('btnHomeMcp').onclick = () => { showAppScreen('editor'); document.getElementById('btnMcpBridge').click(); };
-    document.getElementById('btnHomeLogout').onclick = () => {
-      sessionStorage.removeItem('editquik_entered_v1');
-      showAppScreen('login');
-    };
     document.querySelectorAll('.hnav-btn[data-hnav]').forEach((b) => {
-      b.onclick = () => {
-        const m = b.dataset.hnav;
-        if (m === 'drive') { showAppScreen('editor'); openDriveModal('input'); return; }
-        homeNavMode = m;
-        document.querySelectorAll('.hnav-btn[data-hnav]').forEach((x) => x.classList.toggle('active', x === b));
-        renderHomeProjects();
-      };
+      b.onclick = () => setHomeNav(b.dataset.hnav);
     });
+
+    // Show STAGING A badge automatically on staging-a host
+    if (location.hostname.includes('staging-a')) {
+      ['envBadgeLogin', 'envBadgeHome', 'envBadgeEditor'].forEach((id) => document.getElementById(id)?.classList.remove('hidden'));
+      document.title = 'EditQuik Studio [Staging A]';
+    }
 
     const _origApplyLogo = applyEqLogo;
     applyEqLogo = function (id) { _origApplyLogo(id); syncHomeBrandAndUser(); };

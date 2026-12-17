@@ -765,9 +765,10 @@
 
   <!-- 3. DYNAMIC MULTI-TRACK TIMELINE -->
   <section class="tl-wrap" id="tlWrap">
+    <div id="tlTabsBar" style="display:flex;align-items:center;gap:4px;padding:4px 10px 0;background:#101115;border-bottom:1px solid var(--border);overflow-x:auto;flex-shrink:0;"></div>
     <div class="tl-bar">
       <div class="tl-grp">
-        <button id="btnAddVTrack" class="tl-btn" title="Add Track (+V)"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button id="btnAddVTrack" class="tl-btn" title="New Timeline (+)"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
         <button id="btnModeSel" class="tl-btn" title="Select (A) / Blade Split (B)"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M5 3l6 17 2.5-6.5L20 11z"/></svg></button>
         <span class="tl-sep"></span>
         <button id="btnUndo" class="tl-btn" title="Undo (Ctrl+Z)" disabled><svg class="ico-svg" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
@@ -2227,13 +2228,29 @@
     }
 
     const SUBS = {
-      media: [['input','Import'],['ref','Reference'],['out','Output'],['ov','Openverse']],
+      media: [['input','Import'],['ref','Reference'],['ov','Library']],
       text: [['txt','Add text'],['txt_fx','Text effects (20)'],['txt_tpl','Text template (12)'],['whisp','Auto captions'],['hf','HyperFrames']],
       effects: [['fx_trend','Video: Trending'],['fx_classic','Video: Classic'],['fx_magic','Magic cutout'],['fx_party','Video: Party']],
       transitions: [['tr','Transitions (xfade)']],
       captions: [['whisp','Auto captions (Whisper)']],
       filters: [['flt','Filters']],
     };
+
+    // Persistent Favorites for Music & Sound Effects
+    const EQ_FAV_KEY = 'editquik_favorites_v1';
+    function loadFavorites() { try { return JSON.parse(localStorage.getItem(EQ_FAV_KEY) || '{"music":[],"sfx":[]}'); } catch { return { music: [], sfx: [] }; } }
+    function saveFavorites(f) { localStorage.setItem(EQ_FAV_KEY, JSON.stringify(f)); }
+    function isFavorited(cat, idOrName) { const f = loadFavorites(); return (f[cat] || []).some((x) => (x.id || x.name) === idOrName); }
+    function toggleFavorite(cat, item) {
+      const f = loadFavorites();
+      const key = item.id || item.name;
+      f[cat] = f[cat] || [];
+      const idx = f[cat].findIndex((x) => (x.id || x.name) === key);
+      if (idx >= 0) { f[cat].splice(idx, 1); saveFavorites(f); toast(`Removed "${item.name}" from Favorites`); return false; }
+      f[cat].unshift({ id: key, name: item.name, url: item.url || '', kind: item.kind || '', duration: item.duration || 4, type: 'audio' });
+      saveFavorites(f); toast(`★ Saved "${item.name}" to Favorites`); return true;
+    }
+    let libAspectFilter = 'all';
 
     function handleFiles(fileList, target = 'input') {
       const files = Array.from(fileList || []);
@@ -2269,9 +2286,18 @@
       sr.innerHTML = '';
 
       if (state.topTab === 'audio') {
+        const favCats = [['fav_music','Music'],['fav_sfx','Sound effects']];
         const musicCats = [['m_trend','Trending'],['m_vlog','Vlog'],['m_mkt','Marketing'],['m_cute','Cute'],['m_dream','Dreamy'],['m_travel','Travel'],['m_fit','Fitness'],['m_party','Party']];
         const sfxCats = [['sfx_trend','Trending SFX'],['sfx_whoosh','Whoosh & Swoosh'],['sfx_boom','Impact & Boom'],['sfx_ui','UI & Pop']];
-        if (![...musicCats, ...sfxCats].some((x)=>x[0]===state.subTab)) state.subTab = 'm_trend';
+        const validAudioTabs = ['aud_import', ...favCats.map(x=>x[0]), ...musicCats.map(x=>x[0]), ...sfxCats.map(x=>x[0])];
+        if (!validAudioTabs.includes(state.subTab)) state.subTab = 'm_trend';
+
+        const impBtn = document.createElement('button');
+        impBtn.className = `sub-btn ${state.subTab==='aud_import'?'active':''}`;
+        impBtn.textContent = 'Import';
+        impBtn.onclick = () => { state.subTab = 'aud_import'; renderLeft(); };
+        sr.appendChild(impBtn);
+
         const mkGrp = (title, key, list) => {
           const hdr = document.createElement('button');
           hdr.className = `sub-group-hdr ${state.audioGroupOpen===key?'open':''}`;
@@ -2283,7 +2309,9 @@
             b.textContent = lbl; b.onclick = () => { state.subTab = id; renderLeft(); }; sr.appendChild(b);
           });
         };
-        mkGrp('Music', 'music', musicCats); mkGrp('Sound effects', 'sfx', sfxCats);
+        mkGrp('★ Favorites', 'fav', favCats);
+        mkGrp('Music', 'music', musicCats);
+        mkGrp('Sound effects', 'sfx', sfxCats);
       } else {
         const items = SUBS[state.topTab] || SUBS.media;
         if (!items.some((x)=>x[0]===state.subTab)) state.subTab = items[0][0];
@@ -2297,8 +2325,7 @@
 
       if (state.subTab === 'input') {
         const selCnt = state.selectedMediaIds.length;
-        const gdLinked = typeof gdState !== 'undefined' && gdState.token;
-        aa.innerHTML = `<div class="asset-top-row"><label class="btn-ui" style="color:var(--teal);">+ Import<input id="inUp" type="file" multiple accept="video/*,image/*,audio/*" hidden/></label><button id="btnGdInput" class="btn-ui" style="font-size:10px;color:#60a5fa;">☁ ${gdLinked ? 'Sync Input' : 'Drive'}</button><button id="btnAddSel" class="btn-ui" style="font-size:10px;">+ Track (${selCnt})</button><button id="btnSelAll" class="btn-ui" style="font-size:10px;">All</button></div><div style="font-size:10px;color:${gdLinked?'var(--teal)':'var(--text-sec)'};">${gdLinked ? '☁ Linked to Google Drive · EditQuik/Input' : 'Click media to preview on Monitor · Double-click to add'}</div><div id="g3" class="grid-3"></div>`;
+        aa.innerHTML = `<div class="asset-top-row"><label class="btn-ui" style="color:var(--teal);">+ Import<input id="inUp" type="file" multiple accept="video/*,image/*,audio/*" hidden/></label><button id="btnGdInput" class="btn-ui" style="font-size:10.5px;color:#60a5fa;">☁ Google Drive</button><button id="btnAddSel" class="btn-ui" style="font-size:10px;">+ Track (${selCnt})</button><button id="btnSelAll" class="btn-ui" style="font-size:10px;">All</button></div><div style="font-size:10px;color:var(--text-sec);">Local media · Click to preview · Drag to timeline</div><div id="g3" class="grid-3"></div>`;
         aa.querySelector('#inUp').onchange = (e) => handleFiles(e.target.files, 'input');
         aa.querySelector('#btnGdInput').onclick = () => openDriveModal('input');
         aa.querySelector('#btnSelAll').onclick = () => {
@@ -2338,15 +2365,15 @@
           g.appendChild(d);
         });
       } else if (state.subTab === 'ref') {
-        const gdLinked = typeof gdState !== 'undefined' && gdState.token;
-        aa.innerHTML = `<div class="asset-top-row"><label class="btn-ui" style="color:var(--teal);">+ Reference<input id="rUp" type="file" accept="video/*,image/*" hidden/></label><button id="btnGdRef" class="btn-ui" style="font-size:10px;color:#60a5fa;">☁ ${gdLinked ? 'Sync Reference' : 'Drive'}</button></div><div style="font-size:10px;color:${gdLinked?'var(--teal)':'var(--text-dim)'};">${gdLinked ? '☁ Linked to Google Drive · EditQuik/Reference' : 'Click to preview · Double-click to set Active Reference'}</div><div id="g3" class="grid-3"></div>`;
+        aa.innerHTML = `<div class="asset-top-row"><label class="btn-ui" style="color:var(--teal);">+ Upload<input id="rUp" type="file" accept="video/*,image/*" hidden/></label><button id="btnGdRef" class="btn-ui" style="font-size:10.5px;color:#60a5fa;">☁ Google Drive</button></div><div style="font-size:10px;color:var(--text-dim);">Click to preview · Double-click to set Active Reference</div><div id="g3" class="grid-3"></div>`;
         aa.querySelector('#rUp').onchange = (e) => handleFiles(e.target.files, 'ref');
         aa.querySelector('#btnGdRef').onclick = () => openDriveModal('ref');
         const g = aa.querySelector('#g3');
         getAllRefs().forEach((it) => {
-          const d = document.createElement('div'); d.className = 'm-card';
+          const d = document.createElement('div'); d.className = 'm-card'; d.draggable = true;
           if (state.activeRef === it.name) d.style.borderColor = 'var(--teal)';
           d.onclick = (e) => { if (!e.target.closest('.m-add') && typeof previewMediaOnMonitor === 'function') previewMediaOnMonitor(it); };
+          d.ondragstart = (e) => e.dataTransfer.setData('application/json', JSON.stringify(it));
           d.ondblclick = () => { state.activeRef = it.name; toast(`Active Reference: ${it.name}`); renderLeft(); };
           const th = it.type==='video'?`<video src="${it.url}" muted></video>`:`<img src="${it.url}"/>`;
           d.innerHTML = `<div class="m-thumb">${th}<button class="m-add" title="Save Reference to Cloud" style="right:28px;background:#3b82f6;color:#fff;font-size:10px;">☁</button><button class="m-add" title="Use Reference">✓</button></div><div class="m-foot">${it.cloud?'☁ ':''}${it.name}</div>`;
@@ -2355,55 +2382,115 @@
           uBtn.onclick = (e) => { e.stopPropagation(); state.activeRef = it.name; toast(`Active Reference: ${it.name}`); renderLeft(); };
           g.appendChild(d);
         });
-      } else if (state.subTab === 'out') {
-        const gdLinked = typeof gdState !== 'undefined' && gdState.token;
-        aa.innerHTML = `<div class="asset-top-row"><button id="btnGdOut" class="btn-ui" style="font-size:10px;color:#60a5fa;">☁ ${gdLinked ? 'Browse Drive Output' : 'Connect Drive'}</button></div><div style="font-size:10px;color:${gdLinked?'var(--teal)':'var(--text-sec)'};">${gdLinked ? '☁ Linked to Google Drive · EditQuik/Output' : 'Exported videos appear here'}</div><div id="gOut" class="grid-3"></div>`;
-        aa.querySelector('#btnGdOut').onclick = () => openDriveModal('output');
-        const goBox = aa.querySelector('#gOut');
-        state.outMedia.forEach((o) => {
-          const d = document.createElement('div'); d.className = 'm-card';
-          d.onclick = () => { if (typeof previewMediaOnMonitor === 'function') previewMediaOnMonitor({ ...o, type: 'video' }); };
-          d.innerHTML = `<div class="m-thumb"><video src="${o.url}" muted></video></div><div class="m-foot">${o.name}</div>`;
-          goBox.appendChild(d);
+      } else if (state.subTab === 'aud_import') {
+        aa.innerHTML = `<div class="asset-top-row"><label class="btn-ui" style="color:var(--teal);">+ Import Audio<input id="audUp" type="file" multiple accept="audio/*" hidden/></label><button id="btnGdAud" class="btn-ui" style="font-size:10.5px;color:#60a5fa;">☁ Google Drive</button></div><div id="audImpList" style="display:flex;flex-direction:column;gap:6px;"></div>`;
+        aa.querySelector('#audUp').onchange = (e) => handleFiles(e.target.files, 'input');
+        aa.querySelector('#btnGdAud').onclick = () => openDriveModal('input');
+        const list = aa.querySelector('#audImpList');
+        const auds = state.inputMedia.filter((x) => x.type === 'audio');
+        if (!auds.length) list.innerHTML = `<div style="padding:20px;text-align:center;color:var(--text-dim);font-size:11px;border:1px dashed var(--border);border-radius:8px;">No local audio imported yet. Click <strong>+ Import Audio</strong> above.</div>`;
+        auds.forEach((it) => {
+          const row = document.createElement('div'); row.className = 'sfx-row'; row.draggable = true;
+          row.ondragstart = (e) => e.dataTransfer.setData('application/json', JSON.stringify(it));
+          row.ondblclick = () => addClip(it, 'A1', state.playhead);
+          row.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">🎵 ${it.name}</span><div style="display:flex;gap:4px;"><button class="btn-ui p-btn">▶</button><button class="btn-export a-btn" style="height:24px;padding:0 8px;">+</button></div>`;
+          row.querySelector('.p-btn').onclick = (e) => { e.stopPropagation(); togglePreviewAudio(it.url, e.currentTarget); };
+          row.querySelector('.a-btn').onclick = () => addClip(it, 'A1', state.playhead);
+          list.appendChild(row);
         });
-      } else if (state.subTab.startsWith('m_') || state.subTab === 'ov') {
-        const isAud = state.subTab !== 'ov';
-        const genreMap = { m_trend:'trending upbeat', m_vlog:'vlog chill', m_mkt:'corporate', m_cute:'happy ukulele', m_dream:'dreamy ambient', m_travel:'acoustic travel', m_fit:'workout electronic', m_party:'dance party', ov:'nature' };
+      } else if (state.subTab === 'fav_music' || state.subTab === 'fav_sfx') {
+        const cat = state.subTab === 'fav_music' ? 'music' : 'sfx';
+        const favs = loadFavorites()[cat] || [];
+        aa.innerHTML = `<div style="font-size:11px;color:#facc15;font-weight:600;">★ Favorite ${cat === 'music' ? 'Music' : 'Sound Effects'} (${favs.length})</div><div id="favList" style="display:flex;flex-direction:column;gap:6px;"></div>`;
+        const list = aa.querySelector('#favList');
+        if (!favs.length) list.innerHTML = `<div style="padding:20px;text-align:center;color:var(--text-dim);font-size:11px;border:1px dashed var(--border);border-radius:8px;">No favorites yet. Click ★ on any ${cat === 'music' ? 'music track' : 'sound effect'} to save it here.</div>`;
+        favs.forEach((it) => {
+          const getPlayItem = () => it.kind ? { ...it, url: makeSynthWav(it.kind).url } : it;
+          const row = document.createElement('div'); row.className = 'sfx-row'; row.draggable = true;
+          row.ondragstart = (e) => e.dataTransfer.setData('application/json', JSON.stringify(getPlayItem()));
+          row.ondblclick = () => addClip(getPlayItem(), 'A1', state.playhead);
+          row.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">${cat==='music'?'🎵':'🔊'} ${it.name}</span><div style="display:flex;gap:4px;"><button class="btn-ui p-btn">▶</button><button class="btn-ui fav-btn" style="color:#facc15;padding:0 6px;" title="Remove Favorite">★</button><button class="btn-export a-btn" style="height:24px;padding:0 8px;">+</button></div>`;
+          row.querySelector('.p-btn').onclick = (e) => { e.stopPropagation(); togglePreviewAudio(getPlayItem().url, e.currentTarget); };
+          row.querySelector('.fav-btn').onclick = (e) => { e.stopPropagation(); toggleFavorite(cat, it); renderLeft(); };
+          row.querySelector('.a-btn').onclick = () => addClip(getPlayItem(), 'A1', state.playhead);
+          list.appendChild(row);
+        });
+      } else if (state.subTab === 'ov') {
+        aa.innerHTML = `<div class="asset-top-row"><input id="ovQ" class="search-box" value="cinematic" placeholder="Search stock library..."/><button id="ovGo" class="btn-export">Search</button></div><div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px;"><button class="btn-ui lib-ar ${libAspectFilter==='all'?'active':''}" data-ar="all" style="height:22px;font-size:10px;padding:0 7px;">All</button><button class="btn-ui lib-ar ${libAspectFilter==='tall'?'active':''}" data-ar="tall" style="height:22px;font-size:10px;padding:0 7px;">Portrait</button><button class="btn-ui lib-ar ${libAspectFilter==='wide'?'active':''}" data-ar="wide" style="height:22px;font-size:10px;padding:0 7px;">Landscape</button><button class="btn-ui lib-ar ${libAspectFilter==='square'?'active':''}" data-ar="square" style="height:22px;font-size:10px;padding:0 7px;">Square</button></div><div id="ovList" class="grid-3"></div>`;
+        const goLib = async () => {
+          const q = aa.querySelector('#ovQ').value.trim() || 'cinematic';
+          const arParam = libAspectFilter !== 'all' ? `&aspect_ratio=${libAspectFilter}` : '';
+          const list = aa.querySelector('#ovList');
+          list.innerHTML = `<div style="grid-column:1/-1;padding:18px;text-align:center;color:var(--teal);font-size:11px;">Searching Library...</div>`;
+          const res = await fetch(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(q)}${arParam}&page_size=18`).then((r)=>r.json()).catch(()=>({results:[]}));
+          list.innerHTML = '';
+          if (!(res.results||[]).length) { list.innerHTML = `<div style="grid-column:1/-1;padding:18px;text-align:center;color:var(--text-dim);font-size:11px;">No results found for "${q}".</div>`; return; }
+          (res.results||[]).forEach((r) => {
+            const it = { id:r.id, name:r.title||q, url:r.url, thumb:r.thumbnail||r.url, type:'image', duration:Number(localStorage.getItem('editquik_img_dur')||5) };
+            const d = document.createElement('div'); d.className = 'm-card'; d.draggable = true;
+            d.onclick = (e) => { if (!e.target.closest('.m-add') && typeof previewMediaOnMonitor === 'function') previewMediaOnMonitor(it); };
+            d.ondragstart = (e) => e.dataTransfer.setData('application/json', JSON.stringify(it));
+            d.ondblclick = () => addClip(it);
+            d.innerHTML = `<div class="m-thumb"><img src="${it.thumb}" loading="lazy"/><button class="m-add">+</button></div><div class="m-foot">${it.name}</div>`;
+            d.querySelector('.m-add').onclick = (e) => { e.stopPropagation(); addClip(it); };
+            list.appendChild(d);
+          });
+        };
+        aa.querySelectorAll('.lib-ar').forEach((b) => {
+          b.onclick = () => {
+            libAspectFilter = b.dataset.ar;
+            aa.querySelectorAll('.lib-ar').forEach((x) => x.classList.toggle('active', x === b));
+            goLib();
+          };
+        });
+        aa.querySelector('#ovGo').onclick = goLib;
+        aa.querySelector('#ovQ').onkeydown = (e) => { if (e.key === 'Enter') goLib(); };
+        goLib();
+      } else if (state.subTab.startsWith('m_')) {
+        const genreMap = { m_trend:'trending upbeat', m_vlog:'vlog chill', m_mkt:'corporate', m_cute:'happy ukulele', m_dream:'dreamy ambient', m_travel:'acoustic travel', m_fit:'workout electronic', m_party:'dance party' };
         const defQ = genreMap[state.subTab] || 'ambient';
-        aa.innerHTML = `<div class="asset-top-row"><input id="ovQ" class="search-box" value="${defQ}"/><button id="ovGo" class="btn-export">Search</button></div><div id="ovList" class="${isAud?'':'grid-3'}" style="display:flex;flex-direction:column;gap:6px;"></div>`;
+        aa.innerHTML = `<div class="asset-top-row"><input id="ovQ" class="search-box" value="${defQ}"/><button id="ovGo" class="btn-export">Search</button></div><div id="ovList" style="display:flex;flex-direction:column;gap:6px;"></div>`;
         const go = async () => {
           const q = aa.querySelector('#ovQ').value || defQ;
-          const res = await fetch(`https://api.openverse.org/v1/${isAud?'audio':'images'}/?q=${encodeURIComponent(q)}&page_size=12`).then((r)=>r.json()).catch(()=>({results:[]}));
+          const res = await fetch(`https://api.openverse.org/v1/audio/?q=${encodeURIComponent(q)}&page_size=12`).then((r)=>r.json()).catch(()=>({results:[]}));
           const list = aa.querySelector('#ovList'); list.innerHTML = '';
-          if (!isAud) list.className = 'grid-3';
           (res.results||[]).forEach((r) => {
-            const it = { id:r.id, name:r.title||q, url:r.url, thumb:r.thumbnail||r.url, type:isAud?'audio':'image', duration:isAud?12:3.5 };
-            if (isAud) {
-              const row = document.createElement('div'); row.className = 'sfx-row';
-              row.ondblclick = () => addClip(it);
-              row.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">🎵 ${it.name}</span><div style="display:flex;gap:4px;"><button class="btn-ui p-btn">▶</button><button class="btn-export a-btn" style="height:24px;padding:0 8px;">+</button></div>`;
-              row.querySelector('.p-btn').onclick = (e) => { e.stopPropagation(); togglePreviewAudio(it.url, e.currentTarget); };
-              row.querySelector('.a-btn').onclick = () => addClip(it);
-              list.appendChild(row);
-            } else {
-              const d = document.createElement('div'); d.className = 'm-card';
-              d.ondblclick = () => addClip(it);
-              d.innerHTML = `<div class="m-thumb"><img src="${it.thumb}"/><button class="m-add">+</button></div><div class="m-foot">${it.name}</div>`;
-              d.querySelector('.m-add').onclick = () => addClip(it); list.appendChild(d);
-            }
+            const it = { id:r.id, name:r.title||q, url:r.url, type:'audio', duration:12 };
+            const fav = isFavorited('music', it.id);
+            const row = document.createElement('div'); row.className = 'sfx-row'; row.draggable = true;
+            row.ondragstart = (e) => e.dataTransfer.setData('application/json', JSON.stringify(it));
+            row.ondblclick = () => addClip(it, 'A1', state.playhead);
+            row.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">🎵 ${it.name}</span><div style="display:flex;gap:4px;"><button class="btn-ui p-btn">▶</button><button class="btn-ui fav-btn" style="color:${fav?'#facc15':'var(--text-dim)'};padding:0 6px;" title="Favorite">${fav?'★':'☆'}</button><button class="btn-export a-btn" style="height:24px;padding:0 8px;">+</button></div>`;
+            row.querySelector('.p-btn').onclick = (e) => { e.stopPropagation(); togglePreviewAudio(it.url, e.currentTarget); };
+            row.querySelector('.fav-btn').onclick = (e) => {
+              e.stopPropagation();
+              const on = toggleFavorite('music', it);
+              e.currentTarget.textContent = on ? '★' : '☆';
+              e.currentTarget.style.color = on ? '#facc15' : 'var(--text-dim)';
+            };
+            row.querySelector('.a-btn').onclick = () => addClip(it, 'A1', state.playhead);
+            list.appendChild(row);
           });
         };
         aa.querySelector('#ovGo').onclick = go; go();
       } else if (state.subTab.startsWith('sfx_')) {
         const sfxList = SFX_BY_CAT[state.subTab] || SFX_BY_CAT.sfx_trend;
         const qDef = state.subTab === 'sfx_whoosh' ? 'whoosh' : state.subTab === 'sfx_boom' ? 'boom impact' : state.subTab === 'sfx_ui' ? 'click pop' : 'swoosh';
-        aa.innerHTML = `<div class="asset-top-row"><input id="sfxQ" class="search-box" value="${qDef}"/><button id="sfxGo" class="btn-export">Search</button></div><div style="font-size:10.5px;color:var(--teal);">Instant Built-in SFX (double-click to add)</div><div id="sfxBuilt" style="display:flex;flex-direction:column;gap:5px;"></div><div style="font-size:10.5px;color:var(--text-sec);margin-top:4px;">Openverse Sound Effects</div><div id="sfxOv" style="display:flex;flex-direction:column;gap:5px;"></div>`;
+        aa.innerHTML = `<div class="asset-top-row"><input id="sfxQ" class="search-box" value="${qDef}"/><button id="sfxGo" class="btn-export">Search</button></div><div style="font-size:10.5px;color:var(--teal);">Instant Built-in SFX (drag or click +)</div><div id="sfxBuilt" style="display:flex;flex-direction:column;gap:5px;"></div><div style="font-size:10.5px;color:var(--text-sec);margin-top:4px;">Openverse Sound Effects</div><div id="sfxOv" style="display:flex;flex-direction:column;gap:5px;"></div>`;
         const sb = aa.querySelector('#sfxBuilt');
         sfxList.forEach((s) => {
-          const row = document.createElement('div'); row.className = 'sfx-row';
+          const fav = isFavorited('sfx', s.name);
+          const row = document.createElement('div'); row.className = 'sfx-row'; row.draggable = true;
+          row.ondragstart = (e) => { const w = makeSynthWav(s.kind); e.dataTransfer.setData('application/json', JSON.stringify({ type:'audio', name:s.name, url:w.url, duration:w.duration })); };
           row.ondblclick = () => { const w = makeSynthWav(s.kind); addClip({ type:'audio', name:s.name, url:w.url, duration:w.duration }, 'A1', state.playhead); };
-          row.innerHTML = `<span>🔊 ${s.name}</span><div style="display:flex;gap:4px;"><button class="btn-ui p-btn">▶</button><button class="btn-export a-btn" style="height:24px;padding:0 8px;">+</button></div>`;
+          row.innerHTML = `<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🔊 ${s.name}</span><div style="display:flex;gap:4px;"><button class="btn-ui p-btn">▶</button><button class="btn-ui fav-btn" style="color:${fav?'#facc15':'var(--text-dim)'};padding:0 6px;" title="Favorite">${fav?'★':'☆'}</button><button class="btn-export a-btn" style="height:24px;padding:0 8px;">+</button></div>`;
           row.querySelector('.p-btn').onclick = (e) => { e.stopPropagation(); const w = makeSynthWav(s.kind); togglePreviewAudio(w.url, e.currentTarget); };
+          row.querySelector('.fav-btn').onclick = (e) => {
+            e.stopPropagation();
+            const on = toggleFavorite('sfx', { id: s.name, name: s.name, kind: s.kind, duration: 1.5 });
+            e.currentTarget.textContent = on ? '★' : '☆';
+            e.currentTarget.style.color = on ? '#facc15' : 'var(--text-dim)';
+          };
           row.querySelector('.a-btn').onclick = () => { const w = makeSynthWav(s.kind); addClip({ type:'audio', name:s.name, url:w.url, duration:w.duration }, 'A1', state.playhead); };
           sb.appendChild(row);
         });
@@ -2413,10 +2500,20 @@
           const ov = aa.querySelector('#sfxOv'); ov.innerHTML = '';
           (res.results||[]).forEach((r) => {
             const it = { id:r.id, name:r.title||q, url:r.url, type:'audio', duration:3 };
-            const row = document.createElement('div'); row.className = 'sfx-row'; row.ondblclick = () => addClip(it);
-            row.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">🎧 ${it.name}</span><div style="display:flex;gap:4px;"><button class="btn-ui p-btn">▶</button><button class="btn-export a-btn" style="height:24px;padding:0 8px;">+</button></div>`;
+            const fav = isFavorited('sfx', it.id);
+            const row = document.createElement('div'); row.className = 'sfx-row'; row.draggable = true;
+            row.ondragstart = (e) => e.dataTransfer.setData('application/json', JSON.stringify(it));
+            row.ondblclick = () => addClip(it, 'A1', state.playhead);
+            row.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">🎧 ${it.name}</span><div style="display:flex;gap:4px;"><button class="btn-ui p-btn">▶</button><button class="btn-ui fav-btn" style="color:${fav?'#facc15':'var(--text-dim)'};padding:0 6px;" title="Favorite">${fav?'★':'☆'}</button><button class="btn-export a-btn" style="height:24px;padding:0 8px;">+</button></div>`;
             row.querySelector('.p-btn').onclick = (e) => { e.stopPropagation(); togglePreviewAudio(it.url, e.currentTarget); };
-            row.querySelector('.a-btn').onclick = () => addClip(it); ov.appendChild(row);
+            row.querySelector('.fav-btn').onclick = (e) => {
+              e.stopPropagation();
+              const on = toggleFavorite('sfx', it);
+              e.currentTarget.textContent = on ? '★' : '☆';
+              e.currentTarget.style.color = on ? '#facc15' : 'var(--text-dim)';
+            };
+            row.querySelector('.a-btn').onclick = () => addClip(it, 'A1', state.playhead);
+            ov.appendChild(row);
           });
         };
         aa.querySelector('#sfxGo').onclick = goSfx; goSfx();
@@ -2437,16 +2534,19 @@
           renderAll(); toast('Whisper Auto Captions generated on T1');
         };
         [['Default Title', 56, '#fff', 45], ['Reels Caption', 36, '#00dae4', 80], ['Lower Third', 32, '#ffd166', 78]].forEach(([t, fs, col, y]) => {
+          const item = { type:'text', name:t, text:t, fontSize:fs, color:col, y, duration:3.5 };
           const b = document.createElement('button'); b.className = 'btn-ui'; b.style.width = '100%'; b.textContent = `+ ${t}`;
-          b.onclick = () => addClip({ type:'text', name:t, text:t, fontSize:fs, color:col, y, duration:3.5 }, 'T1', state.playhead); aa.appendChild(b);
+          b.draggable = true;
+          b.ondragstart = (e) => e.dataTransfer.setData('application/json', JSON.stringify(item));
+          b.onclick = () => addClip(item, 'T1', state.playhead); aa.appendChild(b);
         });
       } else if (state.subTab === 'txt_fx' || state.subTab === 'txt_tpl') {
         const list = state.subTab === 'txt_fx' ? HF_20_TITLES : HF_12_CAPTIONS;
-        aa.innerHTML = `<div style="font-size:11px;color:var(--teal);">All ${list.length} HyperFrames & Open-Source ${state.subTab==='txt_fx'?'Title Effects':'Reels Templates'}</div><div class="grid-2">${list.map(([n,col])=>`<div class="tfx-card" data-hf="${n}"><span class="tfx-preview" style="color:${col};">${n.replace(/^\d+\s/,'')}</span><span class="tfx-sub">${n.slice(0,2)} · HyperFrames</span></div>`).join('')}</div>`;
-        aa.querySelectorAll('[data-hf]').forEach((b)=>b.onclick=()=>{
-          const name = b.dataset.hf;
-          addClip({ type:'text', name:`HF: ${name}`, text:name.replace(/^\d+\s/,'').toUpperCase(), fontSize:44, color:b.querySelector('.tfx-preview').style.color||'#fff', y:50, duration:3 }, 'T1', state.playhead);
-          toast(`Added "${name}" → T1`);
+        aa.innerHTML = `<div style="font-size:11px;color:var(--teal);">All ${list.length} HyperFrames & Open-Source ${state.subTab==='txt_fx'?'Title Effects':'Reels Templates'} (click or drag to timeline)</div><div class="grid-2">${list.map(([n,col])=>`<div class="tfx-card" draggable="true" data-hf="${n}"><span class="tfx-preview" style="color:${col};">${n.replace(/^\d+\s/,'')}</span><span class="tfx-sub">${n.slice(0,2)} · HyperFrames</span></div>`).join('')}</div>`;
+        aa.querySelectorAll('[data-hf]').forEach((b) => {
+          const makeItem = () => ({ type:'text', name:`HF: ${b.dataset.hf}`, text:b.dataset.hf.replace(/^\d+\s/,'').toUpperCase(), fontSize:44, color:b.querySelector('.tfx-preview').style.color||'#fff', y:50, duration:3 });
+          b.ondragstart = (e) => e.dataTransfer.setData('application/json', JSON.stringify(makeItem()));
+          b.onclick = () => { addClip(makeItem(), 'T1', state.playhead); toast(`Added "${b.dataset.hf}" → T1`); };
         });
       } else if (state.subTab === 'hf') {
         aa.innerHTML = `<div style="font-size:11px;color:var(--teal);">HyperFrames HTML Composition</div><button id="hfPop" class="btn-export" style="width:100%;">⚡ Expand HyperFrames Viewer</button><pre class="cc-pre" style="flex:1;margin-top:4px;">${buildHyperframesHtml().replace(/</g,'&lt;')}</pre>`;
@@ -3713,7 +3813,95 @@ Return STRICT JSON ONLY (EditGraph v4):
     document.getElementById('ratioSel').onchange = (e) => { state.ratio = e.target.value; updateAspect(); saveProject(); };
     document.getElementById('btnFull').onclick = () => canvas.requestFullscreen?.();
 
-    document.getElementById('btnAddVTrack').onclick = () => { const n = nextTrackName('V','video'); renderAll(); toast(`Added track ${n}`); };
+    // Multi-Timeline Tabs (Timeline 01, Timeline 02, ... created by + button)
+    const eqTimelines = [
+      { id: 'tl_1', name: 'Timeline 01', pinned: true, clips: null, trackOrder: null, trackMeta: null, playhead: 0 }
+    ];
+    let activeTimelineIdx = 0;
+
+    function snapshotCurrentTimeline() {
+      const cur = eqTimelines[activeTimelineIdx];
+      if (!cur) return;
+      cur.clips = JSON.parse(JSON.stringify(state.clips));
+      cur.trackOrder = [...state.trackOrder];
+      cur.trackMeta = JSON.parse(JSON.stringify(state.trackMeta));
+      cur.playhead = state.playhead;
+    }
+
+    function switchTimeline(idx) {
+      if (idx === activeTimelineIdx || !eqTimelines[idx]) return;
+      snapshotCurrentTimeline();
+      activeTimelineIdx = idx;
+      const nxt = eqTimelines[idx];
+      state.clips = JSON.parse(JSON.stringify(nxt.clips || []));
+      state.trackOrder = [...(nxt.trackOrder || ['V1'])];
+      state.trackMeta = JSON.parse(JSON.stringify(nxt.trackMeta || { V1: { kind: 'video', h: false, l: false, m: false } }));
+      state.playhead = nxt.playhead || 0;
+      state.selectedId = null;
+      renderTimelineTabs();
+      renderAll();
+      toast(`Switched to ${nxt.name}`);
+    }
+
+    function createNewTimeline() {
+      snapshotCurrentTimeline();
+      const num = String(eqTimelines.length + 1).padStart(2, '0');
+      eqTimelines.push({
+        id: `tl_${Date.now()}`,
+        name: `Timeline ${num}`,
+        pinned: false,
+        clips: [],
+        trackOrder: ['V1'],
+        trackMeta: { V1: { kind: 'video', h: false, l: false, m: false } },
+        playhead: 0,
+      });
+      activeTimelineIdx = eqTimelines.length - 1;
+      state.clips = [];
+      state.trackOrder = ['V1'];
+      state.trackMeta = { V1: { kind: 'video', h: false, l: false, m: false } };
+      state.playhead = 0;
+      state.selectedId = null;
+      renderTimelineTabs();
+      renderAll();
+      toast(`Created Timeline ${num}`);
+    }
+
+    function renderTimelineTabs() {
+      const bar = document.getElementById('tlTabsBar');
+      if (!bar) return;
+      bar.innerHTML = '';
+      eqTimelines.forEach((tl, idx) => {
+        const isAct = idx === activeTimelineIdx;
+        const tab = document.createElement('div');
+        tab.style.cssText = `display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:7px 7px 0 0;font-size:11.5px;font-weight:${isAct?'600':'500'};cursor:pointer;user-select:none;background:${isAct?'#1d1f26':'transparent'};color:${isAct?'#fff':'var(--text-dim)'};border:1px solid ${isAct?'rgba(255,255,255,0.08)':'transparent'};border-bottom:none;`;
+        tab.innerHTML = `${tl.pinned ? '<span style="opacity:0.6;font-size:10px;">📌</span>' : ''}<span>${tl.name}</span>${isAct && eqTimelines.length > 1 ? '<span class="tl-tab-menu" title="Rename / Close Timeline" style="opacity:0.65;font-size:11px;padding-left:2px;">≡</span>' : ''}`;
+        tab.onclick = (e) => {
+          if (e.target.closest('.tl-tab-menu')) {
+            e.stopPropagation();
+            const act = prompt(`Rename "${tl.name}" (or type DELETE to remove):`, tl.name);
+            if (!act) return;
+            if (act.trim().toUpperCase() === 'DELETE' && eqTimelines.length > 1) {
+              eqTimelines.splice(idx, 1);
+              activeTimelineIdx = Math.max(0, idx - 1);
+              const cur = eqTimelines[activeTimelineIdx];
+              state.clips = JSON.parse(JSON.stringify(cur.clips || []));
+              state.trackOrder = [...(cur.trackOrder || ['V1'])];
+              state.trackMeta = JSON.parse(JSON.stringify(cur.trackMeta || { V1: { kind: 'video', h: false, l: false, m: false } }));
+              state.playhead = cur.playhead || 0;
+              renderTimelineTabs(); renderAll(); toast('Timeline deleted');
+            } else if (act.trim()) {
+              tl.name = act.trim();
+              renderTimelineTabs();
+            }
+            return;
+          }
+          switchTimeline(idx);
+        };
+        bar.appendChild(tab);
+      });
+    }
+    renderTimelineTabs();
+    document.getElementById('btnAddVTrack').onclick = createNewTimeline;
     document.getElementById('btnModeSel').onclick = (e) => { state.mode = state.mode==='select'?'blade':'select'; e.currentTarget.classList.toggle('active', state.mode==='blade'); toast(state.mode==='blade'?'Blade Split Mode (B)':'Select Mode (A)'); };
     document.getElementById('btnUndo').onclick = undo; document.getElementById('btnRedo').onclick = redo;
     document.getElementById('btnSplit').onclick = () => splitAt(state.playhead);
@@ -4381,9 +4569,9 @@ Return STRICT JSON ONLY (EditGraph v4):
 
     function openDriveModal(target = 'input') {
       gdState.target = target;
-      document.getElementById('gdModalTitle').textContent = target === 'ref' ? '☁ Google Drive — Select Reference Video' : '☁ Google Drive — Select Raw Footage';
+      document.getElementById('gdModalTitle').textContent = target === 'ref' ? '☁ Google Drive — Select Reference Video' : '☁ Google Drive — Select Media from Your Drive';
       document.getElementById('gdriveModal').classList.remove('hidden');
-      loadDriveFolder(target === 'ref' ? 'ref' : 'input');
+      loadDriveFolder('root');
     }
 
     document.getElementById('btnGoogleAuth').onclick = () => { updateGoogleAuthUI(); document.getElementById('loginModal').classList.remove('hidden'); };

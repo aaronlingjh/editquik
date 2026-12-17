@@ -654,26 +654,24 @@
         <div id="homeProjGrid" class="proj-grid"></div>
       </div>
 
-      <!-- INLINE GOOGLE DRIVE BROWSER (Direct My Drive + Drag-and-Drop Upload!) -->
+      <!-- INLINE GOOGLE DRIVE BROWSER (Scoped strictly to EditQuik folder + Drag-and-Drop Upload) -->
       <div id="homeDriveSection" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
         <div class="proj-bar">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <button id="btnHdBackDir" class="btn-ui hidden" title="Go Back" style="height:28px;padding:0 10px;font-weight:700;">← Back</button>
             <h2 style="font-size:15.5px;font-weight:700;display:flex;align-items:center;gap:8px;">
-              <span id="hdBreadcrumb">☁ My Drive</span>
+              <span id="hdBreadcrumb">☁ EditQuik</span>
             </h2>
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <input id="hdLinkInput" class="cc-inp" style="width:190px;height:28px;font-size:11px;" placeholder="Paste Drive URL..."/>
-            <button id="btnHdLinkGo" class="btn-ui" style="height:28px;">Load</button>
-            <button id="btnHdRefresh" class="btn-ui" title="Refresh Drive" style="height:28px;">↻</button>
+            <button id="btnHdRefresh" class="btn-ui" title="Refresh Drive" style="height:28px;padding:0 10px;">↻ Refresh</button>
           </div>
         </div>
 
         <div id="hdConnectBanner" class="hidden" style="background:rgba(0,218,228,0.07);border:1px solid rgba(0,218,228,0.25);border-radius:12px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
           <div>
             <div style="font-size:13px;font-weight:700;color:#fff;">Connect your Google Drive</div>
-            <div style="font-size:11px;color:var(--text-sec);margin-top:2px;">Sign in with Google to view all folders & videos in your personal Google Drive.</div>
+            <div style="font-size:11px;color:var(--text-sec);margin-top:2px;">Sign in with Google to browse your EditQuik folder in Google Drive.</div>
           </div>
           <button id="btnHdConnectGoogle" class="btn-export" style="height:32px;padding:0 14px;">Connect Google Account</button>
         </div>
@@ -2362,6 +2360,160 @@
       }
     }
 
+    const inlineDriveMode = { input: false, ref: false, aud: false };
+    const inlineDriveStacks = {
+      input: [{ id: 'editquik_root', name: 'EditQuik' }],
+      ref: [{ id: 'editquik_root', name: 'EditQuik' }],
+      aud: [{ id: 'editquik_root', name: 'EditQuik' }],
+    };
+    const inlineDriveBlobCache = {};
+
+    async function fetchDriveMediaItem(f) {
+      if (inlineDriveBlobCache[f.id]) return inlineDriveBlobCache[f.id];
+      const blob = await fetch(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`, {
+        headers: { Authorization: `Bearer ${gdState.token}` },
+      }).then((r) => r.blob());
+      const mime = f.mimeType || blob.type || '';
+      const type = mime.startsWith('image/') ? 'image' : mime.startsWith('audio/') ? 'audio' : 'video';
+      const url = URL.createObjectURL(blob);
+      const it = { id: `gd_${f.id}`, driveId: f.id, name: f.name, type, url, duration: type === 'image' ? Number(localStorage.getItem('editquik_img_dur') || 5) : 8, fps: 30, cloud: true };
+      inlineDriveBlobCache[f.id] = it;
+      return it;
+    }
+
+    async function renderInlineDriveInPanel(hostEl, target) {
+      const stack = inlineDriveStacks[target] || [{ id: 'editquik_root', name: 'EditQuik' }];
+      inlineDriveStacks[target] = stack;
+      const cur = stack[stack.length - 1];
+      hostEl.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;background:#111319;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;">
+          <div style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;">
+            ${stack.length > 1 ? `<button id="inGdBack" class="btn-ui" style="height:22px;padding:0 7px;font-size:10px;font-weight:700;">← Back</button>` : ''}
+            <span style="font-size:10.5px;color:var(--teal);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">☁ ${stack.map((x) => x.name).join(' › ')}</span>
+          </div>
+          <button id="inGdRefr" class="btn-ui" style="height:22px;padding:0 7px;font-size:10px;" title="Refresh">↻</button>
+        </div>
+        <div id="inGdGrid" class="${target === 'aud' ? '' : 'grid-3'}" style="${target === 'aud' ? 'display:flex;flex-direction:column;gap:6px;' : ''}"></div>
+      `;
+      const grid = hostEl.querySelector('#inGdGrid');
+      const backBtn = hostEl.querySelector('#inGdBack');
+      if (backBtn) backBtn.onclick = () => { stack.pop(); renderInlineDriveInPanel(hostEl, target); };
+      hostEl.querySelector('#inGdRefr').onclick = () => renderInlineDriveInPanel(hostEl, target);
+
+      if (!gdState.token) {
+        grid.innerHTML = `<div style="grid-column:1/-1;padding:18px;text-align:center;color:var(--text-sec);font-size:11px;border:1px dashed var(--border);border-radius:8px;">Connect Google Drive to browse folders & files.<br/><button id="inGdConn" class="btn-export" style="margin-top:8px;height:28px;padding:0 12px;">Connect Google</button></div>`;
+        grid.querySelector('#inGdConn').onclick = async () => { await startGoogleLogin(); if (gdState.token) renderInlineDriveInPanel(hostEl, target); };
+        return;
+      }
+
+      grid.innerHTML = target === 'aud'
+        ? `<div class="eq-search-loader"><div class="eq-search-head"><span class="eq-spinner"></span><span>Loading Drive folder...</span></div><div class="eq-skel eq-skel-row"></div><div class="eq-skel eq-skel-row"></div></div>`
+        : `<div class="eq-search-loader"><div class="eq-search-head"><span class="eq-spinner"></span><span>Loading Drive folder...</span></div><div class="eq-skel-grid"><div class="eq-skel eq-skel-card"></div><div class="eq-skel eq-skel-card"></div><div class="eq-skel eq-skel-card"></div></div></div>`;
+
+      let folderId = cur.id;
+      try {
+        if (folderId === 'editquik_root') folderId = await getEditQuikRootId();
+      } catch (err) {
+        grid.innerHTML = `<div style="grid-column:1/-1;padding:16px;text-align:center;color:#fbbf24;font-size:11px;">Drive session expired.<br/><button id="inGdReconn" class="btn-export" style="margin-top:8px;height:26px;">Reconnect Google</button></div>`;
+        grid.querySelector('#inGdReconn').onclick = async () => { await startGoogleLogin(); if (gdState.token) renderInlineDriveInPanel(hostEl, target); };
+        return;
+      }
+
+      const q = `'${folderId}' in parents and trashed=false`;
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&orderBy=folder,modifiedTime%20desc&fields=files(id,name,mimeType,thumbnailLink,size)&pageSize=60`, {
+        headers: { Authorization: `Bearer ${gdState.token}` },
+      }).then((r) => r.json()).catch((e) => ({ error: { message: e.message } }));
+
+      if (res.error) {
+        if (res.error.code === 401) {
+          gdState.token = ''; localStorage.removeItem('editquik_gd_token');
+          grid.innerHTML = `<div style="grid-column:1/-1;padding:16px;text-align:center;color:#fbbf24;font-size:11px;">Google Drive session expired.<br/><button id="inGdReconn" class="btn-export" style="margin-top:8px;height:26px;">Reconnect Google</button></div>`;
+          grid.querySelector('#inGdReconn').onclick = async () => { await startGoogleLogin(); if (gdState.token) renderInlineDriveInPanel(hostEl, target); };
+        } else {
+          grid.innerHTML = `<div style="grid-column:1/-1;padding:16px;text-align:center;color:#f87171;font-size:11px;">Drive error: ${res.error.message}</div>`;
+        }
+        return;
+      }
+
+      const files = (res.files || []).filter((f) => {
+        if (f.mimeType === 'application/vnd.google-apps.folder') return true;
+        if (target === 'aud') return (f.mimeType || '').startsWith('audio/');
+        if (target === 'ref') return (f.mimeType || '').startsWith('video/') || (f.mimeType || '').startsWith('image/');
+        return (f.mimeType || '').startsWith('video/') || (f.mimeType || '').startsWith('image/') || (f.mimeType || '').startsWith('audio/');
+      });
+      grid.innerHTML = '';
+      if (!files.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;padding:18px;text-align:center;color:var(--text-dim);font-size:11px;border:1px dashed var(--border);border-radius:8px;">No folders or media files in this folder.</div>`;
+        return;
+      }
+
+      files.forEach((f) => {
+        const isDir = f.mimeType === 'application/vnd.google-apps.folder';
+        if (target === 'aud') {
+          const row = document.createElement('div'); row.className = 'sfx-row';
+          if (isDir) {
+            row.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;cursor:pointer;">📁 ${f.name}</span><span style="font-size:10px;color:var(--text-dim);">Open ›</span>`;
+            row.onclick = () => { stack.push({ id: f.id, name: f.name }); renderInlineDriveInPanel(hostEl, target); };
+          } else {
+            row.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">🎵 ${f.name}</span><div style="display:flex;gap:4px;"><button class="btn-ui p-btn">▶</button><button class="btn-export a-btn" style="height:24px;padding:0 8px;">+</button></div>`;
+            row.querySelector('.p-btn').onclick = async (e) => {
+              e.stopPropagation();
+              const btn = e.currentTarget;
+              toast(`Loading "${f.name}"...`);
+              const it = await fetchDriveMediaItem(f);
+              togglePreviewAudio(it.url, btn);
+            };
+            row.querySelector('.a-btn').onclick = async (e) => {
+              e.stopPropagation();
+              toast(`Importing "${f.name}" from Drive...`);
+              const it = await fetchDriveMediaItem(f);
+              if (!state.inputMedia.some((x) => x.id === it.id)) state.inputMedia.unshift(it);
+              addClip(it, 'A1', state.playhead);
+            };
+          }
+          grid.appendChild(row);
+          return;
+        }
+
+        const d = document.createElement('div'); d.className = 'm-card';
+        if (target === 'ref' && !isDir && state.activeRef === f.name) d.style.borderColor = 'var(--teal)';
+        const thumb = isDir
+          ? `<span style="font-size:26px;">📁</span>`
+          : f.thumbnailLink
+            ? `<img src="${f.thumbnailLink}" loading="lazy"/>`
+            : `<span style="font-size:22px;">${(f.mimeType || '').startsWith('audio/') ? '🎵' : '🎬'}</span>`;
+        const actBtn = isDir ? '' : (target === 'ref' ? `<button class="m-add" title="Use as Reference">✓</button>` : `<button class="m-add" title="Add to Timeline">+</button>`);
+        d.innerHTML = `<div class="m-thumb">${thumb}${actBtn}</div><div class="m-foot">${f.name}</div>`;
+        d.onclick = async (e) => {
+          if (e.target.closest('.m-add')) return;
+          if (isDir) { stack.push({ id: f.id, name: f.name }); renderInlineDriveInPanel(hostEl, target); return; }
+          toast(`Previewing "${f.name}" from Drive...`);
+          const it = await fetchDriveMediaItem(f);
+          if (typeof previewMediaOnMonitor === 'function') previewMediaOnMonitor(it);
+        };
+        const btn = d.querySelector('.m-add');
+        if (btn) {
+          btn.onclick = async (e) => {
+            e.stopPropagation();
+            toast(`Loading "${f.name}" from Drive...`);
+            const it = await fetchDriveMediaItem(f);
+            if (target === 'ref') {
+              if (!state.refMedia.some((x) => x.id === it.id)) state.refMedia.unshift(it);
+              state.activeRef = it.name;
+              toast(`Active Reference: ${it.name}`);
+              renderInlineDriveInPanel(hostEl, target);
+            } else {
+              if (!state.inputMedia.some((x) => x.id === it.id)) state.inputMedia.unshift(it);
+              addClip(it);
+              toast(`Added "${it.name}" to timeline`);
+            }
+          };
+        }
+        d.ondblclick = () => { if (!isDir && btn) btn.click(); };
+        grid.appendChild(d);
+      });
+    }
+
     function renderLeft() {
       const sr = document.getElementById('subRail'), aa = document.getElementById('assetArea');
       sr.innerHTML = '';
@@ -2406,79 +2558,100 @@
 
       if (state.subTab === 'input') {
         const selCnt = state.selectedMediaIds.length;
-        aa.innerHTML = `<div class="asset-top-row"><label class="btn-ui" style="color:var(--teal);">+ Import<input id="inUp" type="file" multiple accept="video/*,image/*,audio/*" hidden/></label><button id="btnGdInput" class="btn-ui" style="font-size:10.5px;color:#60a5fa;">☁ Google Drive</button><button id="btnAddSel" class="btn-ui" style="font-size:10px;">+ Track (${selCnt})</button><button id="btnSelAll" class="btn-ui" style="font-size:10px;">All</button></div><div style="font-size:10px;color:var(--text-sec);">Local media · Click to preview · Drag to timeline</div><div id="g3" class="grid-3"></div>`;
-        aa.querySelector('#inUp').onchange = (e) => handleFiles(e.target.files, 'input');
-        aa.querySelector('#btnGdInput').onclick = () => openDriveModal('input');
-        aa.querySelector('#btnSelAll').onclick = () => {
-          state.selectedMediaIds = state.selectedMediaIds.length === state.inputMedia.length ? [] : state.inputMedia.map((x) => x.id);
-          renderLeft();
-        };
-        aa.querySelector('#btnAddSel').onclick = () => {
-          const list = state.inputMedia.filter((x) => state.selectedMediaIds.includes(x.id));
-          if (!list.length) return toast('Select media files first');
-          list.forEach((it) => addClip(it));
-          toast(`Added ${list.length} selected clip(s) to timeline`);
-        };
-        const g = aa.querySelector('#g3');
-        state.inputMedia.forEach((it) => {
-          const isSel = state.selectedMediaIds.includes(it.id);
-          const d = document.createElement('div'); d.className = 'm-card'; d.draggable = true;
-          if (isSel) d.style.border = '2px solid var(--teal)';
-          d.onclick = (e) => {
-            if (e.target.closest('.m-add')) return;
-            if (state.selectedMediaIds.includes(it.id)) state.selectedMediaIds = state.selectedMediaIds.filter((id) => id !== it.id);
-            else state.selectedMediaIds.push(it.id);
-            if (typeof previewMediaOnMonitor === 'function') previewMediaOnMonitor(it);
+        const isDrive = !!inlineDriveMode.input;
+        aa.innerHTML = `<div class="asset-top-row"><label class="btn-ui" style="color:var(--teal);">+ Import<input id="inUp" type="file" multiple accept="video/*,image/*,audio/*" hidden/></label><button id="btnGdInput" class="btn-ui ${isDrive?'active':''}" style="font-size:10.5px;color:#60a5fa;${isDrive?'border-color:var(--teal);background:rgba(0,218,228,0.12);':''}">☁ Google Drive</button>${isDrive?'':`<button id="btnAddSel" class="btn-ui" style="font-size:10px;">+ Track (${selCnt})</button><button id="btnSelAll" class="btn-ui" style="font-size:10px;">All</button>`}</div><div id="inBody"></div>`;
+        aa.querySelector('#inUp').onchange = (e) => { inlineDriveMode.input = false; handleFiles(e.target.files, 'input'); };
+        aa.querySelector('#btnGdInput').onclick = () => { inlineDriveMode.input = !inlineDriveMode.input; renderLeft(); };
+        const body = aa.querySelector('#inBody');
+        if (isDrive) {
+          renderInlineDriveInPanel(body, 'input');
+        } else {
+          aa.querySelector('#btnSelAll').onclick = () => {
+            state.selectedMediaIds = state.selectedMediaIds.length === state.inputMedia.length ? [] : state.inputMedia.map((x) => x.id);
             renderLeft();
           };
-          d.ondragstart = (e) => {
-            const selList = isSel ? state.inputMedia.filter((x) => state.selectedMediaIds.includes(x.id)) : [it];
-            e.dataTransfer.setData('application/json', JSON.stringify(selList.length > 1 ? { multi: selList } : it));
+          aa.querySelector('#btnAddSel').onclick = () => {
+            const list = state.inputMedia.filter((x) => state.selectedMediaIds.includes(x.id));
+            if (!list.length) return toast('Select media files first');
+            list.forEach((it) => addClip(it));
+            toast(`Added ${list.length} selected clip(s) to timeline`);
           };
-          d.ondblclick = () => {
-            const selList = isSel && state.selectedMediaIds.length > 1 ? state.inputMedia.filter((x) => state.selectedMediaIds.includes(x.id)) : [it];
-            selList.forEach((x) => addClip(x));
-            toast(`Added ${selList.length} clip(s) to timeline`);
-          };
-          const th = it.type==='image'?`<img src="${it.url}"/>`:it.type==='video'?`<video src="${it.url}" muted></video>`:`🎵`;
-          d.innerHTML = `<div class="m-thumb">${th}${isSel?'<span style="position:absolute;top:4px;left:4px;background:var(--teal);color:#000;font-size:9px;font-weight:800;padding:1px 4px;border-radius:3px;">✓</span>':''}<span class="m-dur">00:${String(Math.round(it.duration)).padStart(2,'0')}</span><button class="m-add">+</button></div><div class="m-foot">${it.name}</div>`;
-          d.querySelector('.m-add').onclick = (e) => { e.stopPropagation(); addClip(it); };
-          g.appendChild(d);
-        });
+          body.innerHTML = `<div style="font-size:10px;color:var(--text-sec);margin-bottom:6px;">Local media · Click to preview · Drag to timeline</div><div id="g3" class="grid-3"></div>`;
+          const g = body.querySelector('#g3');
+          state.inputMedia.forEach((it) => {
+            const isSel = state.selectedMediaIds.includes(it.id);
+            const d = document.createElement('div'); d.className = 'm-card'; d.draggable = true;
+            if (isSel) d.style.border = '2px solid var(--teal)';
+            d.onclick = (e) => {
+              if (e.target.closest('.m-add')) return;
+              if (state.selectedMediaIds.includes(it.id)) state.selectedMediaIds = state.selectedMediaIds.filter((id) => id !== it.id);
+              else state.selectedMediaIds.push(it.id);
+              if (typeof previewMediaOnMonitor === 'function') previewMediaOnMonitor(it);
+              renderLeft();
+            };
+            d.ondragstart = (e) => {
+              const selList = isSel ? state.inputMedia.filter((x) => state.selectedMediaIds.includes(x.id)) : [it];
+              e.dataTransfer.setData('application/json', JSON.stringify(selList.length > 1 ? { multi: selList } : it));
+            };
+            d.ondblclick = () => {
+              const selList = isSel && state.selectedMediaIds.length > 1 ? state.inputMedia.filter((x) => state.selectedMediaIds.includes(x.id)) : [it];
+              selList.forEach((x) => addClip(x));
+              toast(`Added ${selList.length} clip(s) to timeline`);
+            };
+            const th = it.type==='image'?`<img src="${it.url}"/>`:it.type==='video'?`<video src="${it.url}" muted></video>`:`🎵`;
+            d.innerHTML = `<div class="m-thumb">${th}${isSel?'<span style="position:absolute;top:4px;left:4px;background:var(--teal);color:#000;font-size:9px;font-weight:800;padding:1px 4px;border-radius:3px;">✓</span>':''}<span class="m-dur">00:${String(Math.round(it.duration)).padStart(2,'0')}</span><button class="m-add">+</button></div><div class="m-foot">${it.name}</div>`;
+            d.querySelector('.m-add').onclick = (e) => { e.stopPropagation(); addClip(it); };
+            g.appendChild(d);
+          });
+        }
       } else if (state.subTab === 'ref') {
-        aa.innerHTML = `<div class="asset-top-row"><label class="btn-ui" style="color:var(--teal);">+ Upload<input id="rUp" type="file" accept="video/*,image/*" hidden/></label><button id="btnGdRef" class="btn-ui" style="font-size:10.5px;color:#60a5fa;">☁ Google Drive</button></div><div style="font-size:10px;color:var(--text-dim);">Click to preview · Double-click to set Active Reference</div><div id="g3" class="grid-3"></div>`;
-        aa.querySelector('#rUp').onchange = (e) => handleFiles(e.target.files, 'ref');
-        aa.querySelector('#btnGdRef').onclick = () => openDriveModal('ref');
-        const g = aa.querySelector('#g3');
-        getAllRefs().forEach((it) => {
-          const d = document.createElement('div'); d.className = 'm-card'; d.draggable = true;
-          if (state.activeRef === it.name) d.style.borderColor = 'var(--teal)';
-          d.onclick = (e) => { if (!e.target.closest('.m-add') && typeof previewMediaOnMonitor === 'function') previewMediaOnMonitor(it); };
-          d.ondragstart = (e) => e.dataTransfer.setData('application/json', JSON.stringify(it));
-          d.ondblclick = () => { state.activeRef = it.name; toast(`Active Reference: ${it.name}`); renderLeft(); };
-          const th = it.type==='video'?`<video src="${it.url}" muted></video>`:`<img src="${it.url}"/>`;
-          d.innerHTML = `<div class="m-thumb">${th}<button class="m-add" title="Save Reference to Cloud" style="right:28px;background:#3b82f6;color:#fff;font-size:10px;">☁</button><button class="m-add" title="Use Reference">✓</button></div><div class="m-foot">${it.cloud?'☁ ':''}${it.name}</div>`;
-          const [cBtn, uBtn] = d.querySelectorAll('.m-add');
-          cBtn.onclick = (e) => { e.stopPropagation(); saveRefToCloud(it); };
-          uBtn.onclick = (e) => { e.stopPropagation(); state.activeRef = it.name; toast(`Active Reference: ${it.name}`); renderLeft(); };
-          g.appendChild(d);
-        });
+        const isDrive = !!inlineDriveMode.ref;
+        aa.innerHTML = `<div class="asset-top-row"><label class="btn-ui" style="color:var(--teal);">+ Upload<input id="rUp" type="file" accept="video/*,image/*" hidden/></label><button id="btnGdRef" class="btn-ui ${isDrive?'active':''}" style="font-size:10.5px;color:#60a5fa;${isDrive?'border-color:var(--teal);background:rgba(0,218,228,0.12);':''}">☁ Google Drive</button></div><div id="refBody"></div>`;
+        aa.querySelector('#rUp').onchange = (e) => { inlineDriveMode.ref = false; handleFiles(e.target.files, 'ref'); };
+        aa.querySelector('#btnGdRef').onclick = () => { inlineDriveMode.ref = !inlineDriveMode.ref; renderLeft(); };
+        const body = aa.querySelector('#refBody');
+        if (isDrive) {
+          renderInlineDriveInPanel(body, 'ref');
+        } else {
+          body.innerHTML = `<div style="font-size:10px;color:var(--text-dim);margin-bottom:6px;">Click to preview · Double-click to set Active Reference</div><div id="g3" class="grid-3"></div>`;
+          const g = body.querySelector('#g3');
+          getAllRefs().forEach((it) => {
+            const d = document.createElement('div'); d.className = 'm-card'; d.draggable = true;
+            if (state.activeRef === it.name) d.style.borderColor = 'var(--teal)';
+            d.onclick = (e) => { if (!e.target.closest('.m-add') && typeof previewMediaOnMonitor === 'function') previewMediaOnMonitor(it); };
+            d.ondragstart = (e) => e.dataTransfer.setData('application/json', JSON.stringify(it));
+            d.ondblclick = () => { state.activeRef = it.name; toast(`Active Reference: ${it.name}`); renderLeft(); };
+            const th = it.type==='video'?`<video src="${it.url}" muted></video>`:`<img src="${it.url}"/>`;
+            d.innerHTML = `<div class="m-thumb">${th}<button class="m-add" title="Save Reference to Cloud" style="right:28px;background:#3b82f6;color:#fff;font-size:10px;">☁</button><button class="m-add" title="Use Reference">✓</button></div><div class="m-foot">${it.cloud?'☁ ':''}${it.name}</div>`;
+            const [cBtn, uBtn] = d.querySelectorAll('.m-add');
+            cBtn.onclick = (e) => { e.stopPropagation(); saveRefToCloud(it); };
+            uBtn.onclick = (e) => { e.stopPropagation(); state.activeRef = it.name; toast(`Active Reference: ${it.name}`); renderLeft(); };
+            g.appendChild(d);
+          });
+        }
       } else if (state.subTab === 'aud_import') {
-        aa.innerHTML = `<div class="asset-top-row"><label class="btn-ui" style="color:var(--teal);">+ Import Audio<input id="audUp" type="file" multiple accept="audio/*" hidden/></label><button id="btnGdAud" class="btn-ui" style="font-size:10.5px;color:#60a5fa;">☁ Google Drive</button></div><div id="audImpList" style="display:flex;flex-direction:column;gap:6px;"></div>`;
-        aa.querySelector('#audUp').onchange = (e) => handleFiles(e.target.files, 'input');
-        aa.querySelector('#btnGdAud').onclick = () => openDriveModal('input');
-        const list = aa.querySelector('#audImpList');
-        const auds = state.inputMedia.filter((x) => x.type === 'audio');
-        if (!auds.length) list.innerHTML = `<div style="padding:20px;text-align:center;color:var(--text-dim);font-size:11px;border:1px dashed var(--border);border-radius:8px;">No local audio imported yet. Click <strong>+ Import Audio</strong> above.</div>`;
-        auds.forEach((it) => {
-          const row = document.createElement('div'); row.className = 'sfx-row'; row.draggable = true;
-          row.ondragstart = (e) => e.dataTransfer.setData('application/json', JSON.stringify(it));
-          row.ondblclick = () => addClip(it, 'A1', state.playhead);
-          row.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">🎵 ${it.name}</span><div style="display:flex;gap:4px;"><button class="btn-ui p-btn">▶</button><button class="btn-export a-btn" style="height:24px;padding:0 8px;">+</button></div>`;
-          row.querySelector('.p-btn').onclick = (e) => { e.stopPropagation(); togglePreviewAudio(it.url, e.currentTarget); };
-          row.querySelector('.a-btn').onclick = () => addClip(it, 'A1', state.playhead);
-          list.appendChild(row);
-        });
+        const isDrive = !!inlineDriveMode.aud;
+        aa.innerHTML = `<div class="asset-top-row"><label class="btn-ui" style="color:var(--teal);">+ Import Audio<input id="audUp" type="file" multiple accept="audio/*" hidden/></label><button id="btnGdAud" class="btn-ui ${isDrive?'active':''}" style="font-size:10.5px;color:#60a5fa;${isDrive?'border-color:var(--teal);background:rgba(0,218,228,0.12);':''}">☁ Google Drive</button></div><div id="audImpBody"></div>`;
+        aa.querySelector('#audUp').onchange = (e) => { inlineDriveMode.aud = false; handleFiles(e.target.files, 'input'); };
+        aa.querySelector('#btnGdAud').onclick = () => { inlineDriveMode.aud = !inlineDriveMode.aud; renderLeft(); };
+        const body = aa.querySelector('#audImpBody');
+        if (isDrive) {
+          renderInlineDriveInPanel(body, 'aud');
+        } else {
+          body.innerHTML = `<div id="audImpList" style="display:flex;flex-direction:column;gap:6px;"></div>`;
+          const list = body.querySelector('#audImpList');
+          const auds = state.inputMedia.filter((x) => x.type === 'audio');
+          if (!auds.length) list.innerHTML = `<div style="padding:20px;text-align:center;color:var(--text-dim);font-size:11px;border:1px dashed var(--border);border-radius:8px;">No local audio imported yet. Click <strong>+ Import Audio</strong> above.</div>`;
+          auds.forEach((it) => {
+            const row = document.createElement('div'); row.className = 'sfx-row'; row.draggable = true;
+            row.ondragstart = (e) => e.dataTransfer.setData('application/json', JSON.stringify(it));
+            row.ondblclick = () => addClip(it, 'A1', state.playhead);
+            row.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">🎵 ${it.name}</span><div style="display:flex;gap:4px;"><button class="btn-ui p-btn">▶</button><button class="btn-export a-btn" style="height:24px;padding:0 8px;">+</button></div>`;
+            row.querySelector('.p-btn').onclick = (e) => { e.stopPropagation(); togglePreviewAudio(it.url, e.currentTarget); };
+            row.querySelector('.a-btn').onclick = () => addClip(it, 'A1', state.playhead);
+            list.appendChild(row);
+          });
+        }
       } else if (state.subTab === 'fav_music' || state.subTab === 'fav_sfx') {
         const cat = state.subTab === 'fav_music' ? 'music' : 'sfx';
         const favs = loadFavorites()[cat] || [];
@@ -2497,7 +2670,7 @@
           list.appendChild(row);
         });
       } else if (state.subTab === 'ov') {
-        aa.innerHTML = `<div class="asset-top-row"><input id="ovQ" class="search-box" value="cinematic" placeholder="Search stock library..."/><button id="ovGo" class="btn-export">Search</button></div><div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px;"><button class="btn-ui lib-ar ${libAspectFilter==='all'?'active':''}" data-ar="all" style="height:22px;font-size:10px;padding:0 7px;">All</button><button class="btn-ui lib-ar ${libAspectFilter==='tall'?'active':''}" data-ar="tall" style="height:22px;font-size:10px;padding:0 7px;">Portrait</button><button class="btn-ui lib-ar ${libAspectFilter==='wide'?'active':''}" data-ar="wide" style="height:22px;font-size:10px;padding:0 7px;">Landscape</button><button class="btn-ui lib-ar ${libAspectFilter==='square'?'active':''}" data-ar="square" style="height:22px;font-size:10px;padding:0 7px;">Square</button></div><div id="ovList" class="grid-3"></div>`;
+        aa.innerHTML = `<div class="asset-top-row"><input id="ovQ" class="search-box" value="cinematic" placeholder="Search stock library..."/><button id="ovGo" class="btn-export">Search</button></div><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;"><span style="font-size:10.5px;color:var(--text-sec);white-space:nowrap;">Orientation</span><select id="libArSel" class="cc-inp" style="height:26px;font-size:11px;padding:0 8px;flex:1;"><option value="all" ${libAspectFilter==='all'?'selected':''}>All</option><option value="tall" ${libAspectFilter==='tall'?'selected':''}>Portrait</option><option value="wide" ${libAspectFilter==='wide'?'selected':''}>Landscape</option><option value="square" ${libAspectFilter==='square'?'selected':''}>Square</option></select></div><div id="ovList" class="grid-3"></div>`;
         let libReqId = 0;
         const goLib = async () => {
           const myReq = ++libReqId;
@@ -2523,13 +2696,10 @@
             list.appendChild(d);
           });
         };
-        aa.querySelectorAll('.lib-ar').forEach((b) => {
-          b.onclick = () => {
-            libAspectFilter = b.dataset.ar;
-            aa.querySelectorAll('.lib-ar').forEach((x) => x.classList.toggle('active', x === b));
-            goLib();
-          };
-        });
+        aa.querySelector('#libArSel').onchange = (e) => {
+          libAspectFilter = e.target.value;
+          goLib();
+        };
         aa.querySelector('#ovGo').onclick = goLib;
         aa.querySelector('#ovQ').onkeydown = (e) => { if (e.key === 'Enter') goLib(); };
         goLib();
@@ -4585,8 +4755,16 @@ Return STRICT JSON ONLY (EditGraph v4):
       }
     }
 
+    async function getEditQuikRootId() {
+      if (gdState.folders?.root) return gdState.folders.root;
+      const rootId = await ensureDriveFolder('EditQuik');
+      gdState.folders = { ...(gdState.folders || {}), root: rootId };
+      localStorage.setItem('editquik_gd_folders', JSON.stringify(gdState.folders));
+      return rootId;
+    }
+
     async function loadDriveFolder(folderKeyOrId) {
-      gdState.currentFolderKey = folderKeyOrId || 'root';
+      gdState.currentFolderKey = folderKeyOrId || 'editquik_root';
       const connectBanner = document.getElementById('hdConnectBanner');
       if (connectBanner) connectBanner.classList.toggle('hidden', !!gdState.token);
 
@@ -4597,15 +4775,38 @@ Return STRICT JSON ONLY (EditGraph v4):
         if (boxHome) boxHome.innerHTML = html;
       };
       if (!gdState.token) {
-        setHtml(`<div style="grid-column:1/-1;padding:28px;text-align:center;color:var(--text-sec);border:1px dashed var(--border);border-radius:10px;">Connect your Google Account above to browse all folders & videos in your Google Drive.</div>`);
+        setHtml(`<div style="grid-column:1/-1;padding:28px;text-align:center;color:var(--text-sec);border:1px dashed var(--border);border-radius:10px;">Connect your Google Account above to browse your EditQuik folder in Google Drive.</div>`);
         return;
       }
-      setHtml(`<div style="grid-column:1/-1;padding:24px;text-align:center;color:var(--teal);">Loading Google Drive...</div>`);
-      const fId = (folderKeyOrId === 'root' || !folderKeyOrId) ? 'root' : (gdState.folders[folderKeyOrId] || folderKeyOrId);
-      const q = `'${fId}' in parents and trashed=false`;
-      const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&orderBy=folder,modifiedTime%20desc&fields=files(id,name,mimeType,thumbnailLink,size)&pageSize=60`, {
-        headers: { Authorization: `Bearer ${gdState.token}` },
-      }).then((r) => r.json()).catch((e) => ({ error: { message: e.message } }));
+      setHtml(`<div class="eq-search-loader"><div class="eq-search-head"><span class="eq-spinner"></span><span>Loading EditQuik Drive folder...</span></div><div class="eq-skel-grid"><div class="eq-skel eq-skel-card"></div><div class="eq-skel eq-skel-card"></div><div class="eq-skel eq-skel-card"></div></div></div>`);
+
+      let fId;
+      try {
+        if (!folderKeyOrId || folderKeyOrId === 'root' || folderKeyOrId === 'editquik_root') {
+          fId = await getEditQuikRootId();
+        } else {
+          fId = gdState.folders[folderKeyOrId] || folderKeyOrId;
+        }
+      } catch (err) {
+        gdState.token = ''; localStorage.removeItem('editquik_gd_token');
+        if (connectBanner) connectBanner.classList.remove('hidden');
+        setHtml(`<div style="grid-column:1/-1;padding:24px;text-align:center;color:#fbbf24;">Google Drive session expired — click <strong>Connect Google Account</strong> above to reconnect.</div>`);
+        return;
+      }
+
+      const fetchFolder = async (id) => {
+        const q = `'${id}' in parents and trashed=false`;
+        return fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&orderBy=folder,modifiedTime%20desc&fields=files(id,name,mimeType,thumbnailLink,size)&pageSize=60`, {
+          headers: { Authorization: `Bearer ${gdState.token}` },
+        }).then((r) => r.json()).catch((e) => ({ error: { message: e.message } }));
+      };
+
+      let res = await fetchFolder(fId);
+      if (res.error?.code === 404 && (!folderKeyOrId || folderKeyOrId === 'root' || folderKeyOrId === 'editquik_root')) {
+        delete gdState.folders.root;
+        localStorage.setItem('editquik_gd_folders', JSON.stringify(gdState.folders));
+        try { fId = await getEditQuikRootId(); res = await fetchFolder(fId); } catch {}
+      }
       if (res.error) {
         if (res.error.code === 401) {
           gdState.token = ''; localStorage.removeItem('editquik_gd_token');
@@ -4626,7 +4827,7 @@ Return STRICT JSON ONLY (EditGraph v4):
         if (!box) return;
         box.innerHTML = '';
         if (!gdState.files.length) {
-          box.innerHTML = `<div style="grid-column:1/-1;padding:32px;text-align:center;color:var(--text-dim);border:1px dashed var(--border);border-radius:10px;">This folder is empty. Drag & drop files from your computer here to upload.</div>`;
+          box.innerHTML = `<div style="grid-column:1/-1;padding:32px;text-align:center;color:var(--text-dim);border:1px dashed var(--border);border-radius:10px;">This EditQuik folder is empty. Drag & drop files from your computer here to upload.</div>`;
           return;
         }
         gdState.files.forEach((f) => {
@@ -4659,11 +4860,15 @@ Return STRICT JSON ONLY (EditGraph v4):
 
     async function uploadFilesToDrive(fileList) {
       if (!gdState.token) return toast('Please connect Google Drive first');
-      const curDir = gdState.homeDirStack?.length ? gdState.homeDirStack[gdState.homeDirStack.length - 1].id : 'root';
+      let curDir = gdState.homeDirStack?.length ? gdState.homeDirStack[gdState.homeDirStack.length - 1].id : 'editquik_root';
+      let targetParentId = curDir;
+      if (curDir === 'editquik_root' || curDir === 'root') {
+        try { targetParentId = await getEditQuikRootId(); } catch { return toast('Reconnect Google Account to refresh Drive access'); }
+      }
       toast(`Uploading ${fileList.length} file(s) to Google Drive...`);
       let ok = 0, lastErr = '';
       for (const file of Array.from(fileList)) {
-        const meta = { name: file.name, parents: [curDir] };
+        const meta = { name: file.name, parents: [targetParentId] };
         const form = new FormData();
         form.append('metadata', new Blob([JSON.stringify(meta)], { type: 'application/json' }));
         form.append('file', file);
@@ -4680,9 +4885,9 @@ Return STRICT JSON ONLY (EditGraph v4):
 
     function openDriveModal(target = 'input') {
       gdState.target = target;
-      document.getElementById('gdModalTitle').textContent = target === 'ref' ? '☁ Google Drive — Select Reference Video' : '☁ Google Drive — Select Media from Your Drive';
+      document.getElementById('gdModalTitle').textContent = target === 'ref' ? '☁ Google Drive — Select Reference Video' : '☁ Google Drive — Select Media from EditQuik Drive';
       document.getElementById('gdriveModal').classList.remove('hidden');
-      loadDriveFolder('root');
+      loadDriveFolder('editquik_root');
     }
 
     document.getElementById('btnGoogleAuth').onclick = () => { updateGoogleAuthUI(); document.getElementById('loginModal').classList.remove('hidden'); };
@@ -5574,8 +5779,8 @@ Return STRICT JSON ONLY (EditGraph v4):
     document.getElementById('btnSignOut').onclick = doSignOutAll;
     document.getElementById('btnSwitchAccount').onclick = doSwitchAccount;
 
-    // Inline Home Google Drive Controls (Direct Personal My Drive + Drag-and-Drop Upload)
-    gdState.homeDirStack = [{ id: 'root', name: 'My Drive' }];
+    // Inline Home Google Drive Controls (Scoped strictly to EditQuik folder + Drag-and-Drop Upload)
+    gdState.homeDirStack = [{ id: 'editquik_root', name: 'EditQuik' }];
     function setHomeNav(mode) {
       homeNavMode = mode;
       document.querySelectorAll('.hnav-btn[data-hnav]').forEach((x) => x.classList.toggle('active', x.dataset.hnav === mode));
@@ -5584,8 +5789,8 @@ Return STRICT JSON ONLY (EditGraph v4):
     const _origLoadDriveFolder = loadDriveFolder;
     loadDriveFolder = async function (folderKeyOrId, folderName) {
       if (homeNavMode === 'drive') {
-        if (folderKeyOrId === 'root') {
-          gdState.homeDirStack = [{ id: 'root', name: 'My Drive' }];
+        if (!folderKeyOrId || folderKeyOrId === 'root' || folderKeyOrId === 'editquik_root') {
+          gdState.homeDirStack = [{ id: 'editquik_root', name: 'EditQuik' }];
         } else if (folderName) {
           gdState.homeDirStack.push({ id: folderKeyOrId, name: folderName });
         }
@@ -5601,7 +5806,7 @@ Return STRICT JSON ONLY (EditGraph v4):
         loadDriveFolder(gdState.homeDirStack[gdState.homeDirStack.length - 1].id);
       }
     };
-    document.getElementById('btnHdRefresh').onclick = () => loadDriveFolder(gdState.homeDirStack[gdState.homeDirStack.length - 1].id || 'root');
+    document.getElementById('btnHdRefresh').onclick = () => loadDriveFolder(gdState.homeDirStack[gdState.homeDirStack.length - 1].id || 'editquik_root');
     document.getElementById('btnHdConnectGoogle').onclick = startGoogleLogin;
 
     // Drag & Drop files from computer directly onto Google Drive folder grid
@@ -5616,18 +5821,6 @@ Return STRICT JSON ONLY (EditGraph v4):
       };
     }
 
-    document.getElementById('btnHdLinkGo').onclick = () => {
-      const val = document.getElementById('hdLinkInput').value.trim();
-      const mFolder = val.match(/folders\/([a-zA-Z0-9_-]+)/);
-      if (mFolder) return loadDriveFolder(mFolder[1], 'Shared Folder');
-      const mFile = val.match(/\/d\/([a-zA-Z0-9_-]+)/) || val.match(/id=([a-zA-Z0-9_-]+)/);
-      if (mFile) {
-        const url = `https://drive.google.com/uc?export=download&id=${mFile[1]}`;
-        const it = { id: uid(), name: `GDrive_${mFile[1].slice(0,6)}.mp4`, type: 'video', url, duration: 8, fps: 30 };
-        state.inputMedia.unshift(it); state.selectedMediaIds = [it.id];
-        showAppScreen('editor'); renderLeft(); toast('Imported Drive link into Editor');
-      } else toast('Paste a valid Google Drive File or Folder URL');
-    };
     async function importSelectedFromHomeDrive(asNewProject) {
       if (!gdState.selectedIds.size) return toast('Select at least 1 file from Google Drive first');
       toast(`Downloading ${gdState.selectedIds.size} file(s) from Google Drive...`);

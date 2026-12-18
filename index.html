@@ -3077,10 +3077,18 @@
             ? `<img src="${f.thumbnailLink}" loading="lazy"/>`
             : `<span style="font-size:22px;">${(f.mimeType || '').startsWith('audio/') ? '🎵' : '🎬'}</span>`;
         const actBtn = isDir ? '' : (target === 'ref' ? `<button class="m-add" title="Use as Reference">✓</button>` : `<button class="m-add" title="Add to Timeline">+</button>`);
-        const chkBadge = isDir ? '' : `<span class="gd-chk" style="display:none;position:absolute;top:4px;left:4px;background:var(--teal);color:#000;font-size:9px;font-weight:800;padding:1px 4px;border-radius:3px;">✓</span>`;
+        const chkBadge = isDir ? '' : `<span class="gd-chk" title="Click to unselect" style="display:none;position:absolute;top:4px;left:4px;background:var(--teal);color:#000;font-size:9px;font-weight:800;padding:2px 5px;border-radius:3px;cursor:pointer;z-index:8;">✓</span>`;
         d.innerHTML = `<div class="m-thumb">${thumb}<div class="m-scrub-line"></div>${chkBadge}${actBtn}</div><div class="m-foot">${f.name}</div>`;
+        const gdChk = d.querySelector('.gd-chk');
+        if (gdChk) {
+          gdChk.onclick = (ev) => {
+            ev.stopPropagation();
+            selSet.delete(f.id);
+            syncDriveCardSel();
+          };
+        }
         d.onclick = async (e) => {
-          if (e.target.closest('.m-add')) return;
+          if (window._assetMarqueeJustDragged || e.target.closest('.m-add') || e.target.closest('.gd-chk')) return;
           if (isDir) { stack.push({ id: f.id, name: f.name }); renderInlineDriveInPanel(hostEl, target); return; }
           const idx = nonDirFiles.findIndex((x) => x.id === f.id);
           if (e.ctrlKey || e.metaKey) {
@@ -3206,7 +3214,7 @@
             if (window._activePreviewKey === it.id) d.classList.add('is-previewing');
             if (isSel) d.style.border = '2px solid var(--teal)';
             d.onclick = (e) => {
-              if (e.target.closest('.m-add')) return;
+              if (window._assetMarqueeJustDragged || e.target.closest('.m-add') || e.target.closest('.m-sel-chk')) return;
               if (e.ctrlKey || e.metaKey) {
                 if (state.selectedMediaIds.includes(it.id)) state.selectedMediaIds = state.selectedMediaIds.filter((id) => id !== it.id);
                 else state.selectedMediaIds.push(it.id);
@@ -3238,7 +3246,9 @@
               toast(`Added ${selList.length} clip(s) to timeline`);
             };
             const th = it.type==='image'?`<img src="${it.url}"/>`:it.type==='video'?`<video src="${it.url}" muted></video>`:`🎵`;
-            d.innerHTML = `<div class="m-thumb">${th}<div class="m-scrub-line"></div>${isSel?'<span class="m-sel-chk" style="position:absolute;top:4px;left:4px;background:var(--teal);color:#000;font-size:9px;font-weight:800;padding:1px 4px;border-radius:3px;">✓</span>':''}<span class="m-dur">00:${String(Math.round(it.duration)).padStart(2,'0')}</span><button class="m-add">+</button></div><div class="m-foot">${it.name}</div>`;
+            d.innerHTML = `<div class="m-thumb">${th}<div class="m-scrub-line"></div>${isSel?'<span class="m-sel-chk" title="Click to unselect" style="position:absolute;top:4px;left:4px;background:var(--teal);color:#000;font-size:9px;font-weight:800;padding:2px 5px;border-radius:3px;cursor:pointer;z-index:8;">✓</span>':''}<span class="m-dur">00:${String(Math.round(it.duration)).padStart(2,'0')}</span><button class="m-add">+</button></div><div class="m-foot">${it.name}</div>`;
+            const mChk = d.querySelector('.m-sel-chk');
+            if (mChk) mChk.onclick = (ev) => { ev.stopPropagation(); state.selectedMediaIds = state.selectedMediaIds.filter((id) => id !== it.id); renderLeft(); };
             d.querySelector('.m-add').onclick = (e) => { e.stopPropagation(); addClip(it); };
             g.appendChild(d);
           });
@@ -3265,7 +3275,7 @@
             if (window._activePreviewKey === rid) d.classList.add('is-previewing');
             if (isSel || state.activeRef === it.name) d.style.border = '2px solid var(--teal)';
             d.onclick = (e) => {
-              if (e.target.closest('.m-add')) return;
+              if (window._assetMarqueeJustDragged || e.target.closest('.m-add') || e.target.closest('.m-sel-chk')) return;
               if (e.ctrlKey || e.metaKey) {
                 if (state.selectedRefIds.includes(rid)) state.selectedRefIds = state.selectedRefIds.filter((x) => x !== rid);
                 else state.selectedRefIds.push(rid);
@@ -3296,7 +3306,9 @@
             };
             d.ondblclick = () => { state.activeRef = it.name; toast(`Active Reference: ${it.name}`); renderLeft(); };
             const th = it.type==='video'?`<video src="${it.url}" muted></video>`:`<img src="${it.url}"/>`;
-            d.innerHTML = `<div class="m-thumb">${th}<div class="m-scrub-line"></div>${isSel?'<span class="m-sel-chk" style="position:absolute;top:4px;left:4px;background:var(--teal);color:#000;font-size:9px;font-weight:800;padding:1px 4px;border-radius:3px;">✓</span>':''}<button class="m-add" title="Save Reference to Cloud" style="right:28px;background:#3b82f6;color:#fff;font-size:10px;">☁</button><button class="m-add" title="Use Reference">✓</button></div><div class="m-foot">${it.cloud?'☁ ':''}${it.name}</div>`;
+            d.innerHTML = `<div class="m-thumb">${th}<div class="m-scrub-line"></div>${isSel?'<span class="m-sel-chk" title="Click to unselect" style="position:absolute;top:4px;left:4px;background:var(--teal);color:#000;font-size:9px;font-weight:800;padding:2px 5px;border-radius:3px;cursor:pointer;z-index:8;">✓</span>':''}<button class="m-add" title="Save Reference to Cloud" style="right:28px;background:#3b82f6;color:#fff;font-size:10px;">☁</button><button class="m-add" title="Use Reference">✓</button></div><div class="m-foot">${it.cloud?'☁ ':''}${it.name}</div>`;
+            const rChk = d.querySelector('.m-sel-chk');
+            if (rChk) rChk.onclick = (ev) => { ev.stopPropagation(); state.selectedRefIds = state.selectedRefIds.filter((x) => x !== rid); renderLeft(); };
             const [cBtn, uBtn] = d.querySelectorAll('.m-add');
             cBtn.onclick = (e) => { e.stopPropagation(); saveRefToCloud(it); };
             uBtn.onclick = (e) => { e.stopPropagation(); state.activeRef = it.name; toast(`Active Reference: ${it.name}`); renderLeft(); };
@@ -5571,7 +5583,7 @@ Return STRICT JSON ONLY (EditGraph v4):
     document.getElementById('btnClosePlayerPreview')?.addEventListener('click', () => stopMonitorMediaPreview(false));
     document.getElementById('tlScroll')?.addEventListener('pointerdown', () => stopMonitorMediaPreview(false));
 
-    // Top-Left #assetArea Marquee Drag-Box Multi-Select (Local Import, Reference & Google Drive)
+    // Top-Left #assetArea Marquee Drag-Box Multi-Select + Click Empty Space to Deselect
     (function initAssetAreaMarquee() {
       const aa = document.getElementById('assetArea');
       if (!aa) return;
@@ -5580,7 +5592,15 @@ Return STRICT JSON ONLY (EditGraph v4):
         if (e.target.closest('.m-card, button, input, select, label, .sfx-row, .tfx-card')) return;
         const cards = [...aa.querySelectorAll('.m-card[data-mid], .m-card[data-rid], .m-card[data-fid]')];
         if (!cards.length) return;
+        e.preventDefault();
         const startX = e.clientX, startY = e.clientY;
+        const additive = e.ctrlKey || e.metaKey;
+        const mode = cards[0].dataset.fid ? 'drive' : cards[0].dataset.rid ? 'ref' : 'input';
+        const baseSel = new Set(
+          additive
+            ? (mode === 'drive' ? [...(window._activeDriveSel?.selSet || [])] : mode === 'ref' ? [...(state.selectedRefIds || [])] : [...(state.selectedMediaIds || [])])
+            : []
+        );
         let dragging = false;
         let mBox = document.getElementById('assetMarqueeBox');
         if (!mBox) {
@@ -5589,16 +5609,10 @@ Return STRICT JSON ONLY (EditGraph v4):
           mBox.style.cssText = 'position:fixed;border:1px solid #00dae4;background:rgba(0,218,228,0.14);pointer-events:none;z-index:220;border-radius:3px;display:none;';
           document.body.appendChild(mBox);
         }
-        const mode = cards[0].dataset.fid ? 'drive' : cards[0].dataset.rid ? 'ref' : 'input';
         const onMove = (ev) => {
-          if (!dragging && Math.hypot(ev.clientX - startX, ev.clientY - startY) > 6) {
+          if (!dragging && Math.hypot(ev.clientX - startX, ev.clientY - startY) > 5) {
             dragging = true;
             mBox.style.display = 'block';
-            if (!ev.ctrlKey && !ev.metaKey) {
-              if (mode === 'drive' && window._activeDriveSel) window._activeDriveSel.selSet.clear();
-              else if (mode === 'ref') state.selectedRefIds = [];
-              else state.selectedMediaIds = [];
-            }
           }
           if (!dragging) return;
           const x1 = Math.min(startX, ev.clientX), y1 = Math.min(startY, ev.clientY);
@@ -5606,35 +5620,47 @@ Return STRICT JSON ONLY (EditGraph v4):
           mBox.style.left = `${x1}px`; mBox.style.top = `${y1}px`;
           mBox.style.width = `${x2 - x1}px`; mBox.style.height = `${y2 - y1}px`;
 
+          const nextSet = new Set(baseSel);
           cards.forEach((cel) => {
             const r = cel.getBoundingClientRect();
             const hit = !(r.right < x1 || r.left > x2 || r.bottom < y1 || r.top > y2);
-            if (mode === 'drive' && window._activeDriveSel) {
-              const id = cel.dataset.fid;
-              if (hit) window._activeDriveSel.selSet.add(id);
-              else if (!ev.ctrlKey && !ev.metaKey) window._activeDriveSel.selSet.delete(id);
-            } else if (mode === 'ref') {
-              const id = cel.dataset.rid;
-              if (hit && !state.selectedRefIds.includes(id)) state.selectedRefIds.push(id);
-              else if (!hit && !ev.ctrlKey && !ev.metaKey) state.selectedRefIds = state.selectedRefIds.filter((x) => x !== id);
-              cel.style.border = state.selectedRefIds.includes(id) ? '2px solid var(--teal)' : '';
-            } else {
-              const id = cel.dataset.mid;
-              if (hit && !state.selectedMediaIds.includes(id)) state.selectedMediaIds.push(id);
-              else if (!hit && !ev.ctrlKey && !ev.metaKey) state.selectedMediaIds = state.selectedMediaIds.filter((x) => x !== id);
-              cel.style.border = state.selectedMediaIds.includes(id) ? '2px solid var(--teal)' : '';
-            }
+            const id = mode === 'drive' ? cel.dataset.fid : mode === 'ref' ? cel.dataset.rid : cel.dataset.mid;
+            if (hit && id) nextSet.add(id);
+            cel.style.border = nextSet.has(id) ? '2px solid var(--teal)' : '';
           });
-          if (mode === 'drive' && window._activeDriveSel) window._activeDriveSel.syncDriveCardSel();
+
+          if (mode === 'drive' && window._activeDriveSel) {
+            window._activeDriveSel.selSet.clear();
+            nextSet.forEach((id) => window._activeDriveSel.selSet.add(id));
+            window._activeDriveSel.syncDriveCardSel();
+          } else if (mode === 'ref') {
+            state.selectedRefIds = [...nextSet];
+          } else {
+            state.selectedMediaIds = [...nextSet];
+          }
         };
         const onUp = () => {
           window.removeEventListener('mousemove', onMove);
           window.removeEventListener('mouseup', onUp);
           mBox.style.display = 'none';
           if (dragging) {
+            window._assetMarqueeJustDragged = true;
+            setTimeout(() => { window._assetMarqueeJustDragged = false; }, 80);
             if (mode === 'input' || mode === 'ref') renderLeft();
             const cnt = mode === 'drive' ? (window._activeDriveSel?.selSet?.size || 0) : mode === 'ref' ? state.selectedRefIds.length : state.selectedMediaIds.length;
             if (cnt > 1) toast(`Selected ${cnt} items — drag any selected item to timeline`);
+          } else if (!additive) {
+            // Clicked empty space -> clear selection
+            if (mode === 'drive' && window._activeDriveSel) {
+              if (window._activeDriveSel.selSet.size > 0) {
+                window._activeDriveSel.selSet.clear();
+                window._activeDriveSel.syncDriveCardSel();
+              }
+            } else if (mode === 'ref') {
+              if ((state.selectedRefIds || []).length > 0) { state.selectedRefIds = []; renderLeft(); }
+            } else {
+              if ((state.selectedMediaIds || []).length > 0) { state.selectedMediaIds = []; renderLeft(); }
+            }
           }
         };
         window.addEventListener('mousemove', onMove);

@@ -1642,7 +1642,8 @@
       bindV(rH, (ev) => { tw.style.height = `${Math.max(150, Math.min(460, window.innerHeight - ev.clientY))}px`; });
     }
 
-    async function extractWaveformPeaks(url, count = 160) {
+    const waveDurCache = new Map();
+    async function extractWaveformPeaks(url, count = 240) {
       if (!url) return Array.from({ length: count }, (_, i) => 0.15 + 0.55 * Math.abs(Math.sin(i * 0.45)));
       if (waveCache.has(url)) return waveCache.get(url);
       const fallback = Array.from({ length: count }, (_, i) => 0.2 + 0.65 * Math.abs(Math.sin(i * 0.6 + url.length)));
@@ -1651,6 +1652,14 @@
         const resp = await fetch(url), buf = await resp.arrayBuffer();
         const actx = new (window.AudioContext || window.webkitAudioContext)();
         const decoded = await actx.decodeAudioData(buf);
+        if (isFinite(decoded.duration) && decoded.duration > 0) {
+          waveDurCache.set(url, Number(decoded.duration.toFixed(3)));
+          state.clips.forEach((cl) => {
+            if (cl.url === url && (!cl.sourceDur || cl.sourceDur < decoded.duration - 0.1)) {
+              cl.sourceDur = Number(decoded.duration.toFixed(2));
+            }
+          });
+        }
         const data = decoded.getChannelData(0), step = Math.max(1, Math.floor(data.length / count)), peaks = [];
         for (let i = 0; i < count; i++) {
           let max = 0; for (let j = 0; j < step; j++) { const v = Math.abs(data[i * step + j] || 0); if (v > max) max = v; }
@@ -1661,10 +1670,29 @@
       return fallback;
     }
 
-    function drawWaveform(cvs, peaks, forceW = 0) {
-      if (!cvs) return;
-      const w = cvs.width = Math.max(20, Math.round(forceW || cvs.clientWidth || 120)), h = cvs.height = 22, g = cvs.getContext('2d');
+    function drawWaveform(cvs, peaks, forceW = 0, trimStart = 0, srcDur = 0, pxPerSec = 0, speed = 1) {
+      if (!cvs || !peaks || !peaks.length) return;
+      const w = cvs.width = Math.max(4, Math.round(forceW || cvs.clientWidth || 120)), h = cvs.height = 22, g = cvs.getContext('2d');
       g.clearRect(0, 0, w, h);
+      if (srcDur > 0 && pxPerSec > 0) {
+        // World-space source-time locked bars: bars NEVER shrink or shift when trimming left or right!
+        const spd = speed || 1;
+        const startWorldPx = (trimStart / spd) * pxPerSec;
+        const firstBar = Math.floor(startWorldPx / 3);
+        const lastBar = Math.ceil((startWorldPx + w) / 3);
+        for (let b = firstBar; b <= lastBar; b++) {
+          const x = Math.round(b * 3 - startWorldPx);
+          if (x < -2 || x > w) continue;
+          const srcT = ((b * 3) / pxPerSec) * spd;
+          if (srcT < 0 || srcT > srcDur) continue;
+          const idx = Math.min(peaks.length - 1, Math.max(0, Math.floor((srcT / srcDur) * peaks.length)));
+          const pk = peaks[idx] || 0.15;
+          const bh = Math.max(2, Math.round(pk * (h - 4)));
+          g.fillStyle = '#00dae4'; g.fillRect(x, h - bh - 1, 2, bh);
+          if (pk > 0.72) { g.fillStyle = '#f59e0b'; g.fillRect(x, h - bh - 2, 2, 2); }
+        }
+        return;
+      }
       const bars = Math.max(8, Math.floor(w / 3));
       for (let i = 0; i < bars; i++) {
         const pk = peaks[Math.floor((i / bars) * peaks.length)] || 0.2, bh = Math.max(2, Math.round(pk * (h - 4)));
@@ -2603,15 +2631,13 @@
         if (showWave) {
           const wCvs = el.querySelector('.clip-wave');
           const clipPxW = Math.max(c.track === 'V1' ? 4 : 18, c.duration * state.pxPerSec);
-          const fullPeaks = waveCache.get(c.url) || Array.from({ length: 160 }, (_, i) => 0.18 + 0.65 * Math.abs(Math.sin(i * 0.55 + c.name.length)));
+          const fullPeaks = waveCache.get(c.url) || Array.from({ length: 240 }, (_, i) => 0.18 + 0.65 * Math.abs(Math.sin(i * 0.55 + c.name.length)));
           const spd = c.speed || 1;
-          const srcDur = (c.sourceDur && c.sourceDur > 0) ? c.sourceDur : Math.max(c.duration * spd, (c.trimStart || 0) + c.duration * spd);
-          const f0 = Math.max(0, Math.min(0.98, (c.trimStart || 0) / Math.max(0.1, srcDur)));
-          const f1 = Math.max(f0 + 0.01, Math.min(1, ((c.trimStart || 0) + c.duration * spd) / Math.max(0.1, srcDur)));
-          const i0 = Math.floor(f0 * fullPeaks.length);
-          const i1 = Math.max(i0 + 1, Math.ceil(f1 * fullPeaks.length));
-          const slicedPeaks = fullPeaks.slice(i0, i1);
-          drawWaveform(wCvs, slicedPeaks, clipPxW);
+          const cachedDur = waveDurCache.get(c.url) || 0;
+          const mediaElDur = (() => { const m = cache.get(c.url); return (m?.el && isFinite(m.el.duration) && m.el.duration > 0) ? m.el.duration : 0; })();
+          const srcDur = Math.max(c.sourceDur || 0, cachedDur, mediaElDur, (c.trimStart || 0) + c.duration * spd);
+          if (!c.sourceDur && srcDur > 0) c.sourceDur = Number(srcDur.toFixed(2));
+          drawWaveform(wCvs, fullPeaks, clipPxW, c.trimStart || 0, srcDur, state.pxPerSec, spd);
         }
 
         const lh = el.querySelector('.l'), rh = el.querySelector('.r');

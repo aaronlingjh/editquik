@@ -2460,18 +2460,16 @@
           let list = Array.isArray(payload.multi) ? payload.multi : [payload];
           if (Array.isArray(payload.driveFiles) && payload.driveFiles.length) {
             toast(`Downloading ${payload.driveFiles.length} file(s) from Google Drive...`);
-            list = [];
-            for (const df of payload.driveFiles) {
-              const it = await fetchDriveMediaItem(df);
-              if (!state.inputMedia.some((x) => x.id === it.id)) state.inputMedia.unshift(it);
-              list.push(it);
-            }
+            const results = await Promise.allSettled(payload.driveFiles.map((df) => fetchDriveMediaItem(df)));
+            list = results.filter((r) => r.status === 'fulfilled' && r.value).map((r) => r.value);
+            list.forEach((it) => { if (!state.inputMedia.some((x) => x.id === it.id)) state.inputMedia.unshift(it); });
           } else if (payload.driveFile) {
             toast(`Downloading "${payload.driveFile.name}" from Google Drive...`);
             const it = await fetchDriveMediaItem(payload.driveFile);
             if (!state.inputMedia.some((x) => x.id === it.id)) state.inputMedia.unshift(it);
             list = [it];
           }
+          if (!list.length) return;
           const first = list[0];
           const trk = pos === 'above'
             ? (first.type === 'text' ? nextTrackName('T', 'text') : nextTrackName('V', 'video'))
@@ -2520,18 +2518,16 @@
           let list = Array.isArray(payload.multi) ? payload.multi : [payload];
           if (Array.isArray(payload.driveFiles) && payload.driveFiles.length) {
             toast(`Downloading ${payload.driveFiles.length} file(s) from Google Drive...`);
-            list = [];
-            for (const df of payload.driveFiles) {
-              const it = await fetchDriveMediaItem(df);
-              if (!state.inputMedia.some((x) => x.id === it.id)) state.inputMedia.unshift(it);
-              list.push(it);
-            }
+            const results = await Promise.allSettled(payload.driveFiles.map((df) => fetchDriveMediaItem(df)));
+            list = results.filter((r) => r.status === 'fulfilled' && r.value).map((r) => r.value);
+            list.forEach((it) => { if (!state.inputMedia.some((x) => x.id === it.id)) state.inputMedia.unshift(it); });
           } else if (payload.driveFile) {
             toast(`Downloading "${payload.driveFile.name}" from Google Drive...`);
             const it = await fetchDriveMediaItem(payload.driveFile);
             if (!state.inputMedia.some((x) => x.id === it.id)) state.inputMedia.unshift(it);
             list = [it];
           }
+          if (!list.length) return;
           list.forEach((it) => { addClip(it, trk, dropT); dropT = Number((dropT + (it.duration || 4)).toFixed(2)); });
         };
         tlCanvas.appendChild(lane);
@@ -2583,8 +2579,15 @@
 
         if (showWave) {
           const wCvs = el.querySelector('.clip-wave');
-          const peaks = waveCache.get(c.url) || Array.from({ length: 48 }, (_, i) => 0.18 + 0.65 * Math.abs(Math.sin(i * 0.55 + c.name.length)));
-          requestAnimationFrame(() => drawWaveform(wCvs, peaks));
+          const fullPeaks = waveCache.get(c.url) || Array.from({ length: 64 }, (_, i) => 0.18 + 0.65 * Math.abs(Math.sin(i * 0.55 + c.name.length)));
+          const spd = c.speed || 1;
+          const srcDur = (c.sourceDur && c.sourceDur > 0) ? c.sourceDur : Math.max(c.duration * spd, (c.trimStart || 0) + c.duration * spd);
+          const f0 = Math.max(0, Math.min(0.98, (c.trimStart || 0) / Math.max(0.1, srcDur)));
+          const f1 = Math.max(f0 + 0.02, Math.min(1, ((c.trimStart || 0) + c.duration * spd) / Math.max(0.1, srcDur)));
+          const i0 = Math.floor(f0 * fullPeaks.length);
+          const i1 = Math.max(i0 + 1, Math.ceil(f1 * fullPeaks.length));
+          const slicedPeaks = fullPeaks.slice(i0, i1);
+          requestAnimationFrame(() => drawWaveform(wCvs, slicedPeaks));
         }
 
         const lh = el.querySelector('.l'), rh = el.querySelector('.r');
@@ -2972,22 +2975,25 @@
         };
         lh.onmousedown = (e) => {
           e.stopPropagation(); pushH();
-          const sx = e.clientX, os = c.startTime, oe = c.startTime + c.duration, ot = c.trimStart || 0, spd = c.speed || 1;
+          const sx = e.clientX, os = c.startTime, od = c.duration, ot = c.trimStart || 0, spd = c.speed || 1;
           const isFiniteMedia = c.type === 'video' || c.type === 'audio';
-          const minStart = isFiniteMedia ? Math.max(0, os - ot / spd) : 0;
+          const minCut = isFiniteMedia ? -(ot / spd) : -os;
+          const maxCut = od - 0.2;
           const savedScrollL = tlScroll.scrollLeft, savedScrollT = tlScroll.scrollTop;
           const onM = (ev) => {
-            const ns = Number(Math.min(oe - 0.2, Math.max(minStart, os + (ev.clientX - sx) / state.pxPerSec)).toFixed(2));
-            if (isFiniteMedia) c.trimStart = Math.max(0, Number((ot + (ns - os) * spd).toFixed(3)));
-            c.startTime = ns;
-            c.duration = Number((oe - ns).toFixed(2));
+            const rawCut = (ev.clientX - sx) / state.pxPerSec;
+            const cut = Number(Math.max(minCut, Math.min(maxCut, rawCut)).toFixed(2));
+            if (isFiniteMedia) c.trimStart = Math.max(0, Number((ot + cut * spd).toFixed(3)));
+            c.duration = Number((od - cut).toFixed(2));
             c.baseDuration = Number((c.duration * spd).toFixed(2));
+            if (!(c.track === 'V1' && state.magnet)) {
+              c.startTime = Math.max(0, Number((os + cut).toFixed(2)));
+            }
             syncMediaPlayback(); renderAll();
             tlScroll.scrollLeft = savedScrollL; tlScroll.scrollTop = savedScrollT;
           };
           const onU = () => {
             window.removeEventListener('mousemove', onM); window.removeEventListener('mouseup', onU);
-            if (c.track === 'V1' && state.magnet) { applyMagnet(); renderAll(); tlScroll.scrollLeft = savedScrollL; tlScroll.scrollTop = savedScrollT; }
             saveProject();
           };
           window.addEventListener('mousemove', onM); window.addEventListener('mouseup', onU);
@@ -3202,7 +3208,11 @@
         addedIds.push(it.id);
         if (type === 'video' || type === 'audio') {
           const probe = document.createElement(type); probe.src = url;
-          probe.onloadedmetadata = () => { it.duration = Math.max(1, Number((probe.duration || 5).toFixed(2))); renderLeft(); };
+          probe.onloadedmetadata = () => {
+            it.duration = Math.max(1, Number((probe.duration || 5).toFixed(2)));
+            it.sourceDur = it.duration;
+            renderLeft();
+          };
         }
       }
       if (target === 'input' && addedIds.length) {
@@ -3480,7 +3490,7 @@
         const thumb = isDir
           ? `<span style="font-size:26px;">📁</span>`
           : f.thumbnailLink
-            ? `<img src="${f.thumbnailLink}" loading="lazy"/>`
+            ? `<img src="${f.thumbnailLink}" loading="lazy" draggable="false"/>`
             : `<span style="font-size:22px;">${(f.mimeType || '').startsWith('audio/') ? '🎵' : '🎬'}</span>`;
         const actBtn = isDir ? '' : (target === 'ref' ? `<button class="m-add" title="Use as Reference">✓</button>` : `<button class="m-add" title="Add to Timeline">+</button>`);
         const chkBadge = isDir ? '' : `<span class="gd-chk" title="Click to unselect" style="display:none;position:absolute;top:4px;left:4px;background:var(--teal);color:#000;font-size:9px;font-weight:800;padding:2px 5px;border-radius:3px;cursor:pointer;z-index:8;">✓</span>`;
@@ -3643,15 +3653,17 @@
               renderLeft();
             };
             d.ondragstart = (e) => {
-              const selList = isSel ? state.inputMedia.filter((x) => state.selectedMediaIds.includes(x.id)) : [it];
+              const curSel = state.selectedMediaIds.includes(it.id);
+              const selList = curSel ? state.inputMedia.filter((x) => state.selectedMediaIds.includes(x.id)) : [it];
               e.dataTransfer.setData('application/json', JSON.stringify(selList.length > 1 ? { multi: selList } : it));
             };
             d.ondblclick = () => {
-              const selList = isSel && state.selectedMediaIds.length > 1 ? state.inputMedia.filter((x) => state.selectedMediaIds.includes(x.id)) : [it];
+              const curSel = state.selectedMediaIds.includes(it.id);
+              const selList = curSel && state.selectedMediaIds.length > 1 ? state.inputMedia.filter((x) => state.selectedMediaIds.includes(x.id)) : [it];
               selList.forEach((x) => addClip(x));
               toast(`Added ${selList.length} clip(s) to timeline`);
             };
-            const th = it.type==='image'?`<img src="${it.url}"/>`:it.type==='video'?`<video src="${it.url}" muted></video>`:`🎵`;
+            const th = it.type==='image'?`<img src="${it.url}" draggable="false"/>`:it.type==='video'?`<video src="${it.url}" muted draggable="false"></video>`:`🎵`;
             d.innerHTML = `<div class="m-thumb">${th}<div class="m-scrub-line"></div>${isSel?'<span class="m-sel-chk" title="Click to unselect" style="position:absolute;top:4px;left:4px;background:var(--teal);color:#000;font-size:9px;font-weight:800;padding:2px 5px;border-radius:3px;cursor:pointer;z-index:8;">✓</span>':''}<span class="m-dur">00:${String(Math.round(it.duration)).padStart(2,'0')}</span><button class="m-add">+</button></div><div class="m-foot">${it.name}</div>`;
             const mChk = d.querySelector('.m-sel-chk');
             if (mChk) mChk.onclick = (ev) => { ev.stopPropagation(); state.selectedMediaIds = state.selectedMediaIds.filter((id) => id !== it.id); renderLeft(); };

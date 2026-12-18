@@ -115,6 +115,13 @@
     .m-card:hover { border-color: rgba(0,218,228,0.55); }
     .m-thumb { height: 64px; background: #09090b; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
     .m-thumb img, .m-thumb video { width: 100%; height: 100%; object-fit: cover; }
+    .m-scrub-line {
+      position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: #ffffff;
+      box-shadow: 0 0 6px rgba(0,0,0,0.9), 0 0 3px rgba(255,255,255,0.85);
+      pointer-events: none; z-index: 6; display: none;
+    }
+    .m-card.is-previewing { border-color: var(--teal) !important; box-shadow: 0 0 0 1px var(--teal); }
+    .m-card.is-previewing .m-scrub-line { display: block; }
     .m-dur { position: absolute; top: 4px; right: 4px; background: rgba(0,0,0,0.72); font-size: 9px; padding: 1px 4px; border-radius: 3px; font-variant-numeric: tabular-nums; }
     .m-add {
       position: absolute; bottom: 4px; right: 4px; width: 20px; height: 20px; border-radius: 50%;
@@ -3015,6 +3022,7 @@
           if (chk) chk.style.display = on ? 'inline-block' : 'none';
         });
       };
+      window._activeDriveSel = { selSet, syncDriveCardSel };
 
       files.forEach((f) => {
         const isDir = f.mimeType === 'application/vnd.google-apps.folder';
@@ -3050,6 +3058,8 @@
         const d = document.createElement('div'); d.className = 'm-card';
         if (!isDir) {
           d.dataset.fid = f.id;
+          d.dataset.pkey = f.id;
+          if (window._activePreviewKey === f.id) d.classList.add('is-previewing');
           d.draggable = true;
           d.ondragstart = (e) => {
             const picked = selSet.has(f.id) && selSet.size > 1
@@ -3068,7 +3078,7 @@
             : `<span style="font-size:22px;">${(f.mimeType || '').startsWith('audio/') ? '🎵' : '🎬'}</span>`;
         const actBtn = isDir ? '' : (target === 'ref' ? `<button class="m-add" title="Use as Reference">✓</button>` : `<button class="m-add" title="Add to Timeline">+</button>`);
         const chkBadge = isDir ? '' : `<span class="gd-chk" style="display:none;position:absolute;top:4px;left:4px;background:var(--teal);color:#000;font-size:9px;font-weight:800;padding:1px 4px;border-radius:3px;">✓</span>`;
-        d.innerHTML = `<div class="m-thumb">${thumb}${chkBadge}${actBtn}</div><div class="m-foot">${f.name}</div>`;
+        d.innerHTML = `<div class="m-thumb">${thumb}<div class="m-scrub-line"></div>${chkBadge}${actBtn}</div><div class="m-foot">${f.name}</div>`;
         d.onclick = async (e) => {
           if (e.target.closest('.m-add')) return;
           if (isDir) { stack.push({ id: f.id, name: f.name }); renderInlineDriveInPanel(hostEl, target); return; }
@@ -3085,11 +3095,21 @@
             syncDriveCardSel();
             return;
           }
+          // If already previewing this exact card, clicking its thumbnail seeks to that position
+          const thumbEl = e.target.closest('.m-thumb');
+          if (thumbEl && window._activePreviewKey === f.id && typeof seekMonitorMediaPreview === 'function') {
+            const tr = thumbEl.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (e.clientX - tr.left) / Math.max(1, tr.width)));
+            if (seekMonitorMediaPreview(ratio)) return;
+          }
           selSet.clear(); selSet.add(f.id); lastSelIdx = idx;
           syncDriveCardSel();
-          toast(`Previewing "${f.name}" from Drive...`);
+          const reqId = (window._previewReqSeq = (window._previewReqSeq || 0) + 1);
+          window._activePreviewKey = f.id;
+          if (typeof showMonitorPreviewLoading === 'function') showMonitorPreviewLoading(f.name, f.id);
           const it = await fetchDriveMediaItem(f);
-          if (typeof previewMediaOnMonitor === 'function') previewMediaOnMonitor(it);
+          if (reqId !== window._previewReqSeq) return;
+          if (typeof previewMediaOnMonitor === 'function') previewMediaOnMonitor(it, f.id);
         };
         const btn = d.querySelector('.m-add');
         if (btn) {
@@ -3181,6 +3201,9 @@
           state.inputMedia.forEach((it, idx) => {
             const isSel = state.selectedMediaIds.includes(it.id);
             const d = document.createElement('div'); d.className = 'm-card'; d.draggable = true;
+            d.dataset.mid = it.id;
+            d.dataset.pkey = it.id;
+            if (window._activePreviewKey === it.id) d.classList.add('is-previewing');
             if (isSel) d.style.border = '2px solid var(--teal)';
             d.onclick = (e) => {
               if (e.target.closest('.m-add')) return;
@@ -3193,9 +3216,15 @@
                 const rng = state.inputMedia.slice(a, b + 1).map((x) => x.id);
                 state.selectedMediaIds = Array.from(new Set([...state.selectedMediaIds, ...rng]));
               } else {
+                const thumbEl = e.target.closest('.m-thumb');
+                if (thumbEl && window._activePreviewKey === it.id && typeof seekMonitorMediaPreview === 'function') {
+                  const tr = thumbEl.getBoundingClientRect();
+                  const ratio = Math.max(0, Math.min(1, (e.clientX - tr.left) / Math.max(1, tr.width)));
+                  if (seekMonitorMediaPreview(ratio)) return;
+                }
                 state.selectedMediaIds = [it.id];
                 state._lastMediaIdx = idx;
-                if (typeof previewMediaOnMonitor === 'function') previewMediaOnMonitor(it);
+                if (typeof previewMediaOnMonitor === 'function') previewMediaOnMonitor(it, it.id);
               }
               renderLeft();
             };
@@ -3209,7 +3238,7 @@
               toast(`Added ${selList.length} clip(s) to timeline`);
             };
             const th = it.type==='image'?`<img src="${it.url}"/>`:it.type==='video'?`<video src="${it.url}" muted></video>`:`🎵`;
-            d.innerHTML = `<div class="m-thumb">${th}${isSel?'<span style="position:absolute;top:4px;left:4px;background:var(--teal);color:#000;font-size:9px;font-weight:800;padding:1px 4px;border-radius:3px;">✓</span>':''}<span class="m-dur">00:${String(Math.round(it.duration)).padStart(2,'0')}</span><button class="m-add">+</button></div><div class="m-foot">${it.name}</div>`;
+            d.innerHTML = `<div class="m-thumb">${th}<div class="m-scrub-line"></div>${isSel?'<span class="m-sel-chk" style="position:absolute;top:4px;left:4px;background:var(--teal);color:#000;font-size:9px;font-weight:800;padding:1px 4px;border-radius:3px;">✓</span>':''}<span class="m-dur">00:${String(Math.round(it.duration)).padStart(2,'0')}</span><button class="m-add">+</button></div><div class="m-foot">${it.name}</div>`;
             d.querySelector('.m-add').onclick = (e) => { e.stopPropagation(); addClip(it); };
             g.appendChild(d);
           });
@@ -3223,7 +3252,7 @@
         if (isDrive) {
           renderInlineDriveInPanel(body, 'ref');
         } else {
-          body.innerHTML = `<div style="font-size:10px;color:var(--text-dim);margin-bottom:6px;">Ctrl+Click multi-select · Double-click to set Active Reference</div><div id="g3" class="grid-3"></div>`;
+          body.innerHTML = `<div style="font-size:10px;color:var(--text-dim);margin-bottom:6px;">Drag box or Ctrl+Click multi-select · Double-click to set Active Reference</div><div id="g3" class="grid-3"></div>`;
           const g = body.querySelector('#g3');
           state.selectedRefIds = state.selectedRefIds || [];
           const allRefs = getAllRefs();
@@ -3231,6 +3260,9 @@
             const rid = it.id || it.name;
             const isSel = state.selectedRefIds.includes(rid);
             const d = document.createElement('div'); d.className = 'm-card'; d.draggable = true;
+            d.dataset.rid = rid;
+            d.dataset.pkey = rid;
+            if (window._activePreviewKey === rid) d.classList.add('is-previewing');
             if (isSel || state.activeRef === it.name) d.style.border = '2px solid var(--teal)';
             d.onclick = (e) => {
               if (e.target.closest('.m-add')) return;
@@ -3248,8 +3280,14 @@
                 renderLeft();
                 return;
               }
+              const thumbEl = e.target.closest('.m-thumb');
+              if (thumbEl && window._activePreviewKey === rid && typeof seekMonitorMediaPreview === 'function') {
+                const tr = thumbEl.getBoundingClientRect();
+                const ratio = Math.max(0, Math.min(1, (e.clientX - tr.left) / Math.max(1, tr.width)));
+                if (seekMonitorMediaPreview(ratio)) return;
+              }
               state.selectedRefIds = [rid]; state._lastRefIdx = idx;
-              if (typeof previewMediaOnMonitor === 'function') previewMediaOnMonitor(it);
+              if (typeof previewMediaOnMonitor === 'function') previewMediaOnMonitor(it, rid);
               renderLeft();
             };
             d.ondragstart = (e) => {
@@ -3258,7 +3296,7 @@
             };
             d.ondblclick = () => { state.activeRef = it.name; toast(`Active Reference: ${it.name}`); renderLeft(); };
             const th = it.type==='video'?`<video src="${it.url}" muted></video>`:`<img src="${it.url}"/>`;
-            d.innerHTML = `<div class="m-thumb">${th}${isSel?'<span style="position:absolute;top:4px;left:4px;background:var(--teal);color:#000;font-size:9px;font-weight:800;padding:1px 4px;border-radius:3px;">✓</span>':''}<button class="m-add" title="Save Reference to Cloud" style="right:28px;background:#3b82f6;color:#fff;font-size:10px;">☁</button><button class="m-add" title="Use Reference">✓</button></div><div class="m-foot">${it.cloud?'☁ ':''}${it.name}</div>`;
+            d.innerHTML = `<div class="m-thumb">${th}<div class="m-scrub-line"></div>${isSel?'<span class="m-sel-chk" style="position:absolute;top:4px;left:4px;background:var(--teal);color:#000;font-size:9px;font-weight:800;padding:1px 4px;border-radius:3px;">✓</span>':''}<button class="m-add" title="Save Reference to Cloud" style="right:28px;background:#3b82f6;color:#fff;font-size:10px;">☁</button><button class="m-add" title="Use Reference">✓</button></div><div class="m-foot">${it.cloud?'☁ ':''}${it.name}</div>`;
             const [cBtn, uBtn] = d.querySelectorAll('.m-add');
             cBtn.onclick = (e) => { e.stopPropagation(); saveRefToCloud(it); };
             uBtn.onclick = (e) => { e.stopPropagation(); state.activeRef = it.name; toast(`Active Reference: ${it.name}`); renderLeft(); };
@@ -5109,7 +5147,7 @@ Return STRICT JSON ONLY (EditGraph v4):
         tab.onmousedown = (e) => {
           if (e.button !== 0 || e.target.closest('.tl-tab-menu')) return;
           const startX = e.clientX;
-          let anchorX = e.clientX;
+          const tabStartLeft = tab.offsetLeft;
           let curIdx = eqTimelines.findIndex((x) => x.id === tl.id);
           let dragging = false;
 
@@ -5133,45 +5171,46 @@ Return STRICT JSON ONLY (EditGraph v4):
               tab.style.boxShadow = '0 4px 14px rgba(0,0,0,0.5)';
             }
             if (!dragging) return;
-            const dx = ev.clientX - anchorX;
-            tab.style.transform = `translateX(${dx}px)`;
 
-            const tabs = [...bar.children];
-            const myRect = tab.getBoundingClientRect();
-            const myMid = myRect.left + myRect.width / 2;
+            const desiredLeft = tabStartLeft + (ev.clientX - startX);
+            const desiredMid = desiredLeft + tab.offsetWidth / 2;
 
-            // Slide next tab left if dragged past its midpoint
-            if (curIdx < tabs.length - 1) {
-              const nextEl = tabs[curIdx + 1];
-              const nr = nextEl.getBoundingClientRect();
-              if (myMid > nr.left + nr.width / 2) {
-                const activeId = eqTimelines[activeTimelineIdx]?.id;
-                const [moved] = eqTimelines.splice(curIdx, 1);
-                eqTimelines.splice(curIdx + 1, 0, moved);
-                activeTimelineIdx = Math.max(0, eqTimelines.findIndex((x) => x.id === activeId));
-                bar.insertBefore(nextEl, tab);
-                animateSibling(nextEl, nr.width);
-                curIdx += 1;
-                anchorX += nr.width;
-                tab.style.transform = `translateX(${ev.clientX - anchorX}px)`;
+            // Use untransformed offsetLeft/offsetWidth so mid-animation siblings never jump
+            let swapped = true;
+            while (swapped) {
+              swapped = false;
+              const tabs = [...bar.children];
+              if (curIdx < tabs.length - 1) {
+                const nextEl = tabs[curIdx + 1];
+                const nextOldLeft = nextEl.offsetLeft;
+                if (desiredMid > nextOldLeft + nextEl.offsetWidth / 2) {
+                  const activeId = eqTimelines[activeTimelineIdx]?.id;
+                  const [moved] = eqTimelines.splice(curIdx, 1);
+                  eqTimelines.splice(curIdx + 1, 0, moved);
+                  activeTimelineIdx = Math.max(0, eqTimelines.findIndex((x) => x.id === activeId));
+                  bar.insertBefore(nextEl, tab);
+                  animateSibling(nextEl, nextOldLeft - nextEl.offsetLeft);
+                  curIdx += 1;
+                  swapped = true;
+                  continue;
+                }
+              }
+              if (curIdx > 0) {
+                const prevEl = tabs[curIdx - 1];
+                const prevOldLeft = prevEl.offsetLeft;
+                if (desiredMid < prevOldLeft + prevEl.offsetWidth / 2) {
+                  const activeId = eqTimelines[activeTimelineIdx]?.id;
+                  const [moved] = eqTimelines.splice(curIdx, 1);
+                  eqTimelines.splice(curIdx - 1, 0, moved);
+                  activeTimelineIdx = Math.max(0, eqTimelines.findIndex((x) => x.id === activeId));
+                  bar.insertBefore(tab, prevEl);
+                  animateSibling(prevEl, prevOldLeft - prevEl.offsetLeft);
+                  curIdx -= 1;
+                  swapped = true;
+                }
               }
             }
-            // Slide previous tab right if dragged past its midpoint
-            if (curIdx > 0) {
-              const prevEl = tabs[curIdx - 1];
-              const pr = prevEl.getBoundingClientRect();
-              if (myMid < pr.left + pr.width / 2) {
-                const activeId = eqTimelines[activeTimelineIdx]?.id;
-                const [moved] = eqTimelines.splice(curIdx, 1);
-                eqTimelines.splice(curIdx - 1, 0, moved);
-                activeTimelineIdx = Math.max(0, eqTimelines.findIndex((x) => x.id === activeId));
-                bar.insertBefore(tab, prevEl);
-                animateSibling(prevEl, -pr.width);
-                curIdx -= 1;
-                anchorX -= pr.width;
-                tab.style.transform = `translateX(${ev.clientX - anchorX}px)`;
-              }
-            }
+            tab.style.transform = `translateX(${desiredLeft - tab.offsetLeft}px)`;
           };
 
           const onUp = () => {
@@ -5385,7 +5424,37 @@ Return STRICT JSON ONLY (EditGraph v4):
       ov.style.width = `${cr.width}px`;
       ov.style.height = `${cr.height}px`;
     }
-    function stopMonitorMediaPreview() {
+    let _prevScrubRaf = 0;
+    function syncCardPreviewHighlight(key, ratio = null) {
+      document.querySelectorAll('#assetArea .m-card.is-previewing').forEach((el) => {
+        if (!key || el.dataset.pkey !== key) el.classList.remove('is-previewing');
+      });
+      if (!key) return;
+      const cards = document.querySelectorAll('#assetArea .m-card[data-pkey]');
+      cards.forEach((el) => {
+        if (el.dataset.pkey === key) {
+          el.classList.add('is-previewing');
+          const ln = el.querySelector('.m-scrub-line');
+          if (ln && typeof ratio === 'number' && isFinite(ratio)) {
+            ln.style.left = `${Math.max(0, Math.min(99, ratio * 100)).toFixed(2)}%`;
+          }
+        }
+      });
+    }
+
+    function seekMonitorMediaPreview(ratio) {
+      const ov = document.getElementById('monitorMediaPreview');
+      const pm = ov?.querySelector('video,audio');
+      if (!pm || !isFinite(pm.duration) || pm.duration <= 0) return false;
+      pm.currentTime = Math.max(0, Math.min(pm.duration, ratio * pm.duration));
+      syncCardPreviewHighlight(window._activePreviewKey, ratio);
+      const tcNow = document.getElementById('tcNow');
+      if (tcNow) tcNow.textContent = fmtTC(pm.currentTime || 0);
+      return true;
+    }
+
+    function stopMonitorMediaPreview(keepKey = false) {
+      if (_prevScrubRaf) { cancelAnimationFrame(_prevScrubRaf); _prevScrubRaf = 0; }
       const ov = document.getElementById('monitorMediaPreview');
       if (ov) {
         const v = ov.querySelector('video,audio');
@@ -5395,12 +5464,48 @@ Return STRICT JSON ONLY (EditGraph v4):
         if (bp && !state.isPlaying && typeof PLAY_SVG !== 'undefined') bp.innerHTML = PLAY_SVG;
         if (typeof renderFrame === 'function') renderFrame();
       }
+      if (!keepKey) {
+        window._activePreviewKey = null;
+        syncCardPreviewHighlight(null);
+      }
       document.getElementById('playerPreviewBadge')?.classList.add('hidden');
       if (typeof renderTransformOverlay === 'function') renderTransformOverlay();
     }
-    function previewMediaOnMonitor(it) {
+
+    function showMonitorPreviewLoading(name, key = null) {
+      stopMonitorMediaPreview(true);
+      if (state.isPlaying) {
+        state.isPlaying = false;
+        if (typeof raf !== 'undefined') cancelAnimationFrame(raf);
+        syncMediaPlayback();
+      }
+      if (key) {
+        window._activePreviewKey = key;
+        syncCardPreviewHighlight(key, 0);
+      }
+      const wrap = document.getElementById('playerStage');
+      if (!wrap) return;
+      const ov = document.createElement('div');
+      ov.id = 'monitorMediaPreview';
+      ov.style.cssText = 'position:absolute;z-index:25;background:#090a0e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;border:1px solid rgba(255,255,255,0.12);';
+      ov.innerHTML = `<span class="eq-spinner" style="width:26px;height:26px;border-width:2.5px;"></span><div style="font-size:11.5px;color:#e4e4e7;font-weight:600;max-width:80%;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Loading ${name || 'media'}...</div>`;
+      wrap.appendChild(ov);
+      syncMonitorPreviewRect();
+      const badge = document.getElementById('playerPreviewBadge');
+      const nameEl = document.getElementById('playerPreviewName');
+      if (nameEl) nameEl.textContent = `Loading: ${name || 'media'}...`;
+      if (badge) badge.classList.remove('hidden');
+      const xf = document.getElementById('xfLayer');
+      if (xf) xf.innerHTML = '';
+    }
+
+    function previewMediaOnMonitor(it, previewKey = null) {
       if (!it || !it.url) return;
-      stopMonitorMediaPreview();
+      window._previewReqSeq = (window._previewReqSeq || 0) + 1;
+      const pKey = previewKey || it.driveId || it.id || it.name;
+      stopMonitorMediaPreview(true);
+      window._activePreviewKey = pKey;
+      syncCardPreviewHighlight(pKey, 0);
       if (state.isPlaying) {
         state.isPlaying = false;
         if (typeof raf !== 'undefined') cancelAnimationFrame(raf);
@@ -5424,20 +5529,36 @@ Return STRICT JSON ONLY (EditGraph v4):
       const pm = ov.querySelector('video,audio');
       const bp = document.getElementById('btnPlay');
       if (pm) {
+        const tickScrub = () => {
+          if (document.getElementById('monitorMediaPreview') !== ov) { _prevScrubRaf = 0; return; }
+          if (isFinite(pm.duration) && pm.duration > 0) {
+            syncCardPreviewHighlight(pKey, pm.currentTime / pm.duration);
+          }
+          if (!pm.paused && !pm.ended) _prevScrubRaf = requestAnimationFrame(tickScrub);
+          else _prevScrubRaf = 0;
+        };
         ov.onclick = () => document.getElementById('btnPlay')?.click();
-        pm.onplay = () => { if (bp) bp.innerHTML = PAUSE_SVG; };
+        pm.onplay = () => {
+          if (bp) bp.innerHTML = PAUSE_SVG;
+          if (!_prevScrubRaf) _prevScrubRaf = requestAnimationFrame(tickScrub);
+        };
         pm.onpause = () => { if (bp && document.getElementById('monitorMediaPreview') === ov) bp.innerHTML = PLAY_SVG; };
-        pm.onended = () => { if (bp && document.getElementById('monitorMediaPreview') === ov) bp.innerHTML = PLAY_SVG; };
+        pm.onended = () => {
+          if (bp && document.getElementById('monitorMediaPreview') === ov) bp.innerHTML = PLAY_SVG;
+          syncCardPreviewHighlight(pKey, 1);
+        };
         const syncPrevTc = () => {
           if (document.getElementById('monitorMediaPreview') !== ov) return;
           const tcNow = document.getElementById('tcNow');
           const tcEnd = document.getElementById('tcEnd');
           if (tcNow) tcNow.textContent = fmtTC(pm.currentTime || 0);
           if (tcEnd && isFinite(pm.duration) && pm.duration > 0) tcEnd.textContent = fmtTC(pm.duration);
+          if (isFinite(pm.duration) && pm.duration > 0) syncCardPreviewHighlight(pKey, pm.currentTime / pm.duration);
         };
         pm.onloadedmetadata = syncPrevTc;
         pm.ontimeupdate = syncPrevTc;
         if (bp) bp.innerHTML = PAUSE_SVG;
+        _prevScrubRaf = requestAnimationFrame(tickScrub);
       }
 
       const badge = document.getElementById('playerPreviewBadge');
@@ -5447,8 +5568,79 @@ Return STRICT JSON ONLY (EditGraph v4):
       const xf = document.getElementById('xfLayer');
       if (xf) xf.innerHTML = '';
     }
-    document.getElementById('btnClosePlayerPreview')?.addEventListener('click', stopMonitorMediaPreview);
-    document.getElementById('tlScroll')?.addEventListener('pointerdown', stopMonitorMediaPreview);
+    document.getElementById('btnClosePlayerPreview')?.addEventListener('click', () => stopMonitorMediaPreview(false));
+    document.getElementById('tlScroll')?.addEventListener('pointerdown', () => stopMonitorMediaPreview(false));
+
+    // Top-Left #assetArea Marquee Drag-Box Multi-Select (Local Import, Reference & Google Drive)
+    (function initAssetAreaMarquee() {
+      const aa = document.getElementById('assetArea');
+      if (!aa) return;
+      aa.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        if (e.target.closest('.m-card, button, input, select, label, .sfx-row, .tfx-card')) return;
+        const cards = [...aa.querySelectorAll('.m-card[data-mid], .m-card[data-rid], .m-card[data-fid]')];
+        if (!cards.length) return;
+        const startX = e.clientX, startY = e.clientY;
+        let dragging = false;
+        let mBox = document.getElementById('assetMarqueeBox');
+        if (!mBox) {
+          mBox = document.createElement('div');
+          mBox.id = 'assetMarqueeBox';
+          mBox.style.cssText = 'position:fixed;border:1px solid #00dae4;background:rgba(0,218,228,0.14);pointer-events:none;z-index:220;border-radius:3px;display:none;';
+          document.body.appendChild(mBox);
+        }
+        const mode = cards[0].dataset.fid ? 'drive' : cards[0].dataset.rid ? 'ref' : 'input';
+        const onMove = (ev) => {
+          if (!dragging && Math.hypot(ev.clientX - startX, ev.clientY - startY) > 6) {
+            dragging = true;
+            mBox.style.display = 'block';
+            if (!ev.ctrlKey && !ev.metaKey) {
+              if (mode === 'drive' && window._activeDriveSel) window._activeDriveSel.selSet.clear();
+              else if (mode === 'ref') state.selectedRefIds = [];
+              else state.selectedMediaIds = [];
+            }
+          }
+          if (!dragging) return;
+          const x1 = Math.min(startX, ev.clientX), y1 = Math.min(startY, ev.clientY);
+          const x2 = Math.max(startX, ev.clientX), y2 = Math.max(startY, ev.clientY);
+          mBox.style.left = `${x1}px`; mBox.style.top = `${y1}px`;
+          mBox.style.width = `${x2 - x1}px`; mBox.style.height = `${y2 - y1}px`;
+
+          cards.forEach((cel) => {
+            const r = cel.getBoundingClientRect();
+            const hit = !(r.right < x1 || r.left > x2 || r.bottom < y1 || r.top > y2);
+            if (mode === 'drive' && window._activeDriveSel) {
+              const id = cel.dataset.fid;
+              if (hit) window._activeDriveSel.selSet.add(id);
+              else if (!ev.ctrlKey && !ev.metaKey) window._activeDriveSel.selSet.delete(id);
+            } else if (mode === 'ref') {
+              const id = cel.dataset.rid;
+              if (hit && !state.selectedRefIds.includes(id)) state.selectedRefIds.push(id);
+              else if (!hit && !ev.ctrlKey && !ev.metaKey) state.selectedRefIds = state.selectedRefIds.filter((x) => x !== id);
+              cel.style.border = state.selectedRefIds.includes(id) ? '2px solid var(--teal)' : '';
+            } else {
+              const id = cel.dataset.mid;
+              if (hit && !state.selectedMediaIds.includes(id)) state.selectedMediaIds.push(id);
+              else if (!hit && !ev.ctrlKey && !ev.metaKey) state.selectedMediaIds = state.selectedMediaIds.filter((x) => x !== id);
+              cel.style.border = state.selectedMediaIds.includes(id) ? '2px solid var(--teal)' : '';
+            }
+          });
+          if (mode === 'drive' && window._activeDriveSel) window._activeDriveSel.syncDriveCardSel();
+        };
+        const onUp = () => {
+          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onUp);
+          mBox.style.display = 'none';
+          if (dragging) {
+            if (mode === 'input' || mode === 'ref') renderLeft();
+            const cnt = mode === 'drive' ? (window._activeDriveSel?.selSet?.size || 0) : mode === 'ref' ? state.selectedRefIds.length : state.selectedMediaIds.length;
+            if (cnt > 1) toast(`Selected ${cnt} items — drag any selected item to timeline`);
+          }
+        };
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+      });
+    })();
     document.getElementById('zSlider').oninput = (e) => { setTimelineZoom(Number(e.target.value)); };
     document.getElementById('btnZOut').onclick = () => { setTimelineZoom(state.pxPerSec - 30); };
     document.getElementById('btnZIn').onclick = () => { setTimelineZoom(state.pxPerSec + 45); };

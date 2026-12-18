@@ -185,7 +185,7 @@
     }
     #previewCanvas {
       max-width: 100%; max-height: 100%; background: #000; border: 1px solid rgba(255,255,255,0.1);
-      box-shadow: 0 12px 36px rgba(0,0,0,0.75); cursor: move; transform-origin: center center; transition: transform 0.05s ease-out;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.75); cursor: move; transform-origin: center center;
     }
     .player-foot {
       height: 38px; border-top: 1px solid var(--border); padding: 0 12px; position: relative;
@@ -269,6 +269,17 @@
       font-size: 13px; font-weight: 700; cursor: grab; z-index: 4; box-shadow: 0 2px 8px rgba(0,0,0,0.6);
     }
     .xf-rot:active { cursor: grabbing; background: var(--teal); }
+    .mon-minimap {
+      position: absolute; right: 12px; bottom: 12px; z-index: 22;
+      background: rgba(88, 92, 102, 0.58); border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 2px; box-shadow: 0 4px 14px rgba(0,0,0,0.65);
+      overflow: hidden; cursor: grab; user-select: none; backdrop-filter: blur(2px);
+    }
+    .mon-minimap:active { cursor: grabbing; }
+    .mon-minimap-vp {
+      position: absolute; background: rgba(38, 166, 174, 0.78);
+      border: 1px solid rgba(0, 218, 228, 0.95); box-sizing: border-box; pointer-events: none;
+    }
     .toggle-switch { width: 30px; height: 16px; border-radius: 99px; background: var(--teal); position: relative; cursor: pointer; border: none; flex-shrink: 0; }
     .toggle-switch::after { content: ''; position: absolute; top: 2px; right: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
     .toggle-switch.off { background: #32323c; }
@@ -826,6 +837,7 @@
         <div class="guide-layer" id="guideLayer"></div>
         <canvas id="previewCanvas" width="720" height="1280" title="Drag selected clip directly on canvas (Scroll to zoom)"></canvas>
         <div class="xf-layer" id="xfLayer"></div>
+        <div class="mon-minimap hidden" id="monMinimap" title="Drag to pan zoomed view"><div class="mon-minimap-vp" id="monMinimapVp"></div></div>
       </div>
       <div id="oscWrap" class="osc-wrap hidden">
         <div class="osc-box"><canvas id="oscParade" width="240" height="96"></canvas></div>
@@ -2214,6 +2226,7 @@
     window.addEventListener('resize', () => {
       if (typeof syncMonitorPreviewRect === 'function') syncMonitorPreviewRect();
       renderTransformOverlay();
+      if (typeof renderMonitorMinimap === 'function') renderMonitorMinimap();
     });
 
     canvas.onmousedown = (e) => {
@@ -4487,11 +4500,99 @@ Return STRICT JSON ONLY (EditGraph v4):
     const rulerY = document.getElementById('rulerY');
     const guideLayer = document.getElementById('guideLayer');
 
-    function setMonitorZoom(nextZ) {
-      state.monitorZoom = Math.max(0.4, Math.min(3.5, Number(nextZ.toFixed(2))));
-      canvas.style.transform = `scale(${state.monitorZoom})`;
+    const monMinimap = document.getElementById('monMinimap');
+    const monMinimapVp = document.getElementById('monMinimapVp');
+    state.monitorPanX = 0;
+    state.monitorPanY = 0;
+
+    function clampMonitorPan(px, py) {
+      if (!playerStage || !canvas || state.monitorZoom <= 1.01) return { x: 0, y: 0 };
+      const stR = playerStage.getBoundingClientRect();
+      const baseW = canvas.offsetWidth * state.monitorZoom;
+      const baseH = canvas.offsetHeight * state.monitorZoom;
+      const vpW = Math.max(40, stR.width - 24);
+      const vpH = Math.max(40, stR.height - 20);
+      const maxX = Math.max(0, (baseW - vpW) / 2 + 60);
+      const maxY = Math.max(0, (baseH - vpH) / 2 + 60);
+      return {
+        x: Math.max(-maxX, Math.min(maxX, Math.round(px))),
+        y: Math.max(-maxY, Math.min(maxY, Math.round(py))),
+      };
+    }
+
+    function renderMonitorMinimap() {
+      if (!monMinimap || !monMinimapVp || !playerStage || !canvas) return;
+      const stR = playerStage.getBoundingClientRect();
+      const cvR = canvas.getBoundingClientRect();
+      if (!cvR.width || !cvR.height) { monMinimap.classList.add('hidden'); return; }
+      const vpLeft = stR.left + 24, vpTop = stR.top + 20, vpRight = stR.right, vpBottom = stR.bottom;
+      const vpW = Math.max(1, vpRight - vpLeft), vpH = Math.max(1, vpBottom - vpTop);
+      const overflows = state.monitorZoom > 1.01 || cvR.width > vpW + 2 || cvR.height > vpH + 2;
+      if (!overflows) { monMinimap.classList.add('hidden'); return; }
+
+      monMinimap.classList.remove('hidden');
+      const ar = (canvas.width || 9) / (canvas.height || 16);
+      const maxDim = 68;
+      const mmW = ar >= 1 ? maxDim : Math.max(26, Math.round(maxDim * ar));
+      const mmH = ar >= 1 ? Math.max(26, Math.round(maxDim / ar)) : maxDim;
+      monMinimap.style.width = `${mmW}px`;
+      monMinimap.style.height = `${mmH}px`;
+
+      const u0 = Math.max(0, Math.min(1, (vpLeft - cvR.left) / cvR.width));
+      const u1 = Math.max(0, Math.min(1, (vpRight - cvR.left) / cvR.width));
+      const v0 = Math.max(0, Math.min(1, (vpTop - cvR.top) / cvR.height));
+      const v1 = Math.max(0, Math.min(1, (vpBottom - cvR.top) / cvR.height));
+
+      monMinimapVp.style.left = `${(u0 * 100).toFixed(2)}%`;
+      monMinimapVp.style.top = `${(v0 * 100).toFixed(2)}%`;
+      monMinimapVp.style.width = `${Math.max(8, (u1 - u0) * 100).toFixed(2)}%`;
+      monMinimapVp.style.height = `${Math.max(8, (v1 - v0) * 100).toFixed(2)}%`;
+    }
+
+    function setMonitorZoom(nextZ, nextPanX = state.monitorPanX, nextPanY = state.monitorPanY) {
+      state.monitorZoom = Math.max(0.4, Math.min(4.0, Number(nextZ.toFixed(2))));
+      const clamped = clampMonitorPan(nextPanX, nextPanY);
+      state.monitorPanX = clamped.x;
+      state.monitorPanY = clamped.y;
+      canvas.style.transform = `translate(${state.monitorPanX}px, ${state.monitorPanY}px) scale(${state.monitorZoom})`;
       document.getElementById('monZoomBadge').textContent = `${Math.round(state.monitorZoom * 100)}%`;
-      requestAnimationFrame(() => { renderMonitorRulers(); renderGuides(); });
+      renderMonitorRulers();
+      renderGuides();
+      if (typeof renderTransformOverlay === 'function') renderTransformOverlay();
+      renderMonitorMinimap();
+    }
+
+    if (monMinimap) {
+      monMinimap.addEventListener('mousedown', (e) => {
+        e.preventDefault(); e.stopPropagation();
+        const panToClient = (ev) => {
+          const r = monMinimap.getBoundingClientRect();
+          const cvR = canvas.getBoundingClientRect();
+          const nu = Math.max(0, Math.min(1, (ev.clientX - r.left) / Math.max(1, r.width)));
+          const nv = Math.max(0, Math.min(1, (ev.clientY - r.top) / Math.max(1, r.height)));
+          setMonitorZoom(state.monitorZoom, (0.5 - nu) * cvR.width, (0.5 - nv) * cvR.height);
+        };
+        panToClient(e);
+        const onMove = (ev) => panToClient(ev);
+        const onUp = () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); };
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+      });
+    }
+
+    if (playerStage) {
+      playerStage.addEventListener('mousedown', (e) => {
+        if (state.monitorZoom <= 1.01) return;
+        const isPanBtn = e.button === 1 || e.altKey || (e.button === 0 && e.target === playerStage);
+        if (!isPanBtn) return;
+        e.preventDefault(); e.stopPropagation();
+        const sx = e.clientX, sy = e.clientY;
+        const ox = state.monitorPanX, oy = state.monitorPanY;
+        const onMove = (ev) => setMonitorZoom(state.monitorZoom, ox + (ev.clientX - sx), oy + (ev.clientY - sy));
+        const onUp = () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); };
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+      });
     }
 
     function renderMonitorRulers() {
@@ -4709,6 +4810,12 @@ Return STRICT JSON ONLY (EditGraph v4):
     document.getElementById('btnFullRes').onclick = (e) => { e.currentTarget.classList.toggle('active'); toast(e.currentTarget.classList.contains('active') ? 'Preview: Full Quality' : 'Preview: Performance'); };
     playerStage.addEventListener('wheel', (e) => {
       e.preventDefault();
+      if (state.monitorZoom > 1.01 && (e.shiftKey || (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 2))) {
+        const dx = e.shiftKey && !e.deltaX ? -e.deltaY : -e.deltaX;
+        const dy = e.shiftKey ? 0 : -e.deltaY;
+        setMonitorZoom(state.monitorZoom, state.monitorPanX + dx, state.monitorPanY + dy);
+        return;
+      }
       setMonitorZoom(state.monitorZoom * (e.deltaY < 0 ? 1.1 : 0.9));
     }, { passive: false });
 

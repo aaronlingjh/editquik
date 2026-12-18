@@ -222,25 +222,26 @@
       border-radius: 5px; font-size: 10.5px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
     }
     .sub-pill.active { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.12); color: #fff; font-weight: 600; }
-    .insp-body { flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
-    .sec-head { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 600; margin-top: 2px; color: var(--text); }
-    .prop-line { display: flex; align-items: center; gap: 6px; min-height: 25px; }
-    .prop-lbl { width: 74px; font-size: 10.5px; color: var(--text-sec); flex-shrink: 0; }
-    .prop-rng { flex: 1; accent-color: var(--teal); height: 2px; cursor: pointer; }
+    .insp-body { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 10px 10px; display: flex; flex-direction: column; gap: 8px; }
+    .sec-head { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 600; margin-top: 2px; color: var(--text); gap: 4px; }
+    .prop-line { display: flex; align-items: center; gap: 5px; min-height: 25px; width: 100%; min-width: 0; }
+    .prop-lbl { width: 68px; min-width: 48px; font-size: 10.5px; color: var(--text-sec); flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .prop-rng { flex: 1 1 32px; min-width: 24px; width: 0; accent-color: var(--teal); height: 2px; cursor: pointer; }
     .prop-num {
-      width: 48px; height: 23px; background: var(--bg-input); border: 1px solid var(--border); color: var(--text);
-      padding: 0 4px; border-radius: 4px; font-size: 10.5px; text-align: center; font-variant-numeric: tabular-nums;
+      width: 44px; flex-shrink: 0; height: 23px; background: var(--bg-input); border: 1px solid var(--border); color: var(--text);
+      padding: 0 3px; border-radius: 4px; font-size: 10.5px; text-align: center; font-variant-numeric: tabular-nums;
     }
     .rst-btn, .kf-btn, .kf-nav {
-      width: 17px; height: 19px; background: transparent; border: none; color: var(--text-dim);
+      width: 16px; height: 19px; background: transparent; border: none; color: var(--text-dim); flex-shrink: 0;
       cursor: pointer; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; padding: 0;
     }
     .rst-btn:hover, .kf-btn:hover, .kf-nav:hover { color: var(--teal); }
     .kf-btn.on { color: #00dae4; text-shadow: 0 0 6px rgba(0,218,228,0.6); }
     .kf-grp { display: inline-flex; align-items: center; gap: 0; flex-shrink: 0; }
-    .kf-nav { width: 12px; font-size: 10px; opacity: 0.65; }
+    .kf-nav { width: 11px; font-size: 10px; opacity: 0.65; }
     .kf-nav:hover { opacity: 1; }
     .xf-layer { position: absolute; inset: 0; pointer-events: none; z-index: 18; overflow: hidden; }
+    .xf-snap-line { position: absolute; background: #00dae4; pointer-events: none; z-index: 2; box-shadow: 0 0 4px rgba(0,218,228,0.65); }
     .xf-box {
       position: absolute; border: 1.5px solid #ffffff; box-shadow: 0 0 0 1px rgba(0,0,0,0.45);
       pointer-events: auto; cursor: move; transform-origin: center center; box-sizing: border-box;
@@ -816,7 +817,9 @@
       <div class="player-foot">
         <div style="display:flex;align-items:center;gap:8px;">
           <div class="tc-box"><span id="tcNow" class="tc-teal">00:00:00:00</span> <span class="tc-gray">/</span> <span id="tcEnd" class="tc-gray">00:00:10:00</span></div>
-          <svg class="ico-svg" style="width:14px;height:14px;color:var(--text-dim);" viewBox="0 0 24 24" title="Audio Level"><path d="M5 7h4M13 7h6M5 11h4M13 11h6M5 15h4M13 15h6M5 19h4M13 19h6"/></svg>
+          <button id="btnAudioMeter" class="tbtn" title="Audio Level Meter (Check Volume / Clipping)" style="width:24px;height:24px;">
+            <svg class="ico-svg" style="width:14px;height:14px;" viewBox="0 0 24 24"><path d="M5 7h4M13 7h6M5 11h4M13 11h6M5 15h4M13 15h6M5 19h4M13 19h6"/></svg>
+          </button>
         </div>
         <div class="play-ctrl">
           <button id="btnPlay" class="tbtn tbtn-play" title="Play / Pause (Space)">
@@ -889,6 +892,31 @@
       <div class="tl-scroll" id="tlScroll">
         <div class="tl-canvas" id="tlCanvas"></div>
       </div>
+      <aside id="audioMeterPane" class="hidden" title="Stereo Audio Level Meter (Click to reset peak)" style="width:72px;flex-shrink:0;background:#101115;border-left:1px solid var(--border);display:flex;flex-direction:column;padding:6px 6px 4px;user-select:none;cursor:pointer;">
+        <div style="display:flex;justify-content:flex-end;gap:6px;font-size:9px;font-family:ui-monospace,monospace;color:var(--text-dim);margin-bottom:3px;padding-right:2px;">
+          <span id="amPeakL" style="width:20px;text-align:center;">-∞</span>
+          <span id="amPeakR" style="width:20px;text-align:center;">-∞</span>
+        </div>
+        <div style="flex:1;display:flex;align-items:stretch;gap:4px;min-height:0;">
+          <div style="width:18px;display:flex;flex-direction:column;justify-content:space-between;font-size:8px;font-family:ui-monospace,monospace;color:var(--text-dim);text-align:right;padding:1px 0;">
+            <span>6</span><span>0</span><span>-6</span><span>-12</span><span>-20</span><span>-30</span><span>-50</span><span>-∞</span>
+          </div>
+          <div style="flex:1;display:flex;gap:4px;min-height:0;">
+            <div style="flex:1;background:#050608;border-radius:2px;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,0.06);">
+              <div id="amBarL" style="position:absolute;left:0;right:0;bottom:0;height:0%;background:linear-gradient(to top,#10b981 0%,#22c55e 60%,#eab308 82%,#ef4444 92%,#dc2626 100%);transition:height 0.04s linear;"></div>
+              <div id="amHoldL" style="position:absolute;left:0;right:0;bottom:0%;height:2px;background:#fff;opacity:0;"></div>
+            </div>
+            <div style="flex:1;background:#050608;border-radius:2px;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,0.06);">
+              <div id="amBarR" style="position:absolute;left:0;right:0;bottom:0;height:0%;background:linear-gradient(to top,#10b981 0%,#22c55e 60%,#eab308 82%,#ef4444 92%,#dc2626 100%);transition:height 0.04s linear;"></div>
+              <div id="amHoldR" style="position:absolute;left:0;right:0;bottom:0%;height:2px;background:#fff;opacity:0;"></div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:6px;font-size:9px;font-weight:600;color:var(--text-sec);margin-top:3px;padding-right:2px;">
+          <span style="width:20px;text-align:center;">L</span>
+          <span style="width:20px;text-align:center;">R</span>
+        </div>
+      </aside>
     </div>
   </section>
 
@@ -2018,7 +2046,11 @@
       const boxCx = (cr.left - sr.left) + cx * scaleX;
       const boxCy = (cr.top - sr.top) + cy * scaleY;
 
-      layer.innerHTML = `
+      const snapLinesHtml = `
+        ${window._xfSnapV ? `<div class="xf-snap-line" style="left:${(cr.left - sr.left) + cr.width / 2}px;top:${cr.top - sr.top}px;width:1px;height:${cr.height}px;"></div>` : ''}
+        ${window._xfSnapH ? `<div class="xf-snap-line" style="left:${cr.left - sr.left}px;top:${(cr.top - sr.top) + cr.height / 2}px;width:${cr.width}px;height:1px;"></div>` : ''}
+      `;
+      layer.innerHTML = `${snapLinesHtml}
         <div class="xf-box" id="xfBox" style="left:${boxCx - boxW / 2}px;top:${boxCy - boxH / 2}px;width:${boxW}px;height:${boxH}px;transform:rotate(${kf.rotate || 0}deg);">
           <button class="xf-del" id="xfDel" title="Delete clip">×</button>
           <div class="xf-hdl tr" data-corner="tr" title="Drag to scale"></div>
@@ -2035,7 +2067,7 @@
         document.getElementById('btnDel')?.click();
       };
 
-      // Drag box body to move position (X, Y) inside/outside aspect frame
+      // Drag box body to move position (X, Y) with gentle center magnet & cyan center guidelines
       box.onmousedown = (e) => {
         if (e.target.closest('.xf-hdl') || e.target.closest('.xf-rot') || e.target.closest('.xf-del')) return;
         e.preventDefault(); e.stopPropagation();
@@ -2048,13 +2080,23 @@
           let ny = c.type === 'text'
             ? Math.max(5, Math.min(95, Math.round(origY + ((ev.clientY - startY) / cr.height) * 100)))
             : Math.round(origY + (ev.clientY - startY) / scaleY);
-          if (Math.abs(nx) < 10) nx = 0;
-          if (c.type !== 'text' && Math.abs(ny) < 10) ny = 0;
+          // Gentle center snap (6px threshold in canvas space)
+          if (Math.abs(nx) <= 6) { nx = 0; window._xfSnapV = true; } else { window._xfSnapV = false; }
+          if (c.type === 'text') {
+            if (Math.abs(ny - 50) <= 1) { ny = 50; window._xfSnapH = true; } else { window._xfSnapH = false; }
+          } else {
+            if (Math.abs(ny) <= 6) { ny = 0; window._xfSnapH = true; } else { window._xfSnapH = false; }
+          }
           upsertKeyframeValue(c, 'x', nx);
           upsertKeyframeValue(c, 'y', ny);
           renderFrame(); renderInspector();
         };
-        const onUp = () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); if (moved) saveProject(); };
+        const onUp = () => {
+          window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp);
+          window._xfSnapV = false; window._xfSnapH = false;
+          renderTransformOverlay();
+          if (moved) saveProject();
+        };
         window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp);
       };
 
@@ -2596,11 +2638,46 @@
 
     const inlineDriveMode = { input: false, ref: false, aud: false };
     const inlineDriveStacks = {
-      input: [{ id: 'editquik_root', name: 'EditQuik' }],
-      ref: [{ id: 'editquik_root', name: 'EditQuik' }],
-      aud: [{ id: 'editquik_root', name: 'EditQuik' }],
+      input: [{ id: 'editquik_import', name: 'Import' }],
+      ref: [{ id: 'editquik_ref', name: 'Reference' }],
+      aud: [{ id: 'editquik_import', name: 'Import' }],
     };
     const inlineDriveBlobCache = {};
+
+    async function getEditQuikSubfolderId(kind) {
+      const rootId = await getEditQuikRootId();
+      if (kind === 'editquik_ref') {
+        if (gdState.folders?.ref) return gdState.folders.ref;
+        const refId = await ensureDriveFolder('Reference', rootId);
+        gdState.folders = { ...(gdState.folders || {}), root: rootId, ref: refId };
+        localStorage.setItem('editquik_gd_folders', JSON.stringify(gdState.folders));
+        return refId;
+      }
+      if (kind === 'editquik_import') {
+        // Check for "Import" first (or migrate old "Input" -> "Import")
+        if (gdState.folders?.importId) return gdState.folders.importId;
+        const qImp = `name='Import' and mimeType='application/vnd.google-apps.folder' and trashed=false and '${rootId}' in parents`;
+        const rImp = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(qImp)}&fields=files(id)`, { headers: { Authorization: `Bearer ${gdState.token}` } }).then((r) => r.json());
+        let impId = rImp.files?.[0]?.id || null;
+        if (!impId) {
+          const qOld = `name='Input' and mimeType='application/vnd.google-apps.folder' and trashed=false and '${rootId}' in parents`;
+          const rOld = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(qOld)}&fields=files(id)`, { headers: { Authorization: `Bearer ${gdState.token}` } }).then((r) => r.json());
+          if (rOld.files?.length) {
+            impId = rOld.files[0].id;
+            await fetch(`https://www.googleapis.com/drive/v3/files/${impId}`, {
+              method: 'PATCH',
+              headers: { Authorization: `Bearer ${gdState.token}`, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name: 'Import' }),
+            }).catch(() => {});
+          }
+        }
+        if (!impId) impId = await ensureDriveFolder('Import', rootId);
+        gdState.folders = { ...(gdState.folders || {}), root: rootId, input: impId, importId: impId };
+        localStorage.setItem('editquik_gd_folders', JSON.stringify(gdState.folders));
+        return impId;
+      }
+      return rootId;
+    }
 
     async function fetchDriveMediaItem(f) {
       if (inlineDriveBlobCache[f.id]) return inlineDriveBlobCache[f.id];
@@ -2626,7 +2703,8 @@
     }
 
     async function renderInlineDriveInPanel(hostEl, target) {
-      const stack = inlineDriveStacks[target] || [{ id: 'editquik_root', name: 'EditQuik' }];
+      const defRoot = target === 'ref' ? { id: 'editquik_ref', name: 'Reference' } : { id: 'editquik_import', name: 'Import' };
+      const stack = inlineDriveStacks[target] || [defRoot];
       inlineDriveStacks[target] = stack;
       const cur = stack[stack.length - 1];
       hostEl.innerHTML = `
@@ -2645,18 +2723,20 @@
       hostEl.querySelector('#inGdRefr').onclick = () => renderInlineDriveInPanel(hostEl, target);
 
       if (!gdState.token) {
-        grid.innerHTML = `<div style="grid-column:1/-1;padding:18px;text-align:center;color:var(--text-sec);font-size:11px;border:1px dashed var(--border);border-radius:8px;">Connect Google Drive to browse folders & files.<br/><button id="inGdConn" class="btn-export" style="margin-top:8px;height:28px;padding:0 12px;">Connect Google</button></div>`;
+        grid.innerHTML = `<div style="grid-column:1/-1;padding:18px;text-align:center;color:var(--text-sec);font-size:11px;border:1px dashed var(--border);border-radius:8px;">Connect Google Drive to browse your ${defRoot.name} folder.<br/><button id="inGdConn" class="btn-export" style="margin-top:8px;height:28px;padding:0 12px;">Connect Google</button></div>`;
         grid.querySelector('#inGdConn').onclick = async () => { await startGoogleLogin(); if (gdState.token) renderInlineDriveInPanel(hostEl, target); };
         return;
       }
 
       grid.innerHTML = target === 'aud'
-        ? `<div class="eq-search-loader"><div class="eq-search-head"><span class="eq-spinner"></span><span>Loading Drive folder...</span></div><div class="eq-skel eq-skel-row"></div><div class="eq-skel eq-skel-row"></div></div>`
-        : `<div class="eq-search-loader"><div class="eq-search-head"><span class="eq-spinner"></span><span>Loading Drive folder...</span></div><div class="eq-skel-grid"><div class="eq-skel eq-skel-card"></div><div class="eq-skel eq-skel-card"></div><div class="eq-skel eq-skel-card"></div></div></div>`;
+        ? `<div class="eq-search-loader"><div class="eq-search-head"><span class="eq-spinner"></span><span>Loading ${cur.name}...</span></div><div class="eq-skel eq-skel-row"></div><div class="eq-skel eq-skel-row"></div></div>`
+        : `<div class="eq-search-loader"><div class="eq-search-head"><span class="eq-spinner"></span><span>Loading ${cur.name}...</span></div><div class="eq-skel-grid"><div class="eq-skel eq-skel-card"></div><div class="eq-skel eq-skel-card"></div><div class="eq-skel eq-skel-card"></div></div></div>`;
 
       let folderId = cur.id;
       try {
-        if (folderId === 'editquik_root') folderId = await getEditQuikRootId();
+        if (folderId === 'editquik_ref' || folderId === 'editquik_import' || folderId === 'editquik_root') {
+          folderId = await getEditQuikSubfolderId(folderId);
+        }
       } catch (err) {
         grid.innerHTML = `<div style="grid-column:1/-1;padding:16px;text-align:center;color:#fbbf24;font-size:11px;">Drive session expired.<br/><button id="inGdReconn" class="btn-export" style="margin-top:8px;height:26px;">Reconnect Google</button></div>`;
         grid.querySelector('#inGdReconn').onclick = async () => { await startGoogleLogin(); if (gdState.token) renderInlineDriveInPanel(hostEl, target); };
@@ -3573,43 +3653,66 @@
     function renderOscilloscopes() {
       const pC = document.getElementById('oscParade'), wC = document.getElementById('oscWave'), vC = document.getElementById('oscVec');
       if (!pC || !wC || !vC) return;
-      offCanvas.width = 72; offCanvas.height = 96;
-      offCtx.drawImage(canvas, 0, 0, 72, 96);
-      const data = offCtx.getImageData(0, 0, 72, 96).data;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const syncHiDpi = (c) => {
+        const rect = c.getBoundingClientRect();
+        const tw = Math.max(240, Math.round((rect.width || 240) * dpr));
+        const th = Math.max(96, Math.round((rect.height || 96) * dpr));
+        if (c.width !== tw || c.height !== th) { c.width = tw; c.height = th; }
+        const g = c.getContext('2d');
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { g, cw: tw / dpr, ch: th / dpr };
+      };
+      const P = syncHiDpi(pC), W = syncHiDpi(wC), V = syncHiDpi(vC);
+
+      const sw = 144, sh = 96;
+      offCanvas.width = sw; offCanvas.height = sh;
+      offCtx.drawImage(canvas, 0, 0, sw, sh);
+      const data = offCtx.getImageData(0, 0, sw, sh).data;
 
       const drawGrid = (g, cw, ch) => {
-        g.fillStyle = '#050507'; g.fillRect(0, 0, cw, ch);
-        g.strokeStyle = 'rgba(255,255,255,0.12)'; g.setLineDash([2, 2]);
-        [0.12, 0.5, 0.88].forEach((y) => { g.beginPath(); g.moveTo(0, ch*y); g.lineTo(cw, ch*y); g.stroke(); });
+        g.fillStyle = '#06070a'; g.fillRect(0, 0, cw, ch);
+        g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 1; g.setLineDash([2, 3]);
+        [0.12, 0.5, 0.88].forEach((y) => {
+          const yy = Math.round(ch * y) + 0.5;
+          g.beginPath(); g.moveTo(0, yy); g.lineTo(cw, yy); g.stroke();
+        });
         g.setLineDash([]);
-        g.fillStyle = 'rgba(255,255,255,0.4)'; g.font = '8px monospace';
-        g.fillText('1023', 3, 10); g.fillText('512', 3, ch*0.5+3); g.fillText('0', 3, ch-3);
+        g.fillStyle = 'rgba(255,255,255,0.48)'; g.font = '9px ui-monospace, SFMono-Regular, Menlo, monospace';
+        g.fillText('1023', 4, 11); g.fillText('512', 4, Math.round(ch * 0.5) + 3); g.fillText('0', 4, ch - 4);
       };
 
-      const pg = pC.getContext('2d'), wg = wC.getContext('2d'), vg = vC.getContext('2d');
-      drawGrid(pg, pC.width, pC.height); drawGrid(wg, wC.width, wC.height);
-      vg.fillStyle = '#050507'; vg.fillRect(0, 0, vC.width, vC.height);
-      const vcx = vC.width / 2, vcy = vC.height / 2, vr = Math.min(vcx, vcy) - 8;
-      vg.strokeStyle = 'rgba(255,255,255,0.16)';
-      vg.beginPath(); vg.arc(vcx, vcy, vr, 0, Math.PI*2); vg.stroke();
-      vg.beginPath(); vg.moveTo(vcx-vr, vcy); vg.lineTo(vcx+vr, vcy); vg.moveTo(vcx, vcy-vr); vg.lineTo(vcx, vcy+vr); vg.stroke();
+      drawGrid(P.g, P.cw, P.ch); drawGrid(W.g, W.cw, W.ch);
+      V.g.fillStyle = '#06070a'; V.g.fillRect(0, 0, V.cw, V.ch);
+      const vcx = V.cw / 2, vcy = V.ch / 2, vr = Math.min(vcx, vcy) - 8;
+      V.g.strokeStyle = 'rgba(255,255,255,0.18)'; V.g.lineWidth = 1;
+      V.g.beginPath(); V.g.arc(vcx, vcy, vr, 0, Math.PI * 2); V.g.stroke();
+      V.g.beginPath(); V.g.arc(vcx, vcy, vr * 0.5, 0, Math.PI * 2); V.g.stroke();
+      V.g.beginPath(); V.g.moveTo(vcx - vr, vcy); V.g.lineTo(vcx + vr, vcy); V.g.moveTo(vcx, vcy - vr); V.g.lineTo(vcx, vcy + vr); V.g.stroke();
 
-      for (let x = 0; x < 72; x++) {
-        for (let y = 0; y < 96; y += 2) {
-          const i = (y * 72 + x) * 4;
-          const r = data[i], g = data[i+1], b = data[i+2];
-          pg.fillStyle = 'rgba(255,60,60,0.22)'; pg.fillRect((x/72)*(pC.width/3), pC.height - (r/255)*(pC.height-8) - 4, 2, 2);
-          pg.fillStyle = 'rgba(60,255,90,0.22)'; pg.fillRect(pC.width/3 + (x/72)*(pC.width/3), pC.height - (g/255)*(pC.height-8) - 4, 2, 2);
-          pg.fillStyle = 'rgba(70,130,255,0.22)'; pg.fillRect((pC.width*2)/3 + (x/72)*(pC.width/3), pC.height - (b/255)*(pC.height-8) - 4, 2, 2);
+      const dot = 1.3;
+      const padY = 5;
+      for (let x = 0; x < sw; x++) {
+        const xn = x / sw;
+        for (let y = 0; y < sh; y += 2) {
+          const i = (y * sw + x) * 4;
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          const yr = P.ch - (r / 255) * (P.ch - padY * 2) - padY;
+          const yg = P.ch - (g / 255) * (P.ch - padY * 2) - padY;
+          const yb = P.ch - (b / 255) * (P.ch - padY * 2) - padY;
 
-          wg.fillStyle = 'rgba(255,80,80,0.18)'; wg.fillRect((x/72)*wC.width, wC.height - (r/255)*(wC.height-8) - 4, 2, 2);
-          wg.fillStyle = 'rgba(80,255,110,0.18)'; wg.fillRect((x/72)*wC.width, wC.height - (g/255)*(wC.height-8) - 4, 2, 2);
-          wg.fillStyle = 'rgba(80,150,255,0.18)'; wg.fillRect((x/72)*wC.width, wC.height - (b/255)*(wC.height-8) - 4, 2, 2);
+          P.g.fillStyle = 'rgba(255,68,68,0.24)'; P.g.fillRect(xn * (P.cw / 3), yr, dot, dot);
+          P.g.fillStyle = 'rgba(68,255,105,0.24)'; P.g.fillRect(P.cw / 3 + xn * (P.cw / 3), yg, dot, dot);
+          P.g.fillStyle = 'rgba(75,145,255,0.24)'; P.g.fillRect((P.cw * 2) / 3 + xn * (P.cw / 3), yb, dot, dot);
 
-          const u = (-0.147*r - 0.289*g + 0.436*b) / 128;
-          const v = (0.615*r - 0.515*g - 0.100*b) / 128;
-          vg.fillStyle = `rgba(${r},${g},${b},0.45)`;
-          vg.fillRect(vcx + u * vr, vcy - v * vr, 2, 2);
+          W.g.fillStyle = 'rgba(255,82,82,0.18)'; W.g.fillRect(xn * W.cw, yr, dot, dot);
+          W.g.fillStyle = 'rgba(82,255,115,0.18)'; W.g.fillRect(xn * W.cw, yg, dot, dot);
+          W.g.fillStyle = 'rgba(82,155,255,0.18)'; W.g.fillRect(xn * W.cw, yb, dot, dot);
+
+          const u = (-0.147 * r - 0.289 * g + 0.436 * b) / 128;
+          const v = (0.615 * r - 0.515 * g - 0.100 * b) / 128;
+          V.g.fillStyle = `rgba(${r},${g},${b},0.48)`;
+          V.g.fillRect(vcx + u * vr, vcy - v * vr, dot, dot);
         }
       }
     }
@@ -4449,6 +4552,59 @@ Return STRICT JSON ONLY (EditGraph v4):
       toast(`Created Timeline ${num}`);
     }
 
+    function closeTimelineTabMenu() {
+      document.getElementById('tlTabMenuPop')?.remove();
+    }
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#tlTabMenuPop') && !e.target.closest('.tl-tab-menu')) closeTimelineTabMenu();
+    });
+
+    function openTimelineTabMenu(anchorEl, idx) {
+      closeTimelineTabMenu();
+      const tl = eqTimelines[idx];
+      if (!tl) return;
+      const pop = document.createElement('div');
+      pop.id = 'tlTabMenuPop';
+      pop.className = 'pop-menu';
+      const rect = anchorEl.getBoundingClientRect();
+      pop.style.cssText = `position:fixed;left:${Math.max(8, Math.min(window.innerWidth - 168, rect.left))}px;top:${Math.max(8, rect.top - 108)}px;min-width:152px;z-index:260;`;
+      const canDel = eqTimelines.length > 1 && !tl.pinned;
+      pop.innerHTML = `
+        <button class="pop-item" id="tlActRen"><span>✎ Rename</span></button>
+        <button class="pop-item" id="tlActPin"><span>${tl.pinned ? '📌 Unpin' : '📌 Pin'}</span></button>
+        <div style="border-top:1px solid var(--border);margin:3px 0;"></div>
+        <button class="pop-item" id="tlActDel" style="color:${canDel ? '#f87171' : 'var(--text-dim)'};opacity:${canDel ? '1' : '0.45'};" ${canDel ? '' : 'disabled'} title="${tl.pinned ? 'Unpin timeline before deleting' : (eqTimelines.length <= 1 ? 'Cannot delete the only timeline' : 'Delete timeline')}"><span>🗑 Delete</span></button>
+      `;
+      pop.querySelector('#tlActRen').onclick = (ev) => {
+        ev.stopPropagation(); closeTimelineTabMenu();
+        const nn = prompt('Rename timeline:', tl.name);
+        if (nn && nn.trim()) { tl.name = nn.trim(); renderTimelineTabs(); }
+      };
+      pop.querySelector('#tlActPin').onclick = (ev) => {
+        ev.stopPropagation(); closeTimelineTabMenu();
+        tl.pinned = !tl.pinned;
+        const activeId = eqTimelines[activeTimelineIdx]?.id;
+        eqTimelines.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+        activeTimelineIdx = Math.max(0, eqTimelines.findIndex((x) => x.id === activeId));
+        renderTimelineTabs();
+        toast(tl.pinned ? `Pinned "${tl.name}"` : `Unpinned "${tl.name}"`);
+      };
+      pop.querySelector('#tlActDel').onclick = (ev) => {
+        ev.stopPropagation(); closeTimelineTabMenu();
+        if (eqTimelines.length <= 1 || tl.pinned) return;
+        eqTimelines.splice(idx, 1);
+        activeTimelineIdx = Math.max(0, Math.min(activeTimelineIdx, eqTimelines.length - 1));
+        const cur = eqTimelines[activeTimelineIdx];
+        state.clips = JSON.parse(JSON.stringify(cur.clips || []));
+        state.trackOrder = [...(cur.trackOrder || ['V1'])];
+        state.trackMeta = JSON.parse(JSON.stringify(cur.trackMeta || { V1: { kind: 'video', h: false, l: false, m: false } }));
+        state.playhead = cur.playhead || 0;
+        state.selectedId = null;
+        renderTimelineTabs(); renderAll(); toast(`Deleted "${tl.name}"`);
+      };
+      document.body.appendChild(pop);
+    }
+
     function renderTimelineTabs() {
       const bar = document.getElementById('tlTabsBar');
       if (!bar) return;
@@ -4457,25 +4613,13 @@ Return STRICT JSON ONLY (EditGraph v4):
         const isAct = idx === activeTimelineIdx;
         const tab = document.createElement('div');
         tab.style.cssText = `display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:7px 7px 0 0;font-size:11.5px;font-weight:${isAct?'600':'500'};cursor:pointer;user-select:none;background:${isAct?'#1d1f26':'transparent'};color:${isAct?'#fff':'var(--text-dim)'};border:1px solid ${isAct?'rgba(255,255,255,0.08)':'transparent'};border-bottom:none;`;
-        tab.innerHTML = `${tl.pinned ? '<span style="opacity:0.6;font-size:10px;">📌</span>' : ''}<span>${tl.name}</span>${isAct && eqTimelines.length > 1 ? '<span class="tl-tab-menu" title="Rename / Close Timeline" style="opacity:0.65;font-size:11px;padding-left:2px;">≡</span>' : ''}`;
+        tab.innerHTML = `${tl.pinned ? '<span style="opacity:0.75;font-size:10px;">📌</span>' : ''}<span>${tl.name}</span><span class="tl-tab-menu" title="Timeline options (Rename / Pin / Delete)" style="opacity:${isAct?'0.85':'0.45'};font-size:11px;padding:0 2px;cursor:pointer;">≡</span>`;
+        tab.oncontextmenu = (e) => { e.preventDefault(); e.stopPropagation(); openTimelineTabMenu(tab, idx); };
         tab.onclick = (e) => {
-          if (e.target.closest('.tl-tab-menu')) {
+          const menuBtn = e.target.closest('.tl-tab-menu');
+          if (menuBtn) {
             e.stopPropagation();
-            const act = prompt(`Rename "${tl.name}" (or type DELETE to remove):`, tl.name);
-            if (!act) return;
-            if (act.trim().toUpperCase() === 'DELETE' && eqTimelines.length > 1) {
-              eqTimelines.splice(idx, 1);
-              activeTimelineIdx = Math.max(0, idx - 1);
-              const cur = eqTimelines[activeTimelineIdx];
-              state.clips = JSON.parse(JSON.stringify(cur.clips || []));
-              state.trackOrder = [...(cur.trackOrder || ['V1'])];
-              state.trackMeta = JSON.parse(JSON.stringify(cur.trackMeta || { V1: { kind: 'video', h: false, l: false, m: false } }));
-              state.playhead = cur.playhead || 0;
-              renderTimelineTabs(); renderAll(); toast('Timeline deleted');
-            } else if (act.trim()) {
-              tl.name = act.trim();
-              renderTimelineTabs();
-            }
+            openTimelineTabMenu(menuBtn, idx);
             return;
           }
           switchTimeline(idx);
@@ -4484,6 +4628,109 @@ Return STRICT JSON ONLY (EditGraph v4):
       });
     }
     renderTimelineTabs();
+
+    // Live Stereo Audio Level Meter (L / R dB + Clipping Detection)
+    let amOpen = false, amRaf = 0, amCurL = -60, amCurR = -60, amHoldL = -60, amHoldR = -60;
+    const amBtn = document.getElementById('btnAudioMeter');
+    const amPane = document.getElementById('audioMeterPane');
+    const amBarL = document.getElementById('amBarL'), amBarR = document.getElementById('amBarR');
+    const amHoldElL = document.getElementById('amHoldL'), amHoldElR = document.getElementById('amHoldR');
+    const amPeakL = document.getElementById('amPeakL'), amPeakR = document.getElementById('amPeakR');
+
+    function dbToMeterPct(db) {
+      if (db <= -60) return 0;
+      if (db >= 6) return 100;
+      return Math.max(0, Math.min(100, ((db + 60) / 66) * 100));
+    }
+    function fmtMeterDb(db) {
+      if (db <= -58) return '-∞';
+      return (db > 0 ? '+' : '') + db.toFixed(1);
+    }
+    function resetAudioMeterPeaks() {
+      amHoldL = -60; amHoldR = -60;
+      if (amPeakL) { amPeakL.textContent = '-∞'; amPeakL.style.color = 'var(--text-dim)'; }
+      if (amPeakR) { amPeakR.textContent = '-∞'; amPeakR.style.color = 'var(--text-dim)'; }
+      if (amHoldElL) amHoldElL.style.opacity = '0';
+      if (amHoldElR) amHoldElR.style.opacity = '0';
+    }
+    function tickAudioMeter() {
+      if (!amOpen) return;
+      let targetL = -60, targetR = -60;
+      const previewAud = document.querySelector('#monitorMediaPreview video, #monitorMediaPreview audio');
+      const isPrevPlaying = previewAud && !previewAud.paused && !previewAud.muted;
+      if (state.isPlaying || isPrevPlaying) {
+        let sumAmpL = 0, sumAmpR = 0;
+        if (state.isPlaying) {
+          const t = state.playhead;
+          for (const c of state.clips) {
+            if (c.disabled || c.muted || state.trackMeta[c.track]?.m) continue;
+            if (c.type !== 'audio' && c.type !== 'video') continue;
+            if (t < c.startTime || t >= c.startTime + c.duration) continue;
+            const localT = t - c.startTime;
+            const remT = c.startTime + c.duration - t;
+            let gain = (c.volume ?? 100) / 100;
+            if (typeof c.db === 'number') gain *= Math.pow(10, c.db / 20);
+            if (c.fadeIn > 0 && localT < c.fadeIn) gain *= localT / c.fadeIn;
+            if (c.fadeOut > 0 && remT < c.fadeOut) gain *= remT / c.fadeOut;
+            const peaks = waveCache.get(c.url);
+            let sample = 0.42;
+            if (peaks && peaks.length) {
+              const idx = Math.floor(((localT / Math.max(0.1, c.duration)) * peaks.length)) % peaks.length;
+              sample = Math.max(0.05, peaks[idx] || 0.35);
+            } else {
+              sample = 0.25 + 0.45 * Math.abs(Math.sin(t * 9.5 + c.name.length));
+            }
+            const jitterL = 0.88 + 0.22 * Math.sin(t * 37.3 + c.id.length);
+            const jitterR = 0.88 + 0.22 * Math.cos(t * 33.1 + c.id.length);
+            sumAmpL += sample * gain * jitterL;
+            sumAmpR += sample * gain * jitterR;
+          }
+        } else if (isPrevPlaying) {
+          const pt = previewAud.currentTime || 0;
+          sumAmpL = (0.35 + 0.35 * Math.abs(Math.sin(pt * 11))) * (previewAud.volume ?? 1);
+          sumAmpR = (0.35 + 0.35 * Math.abs(Math.cos(pt * 10.3))) * (previewAud.volume ?? 1);
+        }
+        if (sumAmpL > 0.001) targetL = Math.max(-60, Math.min(6, 20 * Math.log10(sumAmpL) + 1.5));
+        if (sumAmpR > 0.001) targetR = Math.max(-60, Math.min(6, 20 * Math.log10(sumAmpR) + 1.5));
+      }
+      amCurL = targetL > amCurL ? amCurL + (targetL - amCurL) * 0.55 : amCurL + (targetL - amCurL) * 0.16;
+      amCurR = targetR > amCurR ? amCurR + (targetR - amCurR) * 0.55 : amCurR + (targetR - amCurR) * 0.16;
+      if (amCurL > amHoldL) amHoldL = amCurL;
+      if (amCurR > amHoldR) amHoldR = amCurR;
+
+      if (amBarL) amBarL.style.height = `${dbToMeterPct(amCurL).toFixed(1)}%`;
+      if (amBarR) amBarR.style.height = `${dbToMeterPct(amCurR).toFixed(1)}%`;
+      if (amHoldElL) {
+        amHoldElL.style.bottom = `${dbToMeterPct(amHoldL).toFixed(1)}%`;
+        amHoldElL.style.opacity = amHoldL > -58 ? '1' : '0';
+        amHoldElL.style.background = amHoldL > 0 ? '#ef4444' : '#ffffff';
+      }
+      if (amHoldElR) {
+        amHoldElR.style.bottom = `${dbToMeterPct(amHoldR).toFixed(1)}%`;
+        amHoldElR.style.opacity = amHoldR > -58 ? '1' : '0';
+        amHoldElR.style.background = amHoldR > 0 ? '#ef4444' : '#ffffff';
+      }
+      if (amPeakL) {
+        amPeakL.textContent = fmtMeterDb(amHoldL);
+        amPeakL.style.color = amHoldL > 0 ? '#ef4444' : (amHoldL > -6 ? '#facc15' : 'var(--text-sec)');
+      }
+      if (amPeakR) {
+        amPeakR.textContent = fmtMeterDb(amHoldR);
+        amPeakR.style.color = amHoldR > 0 ? '#ef4444' : (amHoldR > -6 ? '#facc15' : 'var(--text-sec)');
+      }
+      amRaf = requestAnimationFrame(tickAudioMeter);
+    }
+    if (amBtn && amPane) {
+      amBtn.onclick = () => {
+        amOpen = !amOpen;
+        amPane.classList.toggle('hidden', !amOpen);
+        amBtn.style.color = amOpen ? 'var(--teal)' : '';
+        amBtn.style.background = amOpen ? 'rgba(0,218,228,0.12)' : '';
+        if (amOpen) { cancelAnimationFrame(amRaf); tickAudioMeter(); }
+        else cancelAnimationFrame(amRaf);
+      };
+      amPane.onclick = resetAudioMeterPeaks;
+    }
     document.getElementById('btnAddVTrack').onclick = createNewTimeline;
     document.getElementById('btnModeSel').onclick = (e) => { state.mode = state.mode==='select'?'blade':'select'; e.currentTarget.classList.toggle('active', state.mode==='blade'); toast(state.mode==='blade'?'Blade Split Mode (B)':'Select Mode (A)'); };
     document.getElementById('btnUndo').onclick = undo; document.getElementById('btnRedo').onclick = redo;

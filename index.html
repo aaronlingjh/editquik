@@ -2297,6 +2297,29 @@
       });
     }
 
+    state.selectedIds = state.selectedIds || new Set();
+    function isClipSelected(id) {
+      if (!id) return false;
+      return (state.selectedIds && state.selectedIds.has(id)) || state.selectedId === id;
+    }
+    function getSelectedClips() {
+      const list = state.clips.filter((c) => isClipSelected(c.id));
+      if (!list.length && state.selectedId) {
+        const one = state.clips.find((c) => c.id === state.selectedId);
+        if (one) return [one];
+      }
+      return list;
+    }
+    function setSingleSelection(id) {
+      state.selectedIds = new Set(id ? [id] : []);
+      state.selectedId = id || null;
+    }
+    function applyToSelected(fn) {
+      const targets = getSelectedClips();
+      targets.forEach((cl) => fn(cl));
+      return targets.length;
+    }
+
     function renderTimeline() {
       pruneEmptyTracks();
       const heads = document.getElementById('trkHeads');
@@ -2454,7 +2477,8 @@
         const lane = tlCanvas.querySelector(`.tl-lane[data-track="${c.track}"]`); if (!lane) continue;
         const el = document.createElement('div');
         const cls = c.type === 'audio' ? 't-audio' : c.type === 'text' ? 't-text' : c.track === 'V1' ? 't-video' : 't-overlay';
-        el.className = `clip ${cls}${c.id===state.selectedId?' selected':''}`;
+        el.dataset.cid = c.id;
+        el.className = `clip ${cls}${isClipSelected(c.id)?' selected':''}`;
         el.style.left = `${V1_OFFSET + c.startTime * state.pxPerSec}px`;
         el.style.width = `${Math.max(26, c.duration * state.pxPerSec)}px`;
         const spd = (c.speed && c.speed !== 1) ? `<span class="clip-badge">⚡ ${c.speed}x</span>` : '';
@@ -2473,7 +2497,7 @@
             ev.stopPropagation();
             const k = (c.keyframes || [])[Number(kd.dataset.kfi)];
             if (!k) return;
-            state.selectedId = c.id;
+            setSingleSelection(c.id);
             state.playhead = Number((c.startTime + k.time).toFixed(2));
             syncMediaPlayback();
             renderAll();
@@ -2490,7 +2514,25 @@
         el.onmousedown = (e) => {
           if (state.mode === 'blade') { e.stopPropagation(); splitAt((e.clientX - tlCanvas.getBoundingClientRect().left - V1_OFFSET)/state.pxPerSec, c.id); return; }
           if (e.target === lh || e.target === rh) return;
-          e.stopPropagation(); state.selectedId = c.id; renderAll();
+          e.stopPropagation();
+          if (e.ctrlKey || e.metaKey) {
+            state.selectedIds = state.selectedIds || new Set(state.selectedId ? [state.selectedId] : []);
+            if (state.selectedIds.has(c.id)) {
+              state.selectedIds.delete(c.id);
+              state.selectedId = [...state.selectedIds][0] || null;
+            } else {
+              state.selectedIds.add(c.id);
+              state.selectedId = c.id;
+            }
+            renderAll();
+            return;
+          }
+          if (!isClipSelected(c.id)) setSingleSelection(c.id);
+          else state.selectedId = c.id;
+          renderAll();
+          const dragGroup = getSelectedClips();
+          const isGroupDrag = dragGroup.length > 1;
+          const groupOrig = isGroupDrag ? dragGroup.map((gc) => ({ clip: gc, os: gc.startTime })) : null;
           const sx = e.clientX, sy = e.clientY, os = c.startTime; let mv = false, spawnedAbove = false;
 
           const onM = (ev) => {
@@ -2503,7 +2545,18 @@
             const overLeft = ev.clientX >= lpR.left && ev.clientX <= lpR.right && ev.clientY >= lpR.top && ev.clientY <= lpR.bottom;
             lp.classList.toggle('drop-remove', overLeft);
             ghost.classList.toggle('remove', overLeft);
-            ghost.textContent = overLeft ? `🗑 Drop to remove "${c.name}"` : `🎬 ${c.name}`;
+            ghost.textContent = overLeft
+              ? (isGroupDrag ? `🗑 Drop to remove ${dragGroup.length} clips` : `🗑 Drop to remove "${c.name}"`)
+              : (isGroupDrag ? `🎬 Moving ${dragGroup.length} clips` : `🎬 ${c.name}`);
+
+            if (isGroupDrag) {
+              const dt = (ev.clientX - sx) / state.pxPerSec;
+              const minOs = Math.min(...groupOrig.map((g) => g.os));
+              const clampedDt = Math.max(-minOs, dt);
+              groupOrig.forEach((g) => { g.clip.startTime = Number((g.os + clampedDt).toFixed(2)); });
+              syncMediaPlayback(); renderTimeline(); renderFrame();
+              return;
+            }
 
             let cand = Math.max(0, os + (ev.clientX - sx) / state.pxPerSec);
             state.snapX = null;
@@ -2580,11 +2633,18 @@
             ghost.classList.add('hidden'); lp.classList.remove('drop-remove'); state.snapX = null;
             const lpR = lp.getBoundingClientRect();
             if (mv && ev.clientX >= lpR.left && ev.clientX <= lpR.right && ev.clientY >= lpR.top && ev.clientY <= lpR.bottom) {
-              state.clips = state.clips.filter((x) => x.id !== c.id);
-              if (state.selectedId === c.id) state.selectedId = null;
+              if (isGroupDrag) {
+                const rmSet = new Set(dragGroup.map((x) => x.id));
+                state.clips = state.clips.filter((x) => !rmSet.has(x.id));
+                setSingleSelection(null);
+                toast(`Removed ${rmSet.size} clips from timeline`);
+              } else {
+                state.clips = state.clips.filter((x) => x.id !== c.id);
+                if (state.selectedId === c.id) setSingleSelection(null);
+                toast(`Removed "${c.name}" back to Media`);
+              }
               if (c.track === 'V1' && state.magnet) applyMagnet();
-              toast(`Removed "${c.name}" back to Media`);
-            } else if (c.track === 'V1' && state.magnet) {
+            } else if (!isGroupDrag && c.track === 'V1' && state.magnet) {
               applyMagnet();
             }
             renderAll();
@@ -2635,7 +2695,61 @@
         window.addEventListener('mousemove', scrub); window.addEventListener('mouseup', onU);
       };
       ruler.onmousedown = startScrub;
-      tlCanvas.onmousedown = (e) => { if (!e.target.closest('.clip') && !e.target.closest('.cover-btn')) startScrub(e); };
+      tlCanvas.onmousedown = (e) => {
+        if (e.target.closest('.clip') || e.target.closest('.cover-btn') || e.target.closest('.tl-ruler')) return;
+        if (e.button !== 0) return;
+        const startX = e.clientX, startY = e.clientY;
+        let draggingBox = false;
+        let mBox = document.getElementById('tlMarqueeBox');
+        if (!mBox) {
+          mBox = document.createElement('div');
+          mBox.id = 'tlMarqueeBox';
+          mBox.style.cssText = 'position:fixed;border:1px solid #00dae4;background:rgba(0,218,228,0.14);pointer-events:none;z-index:220;border-radius:3px;display:none;';
+          document.body.appendChild(mBox);
+        }
+        const onMove = (ev) => {
+          if (!draggingBox && Math.hypot(ev.clientX - startX, ev.clientY - startY) > 6) {
+            draggingBox = true;
+            mBox.style.display = 'block';
+            if (!ev.ctrlKey && !ev.metaKey) state.selectedIds = new Set();
+          }
+          if (!draggingBox) return;
+          const x1 = Math.min(startX, ev.clientX), y1 = Math.min(startY, ev.clientY);
+          const x2 = Math.max(startX, ev.clientX), y2 = Math.max(startY, ev.clientY);
+          mBox.style.left = `${x1}px`; mBox.style.top = `${y1}px`;
+          mBox.style.width = `${x2 - x1}px`; mBox.style.height = `${y2 - y1}px`;
+          tlCanvas.querySelectorAll('.clip[data-cid]').forEach((cel) => {
+            const r = cel.getBoundingClientRect();
+            const hit = !(r.right < x1 || r.left > x2 || r.bottom < y1 || r.top > y2);
+            const cid = cel.dataset.cid;
+            if (hit) state.selectedIds.add(cid);
+            else if (!ev.ctrlKey && !ev.metaKey) state.selectedIds.delete(cid);
+            cel.classList.toggle('selected', state.selectedIds.has(cid));
+          });
+          state.selectedId = [...state.selectedIds][0] || null;
+        };
+        const onUp = (ev) => {
+          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onUp);
+          mBox.style.display = 'none';
+          if (draggingBox) {
+            renderAll();
+            if (state.selectedIds.size > 1) toast(`Selected ${state.selectedIds.size} clips — edits apply to all`);
+          } else {
+            if (!ev.ctrlKey && !ev.metaKey) setSingleSelection(null);
+            if (state.isPlaying) {
+              state.isPlaying = false;
+              if (typeof raf !== 'undefined') cancelAnimationFrame(raf);
+              const bp = document.getElementById('btnPlay');
+              if (bp && typeof PLAY_SVG !== 'undefined') bp.innerHTML = PLAY_SVG;
+            }
+            scrub(ev);
+            renderAll();
+          }
+        };
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+      };
     }
 
     function splitClipObj(c, t) {
@@ -3329,27 +3443,34 @@
         aa.innerHTML = `<div style="font-size:11px;color:var(--text-sec);">FFmpeg xfade & GL Transitions</div><div class="grid-2">${[['none','None'],['dissolve','Dissolve'],['zoom','Zoom In'],['slide','Slide Left'],['wipeleft','Wipe Right'],['circleopen','Circle Reveal'],['white','Flash White']].map(([id,lbl])=>`<button class="btn-ui" data-tr="${id}">${lbl}</button>`).join('')}</div>`;
         aa.querySelectorAll('[data-tr]').forEach((b)=>b.onclick=()=>{
           pushH(); const tr = b.dataset.tr;
-          const sel = state.clips.find((x)=>x.id===state.selectedId && x.type!=='audio' && x.type!=='text');
-          if (sel) { sel.transition = tr; sel.transDur = 0.6; state.playhead = sel.startTime + 0.25; }
+          const sels = getSelectedClips().filter((x)=>x.type!=='audio' && x.type!=='text');
+          if (sels.length) { sels.forEach((sel)=>{ sel.transition = tr; sel.transDur = 0.6; }); state.playhead = sels[0].startTime + 0.25; }
           else state.clips.forEach((x)=>{ if(x.track==='V1'){ x.transition = tr; x.transDur = 0.6; } });
-          renderFrame(); toast(`Applied Transition: ${tr}`);
+          renderFrame(); toast(`Applied Transition: ${tr}${sels.length>1?` (${sels.length} clips)`:''}`);
         });
       } else if (state.subTab.startsWith('fx_')) {
         aa.innerHTML = `<div style="font-size:11px;color:var(--text-sec);">FFmpeg libavfilter Video Effects</div><div class="grid-2">${[['Clear FX','clear'],['FFmpeg boxblur','blur4'],['FFmpeg gblur','blur10'],['RGB Glitch','glitch'],['Invert (negate)','invert'],['Chroma Cutout','chroma'],['Vignette','vignette'],['Party Vivid','vivid']].map(([l,v])=>`<button class="btn-ui" data-fx="${v}">${l}</button>`).join('')}</div>`;
         aa.querySelectorAll('[data-fx]').forEach((b)=>b.onclick=()=>{
-          const c = state.clips.find((x)=>x.id===state.selectedId && x.type!=='audio' && x.type!=='text');
-          if (!c) return toast('Select a visual clip first');
-          const v = b.dataset.fx;
-          if (v === 'clear') { c.effectBlur=0; c.effectGlitch=false; c.effectInvert=false; c.chromaEnabled=false; c.adj.vignette=0; }
-          else if (v === 'blur4') c.effectBlur = 4; else if (v === 'blur10') c.effectBlur = 10;
-          else if (v === 'glitch') c.effectGlitch = !c.effectGlitch; else if (v === 'invert') c.effectInvert = !c.effectInvert;
-          else if (v === 'chroma') c.chromaEnabled = !c.chromaEnabled; else if (v === 'vignette') c.adj.vignette = c.adj.vignette ? 0 : 65;
-          else if (v === 'vivid') c.filterPreset = 'vivid';
-          renderFrame(); renderInspector(); toast(`Effect applied: ${v}`);
+          const sels = getSelectedClips().filter((x)=>x.type!=='audio' && x.type!=='text');
+          if (!sels.length) return toast('Select a visual clip first');
+          pushH(); const v = b.dataset.fx;
+          sels.forEach((c) => {
+            c.adj = c.adj || {};
+            if (v === 'clear') { c.effectBlur=0; c.effectGlitch=false; c.effectInvert=false; c.chromaEnabled=false; c.adj.vignette=0; }
+            else if (v === 'blur4') c.effectBlur = 4; else if (v === 'blur10') c.effectBlur = 10;
+            else if (v === 'glitch') c.effectGlitch = !c.effectGlitch; else if (v === 'invert') c.effectInvert = !c.effectInvert;
+            else if (v === 'chroma') c.chromaEnabled = !c.chromaEnabled; else if (v === 'vignette') c.adj.vignette = c.adj.vignette ? 0 : 65;
+            else if (v === 'vivid') c.filterPreset = 'vivid';
+          });
+          renderFrame(); renderInspector(); toast(`Effect applied: ${v}${sels.length>1?` (${sels.length} clips)`:''}`);
         });
       } else {
         aa.innerHTML = `<div class="grid-2">${['none','vivid','warm','cool','grayscale'].map((f)=>`<button class="btn-ui" data-f="${f}">${f.toUpperCase()}</button>`).join('')}</div>`;
-        aa.querySelectorAll('[data-f]').forEach((b)=>b.onclick=()=>{ const c=state.clips.find((x)=>x.id===state.selectedId); if(c){c.filterPreset=b.dataset.f; renderFrame();} else state.clips.forEach((x)=>{if(x.track==='V1')x.filterPreset=b.dataset.f; renderFrame();}); });
+        aa.querySelectorAll('[data-f]').forEach((b)=>b.onclick=()=>{
+          const sels = getSelectedClips();
+          if (sels.length) { sels.forEach((c)=>{ c.filterPreset=b.dataset.f; }); renderFrame(); toast(`Filter: ${b.dataset.f}${sels.length>1?` (${sels.length} clips)`:''}`); }
+          else { state.clips.forEach((x)=>{ if(x.track==='V1') x.filterPreset=b.dataset.f; }); renderFrame(); }
+        });
       }
     }
 
@@ -3411,7 +3532,7 @@
         v = Number(v);
         if (allowSnap && Math.abs(v - def) <= snapThr) v = def;
         r.value = v; n.value = v + unit;
-        if (clipForKf && kfProp) upsertKeyframeValue(clipForKf, kfProp, v);
+        if (clipForKf && kfProp) applyToSelected((cl) => upsertKeyframeValue(cl, kfProp, v));
         else onChg(v);
         if (typeof stopMonitorMediaPreview === 'function') stopMonitorMediaPreview();
         renderFrame();
@@ -3421,7 +3542,7 @@
       n.onchange = () => set(isNaN(parseFloat(n.value)) ? def : parseFloat(n.value), false);
       rst.onclick = () => { pushH(); set(def, false); };
       if (clipForKf) {
-        d.querySelector('.kf-btn').onclick = () => toggleKeyframe(clipForKf);
+        d.querySelector('.kf-btn').onclick = () => applyToSelected((cl) => toggleKeyframe(cl));
         d.querySelector('.kf-prev').onclick = () => jumpKeyframe(clipForKf, -1);
         d.querySelector('.kf-next').onclick = () => jumpKeyframe(clipForKf, 1);
       }
@@ -3431,11 +3552,19 @@
     function renderInspector() {
       const topTabs = document.getElementById('inspTopTabs'), pillsEl = document.getElementById('inspSubPills'), body = document.getElementById('inspBody');
       pillsEl.innerHTML = ''; body.innerHTML = '';
-      const c = state.clips.find((x)=>x.id===state.selectedId);
+      const selClips = getSelectedClips();
+      const c = state.clips.find((x)=>x.id===state.selectedId) || selClips[0];
       if (!c) {
         topTabs.innerHTML = `<button class="it-tab active">Details</button>`;
         body.innerHTML = `<div class="sec-head"><span>EditQuik Details</span></div><p style="color:var(--text-dim);font-size:11px;">Select any Video, Audio, or Text clip on the timeline to inspect all properties.</p>`;
         return;
+      }
+
+      if (selClips.length > 1) {
+        const mb = document.createElement('div');
+        mb.style.cssText = 'background:rgba(0,218,228,0.1);border:1px solid rgba(0,218,228,0.3);color:var(--teal);font-size:10.5px;font-weight:600;padding:5px 8px;border-radius:6px;margin-bottom:4px;';
+        mb.textContent = `✦ ${selClips.length} clips selected — edits apply to all`;
+        body.appendChild(mb);
       }
 
       // Dynamic Top Tabs based on Clip Type (Video vs Text vs Audio)
@@ -3457,49 +3586,66 @@
           if (!subs.some((s)=>s[0]===state.inspSub)) state.inspSub = 'basic';
           subs.forEach(([id, lbl]) => { const b = document.createElement('button'); b.className = `sub-pill ${state.inspSub===id?'active':''}`; b.textContent = lbl; b.onclick = () => { state.inspSub = id; renderInspector(); }; pillsEl.appendChild(b); });
           if (state.inspSub === 'basic') {
-            body.innerHTML = `<div class="sec-head"><span>Paragraph</span></div><textarea id="tEd" class="cc-inp" style="height:48px;padding:6px;">${c.text}</textarea>
+            const pWrap = document.createElement('div');
+            pWrap.innerHTML = `<div class="sec-head"><span>Paragraph</span></div><textarea id="tEd" class="cc-inp" style="height:48px;padding:6px;">${c.text}</textarea>
               <div class="prop-line"><span class="prop-lbl">Text Color</span><input type="color" id="tCol" value="${c.color||'#ffffff'}" style="height:24px;width:54px;background:none;border:none;"/></div>`;
-            body.querySelector('#tEd').oninput = (e) => { c.text = e.target.value; renderTimeline(); renderFrame(); };
-            body.querySelector('#tCol').oninput = (e) => { c.color = e.target.value; renderFrame(); };
-            body.appendChild(makeSlider('Font Size', c.fontSize||42, 16, 120, 1, 'px', 42, (v)=>c.fontSize=v));
+            pWrap.querySelector('#tEd').oninput = (e) => { c.text = e.target.value; renderTimeline(); renderFrame(); };
+            pWrap.querySelector('#tCol').oninput = (e) => { applyToSelected((cl) => { if (cl.type === 'text') cl.color = e.target.value; }); renderFrame(); };
+            body.appendChild(pWrap);
+            body.appendChild(makeSlider('Font Size', c.fontSize||42, 16, 120, 1, 'px', 42, (v)=>applyToSelected((cl)=>{ if(cl.type==='text') cl.fontSize=v; })));
             const trH = document.createElement('div'); trH.innerHTML = `<div class="sec-head" style="margin-top:6px;"><span>Transform</span><button class="toggle-switch ${c.uniformScale!==false?'':'off'}" id="tUni" title="Uniform scale"></button></div>`;
-            trH.querySelector('#tUni').onclick = () => { c.uniformScale = c.uniformScale===false; if(c.uniformScale===false){c.scaleX=c.scaleX??c.scale;c.scaleY=c.scaleY??c.scale;} renderInspector(); renderFrame(); };
+            trH.querySelector('#tUni').onclick = () => { const nv = c.uniformScale===false; applyToSelected((cl)=>{ cl.uniformScale=nv; if(!nv){cl.scaleX=cl.scaleX??cl.scale;cl.scaleY=cl.scaleY??cl.scale;} }); renderInspector(); renderFrame(); };
             body.appendChild(trH);
             if (c.uniformScale !== false) {
-              body.appendChild(makeSlider('Scale', c.scale, 10, 300, 1, '%', 100, (v)=>c.scale=v, c, 'scale'));
+              body.appendChild(makeSlider('Scale', c.scale, 10, 300, 1, '%', 100, (v)=>applyToSelected((cl)=>cl.scale=v), c, 'scale'));
             } else {
-              body.appendChild(makeSlider('Scale X', c.scaleX??c.scale, 10, 300, 1, '%', 100, (v)=>c.scaleX=v));
-              body.appendChild(makeSlider('Scale Y', c.scaleY??c.scale, 10, 300, 1, '%', 100, (v)=>c.scaleY=v));
+              body.appendChild(makeSlider('Scale X', c.scaleX??c.scale, 10, 300, 1, '%', 100, (v)=>applyToSelected((cl)=>cl.scaleX=v)));
+              body.appendChild(makeSlider('Scale Y', c.scaleY??c.scale, 10, 300, 1, '%', 100, (v)=>applyToSelected((cl)=>cl.scaleY=v)));
             }
-            body.appendChild(makeSlider('Position X', c.x, -600, 600, 5, 'px', 0, (v)=>c.x=v, c, 'x'));
-            body.appendChild(makeSlider('Position Y', c.y, 5, 95, 1, '%', 75, (v)=>c.y=v, c, 'y'));
-            body.appendChild(makeSlider('Plane / Opacity', c.opacity??100, 0, 100, 1, '%', 100, (v)=>c.opacity=v, c, 'opacity'));
-            body.appendChild(makeSlider('Rotation', c.rotate||0, -180, 180, 1, '°', 0, (v)=>c.rotate=v, c, 'rotate'));
+            body.appendChild(makeSlider('Position X', c.x, -600, 600, 5, 'px', 0, (v)=>applyToSelected((cl)=>cl.x=v), c, 'x'));
+            body.appendChild(makeSlider('Position Y', c.y, 5, 95, 1, '%', 75, (v)=>applyToSelected((cl)=>cl.y=v), c, 'y'));
+            body.appendChild(makeSlider('Plane / Opacity', c.opacity??100, 0, 100, 1, '%', 100, (v)=>applyToSelected((cl)=>cl.opacity=v), c, 'opacity'));
+            body.appendChild(makeSlider('Rotation', c.rotate||0, -180, 180, 1, '°', 0, (v)=>applyToSelected((cl)=>cl.rotate=v), c, 'rotate'));
             const al = document.createElement('div'); al.style.cssText = 'display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:4px;';
             al.innerHTML = [['L','Align Left'],['C','Align Center'],['R','Align Right'],['T','Align Top'],['M','Align Middle'],['B','Align Bottom']].map(([s,t])=>`<button class="btn-ui" style="padding:0;font-size:10px;" title="${t}">${s}</button>`).join('');
-            const fns = [()=>upsertKeyframeValue(c,'x',-180),()=>upsertKeyframeValue(c,'x',0),()=>upsertKeyframeValue(c,'x',180),()=>upsertKeyframeValue(c,'y',15),()=>upsertKeyframeValue(c,'y',50),()=>upsertKeyframeValue(c,'y',85)];
+            const fns = [
+              ()=>applyToSelected((cl)=>upsertKeyframeValue(cl,'x',-180)),
+              ()=>applyToSelected((cl)=>upsertKeyframeValue(cl,'x',0)),
+              ()=>applyToSelected((cl)=>upsertKeyframeValue(cl,'x',180)),
+              ()=>applyToSelected((cl)=>upsertKeyframeValue(cl,'y',15)),
+              ()=>applyToSelected((cl)=>upsertKeyframeValue(cl,'y',50)),
+              ()=>applyToSelected((cl)=>upsertKeyframeValue(cl,'y',85))
+            ];
             al.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{ fns[i](); renderFrame(); renderInspector(); });
             body.appendChild(al);
           } else if (state.inspSub === 'tpl') {
-            body.innerHTML = `<div class="sec-head"><span>Text Templates</span></div><div class="grid-2">${HF_12_CAPTIONS.slice(0,8).map(([n,col])=>`<button class="btn-ui ${c.textTemplate===n?'active':''}" style="color:${col};" data-tp="${n}">${n.replace(/^\d+\s/,'')}</button>`).join('')}</div>`;
-            body.querySelectorAll('[data-tp]').forEach((b)=>b.onclick=()=>{ c.textTemplate=b.dataset.tp; c.color=b.style.color||'#fff'; renderFrame(); renderInspector(); toast(`Template: ${b.dataset.tp}`); });
+            const tplWrap = document.createElement('div');
+            tplWrap.innerHTML = `<div class="sec-head"><span>Text Templates</span></div><div class="grid-2">${HF_12_CAPTIONS.slice(0,8).map(([n,col])=>`<button class="btn-ui ${c.textTemplate===n?'active':''}" style="color:${col};" data-tp="${n}">${n.replace(/^\d+\s/,'')}</button>`).join('')}</div>`;
+            tplWrap.querySelectorAll('[data-tp]').forEach((b)=>b.onclick=()=>{ applyToSelected((cl)=>{ if(cl.type==='text'){ cl.textTemplate=b.dataset.tp; cl.color=b.style.color||'#fff'; } }); renderFrame(); renderInspector(); toast(`Template: ${b.dataset.tp}`); });
+            body.appendChild(tplWrap);
           } else {
-            body.innerHTML = `<div class="sec-head"><span>Text Effects</span></div><div class="grid-2">${HF_20_TITLES.slice(0,8).map(([n,col])=>`<button class="btn-ui ${c.textEffect===n?'active':''}" style="color:${col};" data-tfx="${n}">${n.replace(/^\d+\s/,'')}</button>`).join('')}</div>`;
-            body.querySelectorAll('[data-tfx]').forEach((b)=>b.onclick=()=>{ c.textEffect=b.dataset.tfx; c.color=b.style.color||'#fff'; renderFrame(); renderInspector(); toast(`Effect: ${b.dataset.tfx}`); });
+            const fxWrap = document.createElement('div');
+            fxWrap.innerHTML = `<div class="sec-head"><span>Text Effects</span></div><div class="grid-2">${HF_20_TITLES.slice(0,8).map(([n,col])=>`<button class="btn-ui ${c.textEffect===n?'active':''}" style="color:${col};" data-tfx="${n}">${n.replace(/^\d+\s/,'')}</button>`).join('')}</div>`;
+            fxWrap.querySelectorAll('[data-tfx]').forEach((b)=>b.onclick=()=>{ applyToSelected((cl)=>{ if(cl.type==='text'){ cl.textEffect=b.dataset.tfx; cl.color=b.style.color||'#fff'; } }); renderFrame(); renderInspector(); toast(`Effect: ${b.dataset.tfx}`); });
+            body.appendChild(fxWrap);
           }
         } else if (state.inspTab === 'tracking') {
           c.trackingMode = c.trackingMode || 'none';
-          body.innerHTML = `<div class="sec-head"><span>Text Tracking</span></div><div class="grid-2"><button class="btn-ui ${c.trackingMode==='none'?'active':''}" id="trNone">None (Default)</button><button class="btn-ui ${c.trackingMode==='motion'?'active':''}" id="trMot">Motion Tracking</button></div><p style="font-size:10.5px;color:var(--text-dim);">Tracks subject motion across frames.</p>`;
-          body.querySelector('#trNone').onclick = () => { c.trackingMode = 'none'; renderInspector(); renderFrame(); };
-          body.querySelector('#trMot').onclick = () => { c.trackingMode = 'motion'; toast('Motion Tracking enabled'); renderInspector(); renderFrame(); };
+          const trW = document.createElement('div');
+          trW.innerHTML = `<div class="sec-head"><span>Text Tracking</span></div><div class="grid-2"><button class="btn-ui ${c.trackingMode==='none'?'active':''}" id="trNone">None (Default)</button><button class="btn-ui ${c.trackingMode==='motion'?'active':''}" id="trMot">Motion Tracking</button></div><p style="font-size:10.5px;color:var(--text-dim);">Tracks subject motion across frames.</p>`;
+          trW.querySelector('#trNone').onclick = () => { applyToSelected((cl)=>cl.trackingMode='none'); renderInspector(); renderFrame(); };
+          trW.querySelector('#trMot').onclick = () => { applyToSelected((cl)=>cl.trackingMode='motion'); toast('Motion Tracking enabled'); renderInspector(); renderFrame(); };
+          body.appendChild(trW);
         } else if (state.inspTab === 'tts') {
-          body.innerHTML = `<div class="sec-head"><span>Text to Speech</span></div><select id="ttsV" class="cc-inp"><option value="1.05">Jessie (Friendly)</option><option value="0.72">Marcus (Deep)</option><option value="1.25">Chill Girl</option><option value="0.92">Narrator</option></select><button id="ttsGo" class="btn-export" style="width:100%;">🗣 Generate Speech → A1</button>`;
-          body.querySelector('#ttsGo').onclick = () => {
-            const pitch = parseFloat(body.querySelector('#ttsV').value) || 1;
+          const ttsW = document.createElement('div');
+          ttsW.innerHTML = `<div class="sec-head"><span>Text to Speech</span></div><select id="ttsV" class="cc-inp"><option value="1.05">Jessie (Friendly)</option><option value="0.72">Marcus (Deep)</option><option value="1.25">Chill Girl</option><option value="0.92">Narrator</option></select><button id="ttsGo" class="btn-export" style="width:100%;">🗣 Generate Speech → A1</button>`;
+          ttsW.querySelector('#ttsGo').onclick = () => {
+            const pitch = parseFloat(ttsW.querySelector('#ttsV').value) || 1;
             if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(c.text || 'Hello EditQuik'); u.pitch = pitch; window.speechSynthesis.speak(u); }
             const w = makeSynthWav('ding'); addClip({ type:'audio', name:`TTS: ${(c.text||'Speech').slice(0,14)}`, url:w.url, duration:c.duration }, 'A1', c.startTime);
             toast('Generated TTS audio on A1');
           };
+          body.appendChild(ttsW);
         }
         return;
       }
@@ -3510,31 +3656,35 @@
         subs.forEach(([id, lbl]) => { const b = document.createElement('button'); b.className = `sub-pill ${state.inspSub===id?'active':''}`; b.textContent = lbl; b.onclick = () => { state.inspSub = id; renderInspector(); }; pillsEl.appendChild(b); });
         if (state.inspSub === 'basic') {
           const hasKfNow = (c.keyframes || []).some((k) => Math.abs(k.time - (state.playhead - c.startTime)) < 0.08);
-          body.innerHTML = `<div class="sec-head"><span>Transform</span><div style="display:flex;align-items:center;gap:4px;"><button class="rst-btn" id="btnRstXfAll" title="Reset Transform">↺</button><span class="kf-grp"><button class="kf-nav" id="btnKfPrevTop" title="Previous Keyframe">‹</button><button class="kf-btn ${hasKfNow?'on':''}" id="btnAddKfTop" title="${hasKfNow?'Remove Keyframe':'Add Keyframe'}">${hasKfNow?'◆':'◇'}</button><button class="kf-nav" id="btnKfNextTop" title="Next Keyframe">›</button></span></div></div>`;
-          body.querySelector('#btnAddKfTop').onclick = () => toggleKeyframe(c);
-          body.querySelector('#btnKfPrevTop').onclick = () => jumpKeyframe(c, -1);
-          body.querySelector('#btnKfNextTop').onclick = () => jumpKeyframe(c, 1);
-          body.querySelector('#btnRstXfAll').onclick = () => {
+          const vHead = document.createElement('div');
+          vHead.innerHTML = `<div class="sec-head"><span>Transform</span><div style="display:flex;align-items:center;gap:4px;"><button class="rst-btn" id="btnRstXfAll" title="Reset Transform">↺</button><span class="kf-grp"><button class="kf-nav" id="btnKfPrevTop" title="Previous Keyframe">‹</button><button class="kf-btn ${hasKfNow?'on':''}" id="btnAddKfTop" title="${hasKfNow?'Remove Keyframe':'Add Keyframe'}">${hasKfNow?'◆':'◇'}</button><button class="kf-nav" id="btnKfNextTop" title="Next Keyframe">›</button></span></div></div>`;
+          vHead.querySelector('#btnAddKfTop').onclick = () => applyToSelected((cl) => toggleKeyframe(cl));
+          vHead.querySelector('#btnKfPrevTop').onclick = () => jumpKeyframe(c, -1);
+          vHead.querySelector('#btnKfNextTop').onclick = () => jumpKeyframe(c, 1);
+          vHead.querySelector('#btnRstXfAll').onclick = () => {
             pushH();
-            upsertKeyframeValue(c, 'scale', 100);
-            upsertKeyframeValue(c, 'x', 0);
-            upsertKeyframeValue(c, 'y', 0);
-            upsertKeyframeValue(c, 'rotate', 0);
+            applyToSelected((cl) => {
+              upsertKeyframeValue(cl, 'scale', 100);
+              upsertKeyframeValue(cl, 'x', 0);
+              upsertKeyframeValue(cl, 'y', 0);
+              upsertKeyframeValue(cl, 'rotate', 0);
+            });
             renderFrame(); renderInspector();
           };
+          body.appendChild(vHead);
           if (c.uniformScale !== false) {
-            body.appendChild(makeSlider('Scale', c.scale, 10, 400, 1, '%', 100, (v)=>c.scale=v, c, 'scale'));
+            body.appendChild(makeSlider('Scale', c.scale, 10, 400, 1, '%', 100, (v)=>applyToSelected((cl)=>cl.scale=v), c, 'scale'));
           } else {
-            body.appendChild(makeSlider('Scale X', c.scaleX??c.scale, 10, 400, 1, '%', 100, (v)=>c.scaleX=v));
-            body.appendChild(makeSlider('Scale Y', c.scaleY??c.scale, 10, 400, 1, '%', 100, (v)=>c.scaleY=v));
+            body.appendChild(makeSlider('Scale X', c.scaleX??c.scale, 10, 400, 1, '%', 100, (v)=>applyToSelected((cl)=>cl.scaleX=v)));
+            body.appendChild(makeSlider('Scale Y', c.scaleY??c.scale, 10, 400, 1, '%', 100, (v)=>applyToSelected((cl)=>cl.scaleY=v)));
           }
           const uRow = document.createElement('div'); uRow.className='prop-line'; uRow.style.justifyContent='space-between';
           uRow.innerHTML = `<span class="prop-lbl">Uniform scale</span><button class="toggle-switch ${c.uniformScale!==false?'':'off'}" id="tUni"></button>`;
-          uRow.querySelector('#tUni').onclick=()=>{ c.uniformScale=c.uniformScale===false; if(c.uniformScale===false){c.scaleX=c.scaleX??c.scale;c.scaleY=c.scaleY??c.scale;} renderInspector(); renderFrame(); }; body.appendChild(uRow);
-          body.appendChild(makeSlider('Position X', c.x, -600, 600, 5, 'px', 0, (v)=>c.x=v, c, 'x'));
-          body.appendChild(makeSlider('Position Y', c.y, -600, 600, 5, 'px', 0, (v)=>c.y=v, c, 'y'));
-          body.appendChild(makeSlider('Rotate', c.rotate||0, -180, 180, 1, '°', 0, (v)=>c.rotate=v, c, 'rotate'));
-          body.appendChild(makeSlider('Blend Opacity', c.opacity??100, 0, 100, 1, '%', 100, (v)=>c.opacity=v, c, 'opacity'));
+          uRow.querySelector('#tUni').onclick=()=>{ const nv=c.uniformScale===false; applyToSelected((cl)=>{ cl.uniformScale=nv; if(!nv){cl.scaleX=cl.scaleX??cl.scale;cl.scaleY=cl.scaleY??cl.scale;} }); renderInspector(); renderFrame(); }; body.appendChild(uRow);
+          body.appendChild(makeSlider('Position X', c.x, -600, 600, 5, 'px', 0, (v)=>applyToSelected((cl)=>cl.x=v), c, 'x'));
+          body.appendChild(makeSlider('Position Y', c.y, -600, 600, 5, 'px', 0, (v)=>applyToSelected((cl)=>cl.y=v), c, 'y'));
+          body.appendChild(makeSlider('Rotate', c.rotate||0, -180, 180, 1, '°', 0, (v)=>applyToSelected((cl)=>cl.rotate=v), c, 'rotate'));
+          body.appendChild(makeSlider('Blend Opacity', c.opacity??100, 0, 100, 1, '%', 100, (v)=>applyToSelected((cl)=>cl.opacity=v), c, 'opacity'));
           const stRow = document.createElement('div'); stRow.className='prop-line'; stRow.style.justifyContent='space-between';
           stRow.innerHTML = `<span>Stabilize (vidstab)</span><button class="toggle-switch ${c.stabilize?'':'off'}" id="tStab"></button>`;
           stRow.querySelector('#tStab').onclick=()=>{ c.stabilize=!c.stabilize; renderInspector(); renderFrame(); }; body.appendChild(stRow);
@@ -3901,7 +4051,7 @@
       [...state.refMedia, ...cloud].forEach((r) => { if (!map.has(r.name)) map.set(r.name, r); });
       return Array.from(map.values());
     }
-    function renderAiRefModal() {
+    async function renderAiRefModal() {
       const box = document.getElementById('aiRefList');
       if (!box) return;
       box.innerHTML = '';
@@ -3918,6 +4068,35 @@
         box.appendChild(d);
       });
       document.getElementById('aiSelRefInfo').textContent = `Active Ref: ${state.activeRef || 'Default Style'}`;
+
+      // Also load Reference videos directly from Google Drive EditQuik/Reference folder
+      if (gdState.token) {
+        try {
+          const refFolderId = await getEditQuikSubfolderId('editquik_ref');
+          const q = `'${refFolderId}' in parents and trashed=false`;
+          const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&orderBy=modifiedTime%20desc&fields=files(id,name,mimeType,thumbnailLink)&pageSize=24`, {
+            headers: { Authorization: `Bearer ${gdState.token}` },
+          }).then((r) => r.json()).catch(() => ({ files: [] }));
+          const driveRefs = (res.files || []).filter((f) => (f.mimeType || '').startsWith('video/') || (f.mimeType || '').startsWith('image/'));
+          driveRefs.forEach((f) => {
+            if (refs.some((x) => x.name === f.name || x.driveId === f.id)) return;
+            const d = document.createElement('div'); d.className = 'm-card';
+            const sel = state.activeRef === f.name;
+            if (sel) d.style.border = '2px solid var(--teal)';
+            const th = f.thumbnailLink ? `<img src="${f.thumbnailLink}"/>` : `<span style="font-size:22px;">🎬</span>`;
+            d.innerHTML = `<div class="m-thumb">${th}</div><div class="m-foot">${sel?'✓ ':''}☁ ${f.name}</div>`;
+            d.onclick = async () => {
+              toast(`Loading Reference "${f.name}" from Google Drive...`);
+              const it = await fetchDriveMediaItem(f);
+              if (!state.refMedia.some((x) => x.id === it.id)) state.refMedia.unshift(it);
+              state.activeRef = it.name;
+              document.getElementById('aiSelRefInfo').textContent = `Active Ref: ${it.name}`;
+              renderAiRefModal();
+            };
+            box.appendChild(d);
+          });
+        } catch {}
+      }
     }
 
     // Real Reference Video Analyzer (Samples frames for cut timestamps, pacing & color profile)
@@ -4931,7 +5110,17 @@ Return STRICT JSON ONLY (EditGraph v4):
     document.getElementById('btnSplit').onclick = () => splitAt(state.playhead);
     document.getElementById('btnTrimL').onclick = () => { const c = state.clips.find((x)=>x.id===state.selectedId) || state.clips.find((x)=>state.playhead>x.startTime&&state.playhead<x.startTime+x.duration); if(c && state.playhead>c.startTime && state.playhead<c.startTime+c.duration){ pushH(); const dt = Number((state.playhead-c.startTime).toFixed(2)); c.trimStart = Number(((c.trimStart||0) + dt * (c.speed||1)).toFixed(3)); c.duration = Number((c.startTime+c.duration-state.playhead).toFixed(2)); c.startTime = Number(state.playhead.toFixed(2)); if(c.track==='V1'&&state.magnet) applyMagnet(); syncMediaPlayback(); renderAll(); toast('Trimmed Left (Q)'); } };
     document.getElementById('btnTrimR').onclick = () => { const c = state.clips.find((x)=>x.id===state.selectedId) || state.clips.find((x)=>state.playhead>x.startTime&&state.playhead<x.startTime+x.duration); if(c && state.playhead>c.startTime && state.playhead<c.startTime+c.duration){ pushH(); c.duration = Number((state.playhead-c.startTime).toFixed(2)); if(c.track==='V1'&&state.magnet) applyMagnet(); syncMediaPlayback(); renderAll(); toast('Trimmed Right (W)'); } };
-    document.getElementById('btnDel').onclick = () => { if(!state.selectedId) return; pushH(); state.clips = state.clips.filter((c)=>c.id!==state.selectedId); state.selectedId=null; if(state.magnet) applyMagnet(); renderAll(); };
+    document.getElementById('btnDel').onclick = () => {
+      const sel = getSelectedClips();
+      if (!sel.length) return;
+      pushH();
+      const rmSet = new Set(sel.map((x) => x.id));
+      state.clips = state.clips.filter((c) => !rmSet.has(c.id));
+      setSingleSelection(null);
+      if (state.magnet) applyMagnet();
+      renderAll();
+      if (rmSet.size > 1) toast(`Deleted ${rmSet.size} clips`);
+    };
     document.getElementById('btnMarker').onclick = () => { const c = state.clips.find((x)=>x.id===state.selectedId); if(c) toggleKeyframe(c); else toast('Select a clip to add marker/keyframe'); };
     document.getElementById('btnMagnet').onclick = (e) => { state.magnet=!state.magnet; e.currentTarget.classList.toggle('active',state.magnet); if(state.magnet){applyMagnet();} renderAll(); };
     document.getElementById('btnSnap').onclick = (e) => { state.snap=!state.snap; e.currentTarget.classList.toggle('active',state.snap); saveProject(); };

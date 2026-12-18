@@ -122,6 +122,20 @@
     }
     .m-card.is-previewing { border-color: var(--teal) !important; box-shadow: 0 0 0 1px var(--teal); }
     .m-card.is-previewing .m-scrub-line { display: block; }
+    .gd-load-bar {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 4px;
+      background: rgba(250, 204, 21, 0.22); z-index: 9; pointer-events: none; display: none;
+    }
+    .gd-load-fill {
+      height: 100%; width: 0%; background: #fde047;
+      box-shadow: 0 0 8px rgba(250, 204, 21, 0.95); transition: width 0.08s linear;
+    }
+    .gd-load-pct {
+      position: absolute; right: 4px; bottom: 6px; padding: 1px 5px; border-radius: 3px;
+      background: rgba(15, 17, 22, 0.88); border: 1px solid rgba(250, 204, 21, 0.75);
+      color: #fde047; font-size: 9px; font-weight: 800; font-variant-numeric: tabular-nums;
+      z-index: 10; pointer-events: none; display: none;
+    }
     .m-dur { position: absolute; top: 4px; right: 4px; background: rgba(0,0,0,0.72); font-size: 9px; padding: 1px 4px; border-radius: 3px; font-variant-numeric: tabular-nums; }
     .m-add {
       position: absolute; bottom: 4px; right: 4px; width: 20px; height: 20px; border-radius: 50%;
@@ -2287,6 +2301,8 @@
       const c = {
         id: uid(), track: trk, type: item.type||'image', name: item.name||'Clip', url: item.url||'',
         startTime: Number(st.toFixed(2)), duration: dur, trimStart: Number(item.trimStart||0),
+        sourceDur: Number(item.sourceDur || item.duration || dur || 8),
+        baseDuration: Number((dur * (item.speed || 1)).toFixed(2)),
         scale: item.scale??100, x: item.x||0, y: item.type==='text'?(item.y??74):0, rotate: 0, opacity: 100, mirror: false,
         blend: 'source-over', speed: item.speed||1, volume: item.volume??100, fadeIn: 0, fadeOut: 0,
         noiseReduce: !!item.noiseReduce, normLoud: !!item.normLoud, enhVoice: !!item.enhVoice,
@@ -2850,20 +2866,56 @@
           window.addEventListener('mousemove', onM);
           window.addEventListener('mouseup', onU);
         };
+        const getClipSourceDur = (cl) => {
+          if (cl.type !== 'video' && cl.type !== 'audio') return Infinity;
+          if (cl.sourceDur && cl.sourceDur > 0) return cl.sourceDur;
+          const m = typeof getEl === 'function' ? getEl(cl) : null;
+          if (m?.el && isFinite(m.el.duration) && m.el.duration > 0) {
+            cl.sourceDur = Number(m.el.duration.toFixed(2));
+            return cl.sourceDur;
+          }
+          cl.sourceDur = Number(((cl.trimStart || 0) + cl.duration * (cl.speed || 1)).toFixed(2));
+          return cl.sourceDur;
+        };
         lh.onmousedown = (e) => {
           e.stopPropagation(); pushH();
-          const sx = e.clientX, os = c.startTime, oe = c.startTime+c.duration, ot = c.trimStart||0;
+          const sx = e.clientX, os = c.startTime, oe = c.startTime + c.duration, ot = c.trimStart || 0, spd = c.speed || 1;
+          const isFiniteMedia = c.type === 'video' || c.type === 'audio';
+          const minStart = isFiniteMedia ? Math.max(0, os - ot / spd) : 0;
+          const savedScrollL = tlScroll.scrollLeft, savedScrollT = tlScroll.scrollTop;
           const onM = (ev) => {
-            const ns = Number(Math.min(oe-0.4, Math.max(0, os+(ev.clientX-sx)/state.pxPerSec)).toFixed(2));
-            c.trimStart = Math.max(0, Number((ot + (ns - os) * (c.speed || 1)).toFixed(3)));
+            const ns = Number(Math.min(oe - 0.2, Math.max(minStart, os + (ev.clientX - sx) / state.pxPerSec)).toFixed(2));
+            if (isFiniteMedia) c.trimStart = Math.max(0, Number((ot + (ns - os) * spd).toFixed(3)));
             c.startTime = ns;
             c.duration = Number((oe - ns).toFixed(2));
+            c.baseDuration = Number((c.duration * spd).toFixed(2));
             syncMediaPlayback(); renderAll();
+            tlScroll.scrollLeft = savedScrollL; tlScroll.scrollTop = savedScrollT;
           };
-          const onU = () => { window.removeEventListener('mousemove',onM); window.removeEventListener('mouseup',onU); };
-          window.addEventListener('mousemove',onM); window.addEventListener('mouseup',onU);
+          const onU = () => {
+            window.removeEventListener('mousemove', onM); window.removeEventListener('mouseup', onU);
+            if (c.track === 'V1' && state.magnet) { applyMagnet(); renderAll(); tlScroll.scrollLeft = savedScrollL; tlScroll.scrollTop = savedScrollT; }
+            saveProject();
+          };
+          window.addEventListener('mousemove', onM); window.addEventListener('mouseup', onU);
         };
-        rh.onmousedown = (e) => { e.stopPropagation(); pushH(); const sx = e.clientX, od = c.duration; const onM = (ev) => { c.duration = Math.max(0.4, Number((od+(ev.clientX-sx)/state.pxPerSec).toFixed(2))); if (c.track==='V1'&&state.magnet) applyMagnet(); syncMediaPlayback(); renderAll(); }; const onU = () => { window.removeEventListener('mousemove',onM); window.removeEventListener('mouseup',onU); }; window.addEventListener('mousemove',onM); window.addEventListener('mouseup',onU); };
+        rh.onmousedown = (e) => {
+          e.stopPropagation(); pushH();
+          const sx = e.clientX, od = c.duration, spd = c.speed || 1;
+          const srcDur = getClipSourceDur(c);
+          const maxDur = isFinite(srcDur) ? Math.max(0.2, Number(((srcDur - (c.trimStart || 0)) / spd).toFixed(2))) : 3600;
+          const savedScrollL = tlScroll.scrollLeft, savedScrollT = tlScroll.scrollTop;
+          const onM = (ev) => {
+            const rawDur = Number((od + (ev.clientX - sx) / state.pxPerSec).toFixed(2));
+            c.duration = Math.max(0.2, Math.min(maxDur, rawDur));
+            c.baseDuration = Number((c.duration * spd).toFixed(2));
+            if (c.track === 'V1' && state.magnet) applyMagnet();
+            syncMediaPlayback(); renderAll();
+            tlScroll.scrollLeft = savedScrollL; tlScroll.scrollTop = savedScrollT;
+          };
+          const onU = () => { window.removeEventListener('mousemove', onM); window.removeEventListener('mouseup', onU); saveProject(); };
+          window.addEventListener('mousemove', onM); window.addEventListener('mouseup', onU);
+        };
         lane.appendChild(el);
       }
 
@@ -2952,15 +3004,19 @@
     }
 
     function splitClipObj(c, t) {
+      const spd = c.speed || 1;
+      if (!c.sourceDur) c.sourceDur = Number(((c.trimStart || 0) + c.duration * spd).toFixed(2));
       const ld = Number((t - c.startTime).toFixed(2)), rd = Number((c.duration - ld).toFixed(2));
       const oldKfs = (c.keyframes || []).slice();
       c.duration = ld;
+      c.baseDuration = Number((ld * spd).toFixed(2));
       c.keyframes = oldKfs.filter((k) => k.time <= ld);
       const rc = JSON.parse(JSON.stringify(c));
       rc.id = uid();
       rc.startTime = Number(t.toFixed(2));
       rc.duration = rd;
-      rc.trimStart = Number(((c.trimStart || 0) + ld * (c.speed || 1)).toFixed(3));
+      rc.baseDuration = Number((rd * spd).toFixed(2));
+      rc.trimStart = Number(((c.trimStart || 0) + ld * spd).toFixed(3));
       rc.keyframes = oldKfs.filter((k) => k.time > ld).map((k) => ({ ...k, time: Number((k.time - ld).toFixed(2)) }));
       state.clips.push(rc);
       return rc;
@@ -3084,12 +3140,69 @@
       return rootId;
     }
 
+    function setDriveCardProgress(fid, pct, active = true) {
+      document.querySelectorAll(`.m-card[data-fid="${fid}"]`).forEach((card) => {
+        let bar = card.querySelector('.gd-load-bar');
+        let fill = card.querySelector('.gd-load-fill');
+        let lbl = card.querySelector('.gd-load-pct');
+        if (!bar) {
+          bar = document.createElement('div'); bar.className = 'gd-load-bar';
+          fill = document.createElement('div'); fill.className = 'gd-load-fill';
+          bar.appendChild(fill);
+          card.appendChild(bar);
+        }
+        if (!lbl) {
+          lbl = document.createElement('span'); lbl.className = 'gd-load-pct';
+          card.appendChild(lbl);
+        }
+        if (active) {
+          bar.style.display = 'block';
+          fill.style.width = `${Math.max(4, Math.min(100, pct))}%`;
+          lbl.style.display = 'inline-block';
+          lbl.textContent = `${Math.round(pct)}%`;
+        } else {
+          fill.style.width = '100%';
+          lbl.textContent = '100%';
+          setTimeout(() => {
+            bar.style.display = 'none';
+            lbl.style.display = 'none';
+          }, 350);
+        }
+      });
+      if (window._activePreviewKey === fid) {
+        const ov = document.getElementById('monitorMediaPreview');
+        const txt = ov?.querySelector('.eq-load-pct-txt');
+        if (txt) txt.textContent = active ? `${Math.round(pct)}%` : '100%';
+      }
+    }
+
     async function fetchDriveMediaItem(f) {
       if (inlineDriveBlobCache[f.id]) return inlineDriveBlobCache[f.id];
       if (typeof ensureValidDriveToken === 'function') await ensureValidDriveToken();
-      const blob = await fetch(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`, {
+      setDriveCardProgress(f.id, 4, true);
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`, {
         headers: { Authorization: `Bearer ${gdState.token}` },
-      }).then((r) => r.blob());
+      });
+      const totalBytes = Number(res.headers.get('content-length')) || Number(f.size) || 0;
+      let blob;
+      if (res.body && typeof res.body.getReader === 'function') {
+        const reader = res.body.getReader();
+        const chunks = [];
+        let loaded = 0;
+        let fakePct = 8;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          loaded += value.byteLength;
+          const pct = totalBytes > 0 ? Math.min(99, (loaded / totalBytes) * 100) : (fakePct = Math.min(92, fakePct + 6));
+          setDriveCardProgress(f.id, pct, true);
+        }
+        blob = new Blob(chunks, { type: f.mimeType || res.headers.get('content-type') || 'application/octet-stream' });
+      } else {
+        blob = await res.blob();
+      }
+      setDriveCardProgress(f.id, 100, false);
       const mime = f.mimeType || blob.type || '';
       const type = mime.startsWith('image/') ? 'image' : mime.startsWith('audio/') ? 'audio' : 'video';
       const url = URL.createObjectURL(blob);
@@ -3103,7 +3216,7 @@
           setTimeout(() => resolve(8), 2500);
         });
       }
-      const it = { id: `gd_${f.id}`, driveId: f.id, name: f.name, type, url, duration: dur, fps: 30, cloud: true };
+      const it = { id: `gd_${f.id}`, driveId: f.id, name: f.name, type, url, duration: dur, sourceDur: dur, fps: 30, cloud: true };
       inlineDriveBlobCache[f.id] = it;
       return it;
     }
@@ -3241,10 +3354,10 @@
           d.draggable = true;
           d.ondragstart = (e) => {
             const picked = selSet.has(f.id) && selSet.size > 1
-              ? nonDirFiles.filter((x) => selSet.has(x.id)).map((x) => ({ id: x.id, name: x.name, mimeType: x.mimeType }))
+              ? nonDirFiles.filter((x) => selSet.has(x.id)).map((x) => ({ id: x.id, name: x.name, mimeType: x.mimeType, size: x.size }))
               : null;
             e.dataTransfer.setData('application/json', JSON.stringify(
-              picked ? { driveFiles: picked, type: fType } : { driveFile: { id: f.id, name: f.name, mimeType: f.mimeType }, type: fType }
+              picked ? { driveFiles: picked, type: fType } : { driveFile: { id: f.id, name: f.name, mimeType: f.mimeType, size: f.size }, type: fType }
             ));
           };
         }
@@ -5678,7 +5791,7 @@ Return STRICT JSON ONLY (EditGraph v4):
       const ov = document.createElement('div');
       ov.id = 'monitorMediaPreview';
       ov.style.cssText = 'position:absolute;z-index:25;background:#090a0e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;border:1px solid rgba(255,255,255,0.12);';
-      ov.innerHTML = `<span class="eq-spinner" style="width:26px;height:26px;border-width:2.5px;"></span><div style="font-size:11.5px;color:#e4e4e7;font-weight:600;max-width:80%;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Loading ${name || 'media'}...</div>`;
+      ov.innerHTML = `<span class="eq-spinner" style="width:26px;height:26px;border-width:2.5px;border-top-color:#fde047;"></span><div style="font-size:11.5px;color:#e4e4e7;font-weight:600;max-width:80%;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Loading ${name || 'media'}...</div><div class="eq-load-pct-txt" style="font-size:11px;font-weight:800;color:#fde047;font-variant-numeric:tabular-nums;"></div>`;
       wrap.appendChild(ov);
       syncMonitorPreviewRect();
       const badge = document.getElementById('playerPreviewBadge');

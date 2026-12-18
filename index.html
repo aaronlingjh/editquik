@@ -450,29 +450,60 @@
 
     @media (max-width: 820px) {
       html, body { height: 100dvh !important; width: 100% !important; max-width: 100vw !important; overflow: hidden !important; }
-      .win-bar { padding: 0 10px; height: 44px; width: 100%; }
-      .proj-title { display: none !important; }
-      #autosaveBadge, #btnShortcuts, #gAuthLbl, #mcpLbl, .resizer-v, .resizer-h, #btnEditPilot, #btnOpenSettings { display: none !important; }
-      #btnAiUhdMob { display: inline-flex !important; }
-      #rulerX, #rulerY, #rulerCorner, .player-head { display: none !important; }
-      .upper-ws { flex-direction: column; flex: none; height: calc(50dvh - 44px); min-height: 220px; width: 100%; overflow: hidden; }
-      .center-player { width: 100%; height: 100%; }
-      .player-stage { padding: 4px 0 !important; width: 100%; height: calc(100% - 36px); }
-      .player-ctrl { height: 36px; padding: 0 12px; }
-      .tl-wrap { flex: 1; height: auto !important; min-height: 160px; max-height: none !important; margin-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); width: 100%; overflow: hidden; }
-      #tlTabsBar { display: none !important; }
-      .tl-bar { overflow-x: auto; gap: 4px; padding: 0 8px; height: 32px; }
-      .trk-heads { width: 58px; }
-      .trk-row-head { padding: 0 4px; font-size: 9.5px; }
-      .left-panel, .right-insp {
-        display: none; position: fixed; left: 0; right: 0; bottom: calc(60px + env(safe-area-inset-bottom, 0px)); width: 100% !important;
-        height: 44dvh; z-index: 75; border-radius: 16px 16px 0 0; border-top: 1px solid rgba(255,255,255,0.14);
-        box-shadow: 0 -12px 32px rgba(0,0,0,0.85);
+      #screenEditor { display: flex; flex-direction: column; height: 100dvh !important; overflow: hidden !important; }
+      .win-bar { padding: 0 8px; height: 44px; width: 100%; flex-shrink: 0; gap: 6px; overflow: hidden; }
+      .win-l, .win-r { gap: 5px; min-width: 0; }
+      .proj-title, #autosaveBadge, #btnShortcuts, #gAuthLbl, #btnGAuth, #btnMcpBridge, #mcpLbl,
+      .resizer-v, .resizer-h, #btnEditPilot, #btnOpenSettings, .win-c { display: none !important; }
+      #btnAiUhdMob { display: inline-flex !important; height: 28px; padding: 0 9px; font-size: 11px; }
+      #btnExport { height: 28px; padding: 0 11px; font-size: 11.5px; }
+      #rulerX, #rulerY, #rulerCorner, .player-head, #oscWrap, #audioMeterPane { display: none !important; }
+
+      .upper-ws {
+        flex-direction: column; flex: 0 0 42dvh; height: 42dvh !important; min-height: 195px;
+        width: 100%; overflow: hidden; border-bottom: 1px solid var(--border);
       }
-      .left-panel.mob-open, .right-insp.mob-open { display: flex !important; }
+      .center-player { width: 100%; height: 100%; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+      .player-stage { flex: 1; min-height: 0; padding: 8px 10px !important; width: 100%; height: auto !important; }
+      .player-foot { height: 38px; padding: 0 10px; flex-shrink: 0; }
+      #btnAudioMeter, #btnFullRes, #btnMonFit, #btnSafeZone { display: none !important; }
+      .tc-box { font-size: 10px; }
+
+      .tl-wrap {
+        flex: 1; height: auto !important; min-height: 0 !important; max-height: none !important;
+        margin-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); width: 100%; overflow: hidden;
+      }
+      #tlTabsBar, #btnNewTimeline, #zSlider, #btnZFit { display: none !important; }
+      .tl-bar { overflow-x: auto; gap: 4px; padding: 0 8px; height: 34px; -webkit-overflow-scrolling: touch; }
+      .tl-bar::-webkit-scrollbar { display: none; }
+      .trk-heads { width: 52px; }
+      .trk-row-head { padding: 0 4px; font-size: 9px; }
+      .trk-icons { display: none; }
+      .clip.selected .c-hdl { width: 18px !important; opacity: 1 !important; background: rgba(0, 218, 228, 0.45) !important; }
+
+      /* Mobile Full-Width Bottom Sheet for Media / Import / Drive / Search / Inspector */
+      .left-panel, .right-insp {
+        display: none; position: fixed; left: 0; right: 0; bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+        width: 100% !important; max-width: 100vw !important; min-width: 0 !important;
+        height: 58dvh; z-index: 85; border-radius: 16px 16px 0 0;
+        border: none; border-top: 1px solid rgba(255,255,255,0.16);
+        box-shadow: 0 -14px 36px rgba(0,0,0,0.88); overflow: hidden;
+      }
+      .left-panel.mob-open, .right-insp.mob-open { display: flex !important; flex-direction: column; }
+      .left-panel .top-tabs { overflow-x: auto; flex-wrap: nowrap; padding: 4px 8px; gap: 4px; -webkit-overflow-scrolling: touch; }
+      .left-panel .top-tabs::-webkit-scrollbar { display: none; }
+      .left-panel .left-body { flex-direction: column !important; min-height: 0; flex: 1; overflow: hidden; }
+      .left-panel .sub-rail {
+        width: 100% !important; height: auto !important; flex-direction: row !important;
+        overflow-x: auto; padding: 6px 8px !important; gap: 6px; border-right: none !important;
+        border-bottom: 1px solid var(--border); flex-shrink: 0; -webkit-overflow-scrolling: touch;
+      }
+      .left-panel .sub-rail::-webkit-scrollbar { display: none; }
+      .left-panel .sub-rail .s-btn { white-space: nowrap; flex-shrink: 0; padding: 5px 10px; height: 28px; }
+      .left-panel .asset-area { flex: 1; min-height: 0; overflow-y: auto; padding: 10px; -webkit-overflow-scrolling: touch; }
       .mob-drawer-bar { display: flex; }
-      .mob-dock { display: flex; padding-bottom: env(safe-area-inset-bottom, 0px); height: calc(60px + env(safe-area-inset-bottom, 0px)); }
-      .toast { bottom: 74px; }
+      .mob-dock { display: flex; padding-bottom: env(safe-area-inset-bottom, 0px); height: calc(60px + env(safe-area-inset-bottom, 0px)); z-index: 90; }
+      .toast { bottom: 74px; max-width: 90vw; }
     }
 
     /* FULL-SCREEN LOGIN & HOME PROJECTS DASHBOARD */
@@ -7334,6 +7365,9 @@ Return STRICT JSON ONLY (EditGraph v4):
       ];
 
       const mainTools = [
+        ['➕ Media', () => { state.subTab = 'input'; inlineDriveMode.input = false; openMobLeft('media'); }],
+        ['☁ Drive', () => { state.subTab = 'input'; inlineDriveMode.input = true; openMobLeft('media'); }],
+        ['🔍 Library', () => { state.subTab = 'openverse'; openMobLeft('media'); }],
         ['✂ Edit', () => { mobDockMode = 'edit'; if (!state.selectedId && state.clips[0]) state.selectedId = state.clips[0].id; renderMobDock(); }],
         ['🎵 Audio', () => { mobDockMode = 'audio'; renderMobDock(); }],
         ['𝐓 Text', () => openMobLeft('text')],
@@ -7355,7 +7389,7 @@ Return STRICT JSON ONLY (EditGraph v4):
         const txt = sp > 0 ? label.slice(sp + 1) : '';
         const b = document.createElement('button');
         b.className = 'mob-btn';
-        b.style.minWidth = '60px';
+        b.style.minWidth = '58px';
         b.innerHTML = `<span style="font-size:15px;line-height:1;">${ico}</span><span style="white-space:nowrap;">${txt}</span>`;
         b.onclick = fn;
         dock.appendChild(b);
@@ -7392,27 +7426,192 @@ Return STRICT JSON ONLY (EditGraph v4):
       document.getElementById('uhdTabVideo').style.color = 'var(--text-dim)'; document.getElementById('uhdTabVideo').style.borderBottomColor = 'transparent';
     };
 
-    // Touch scrubbing on timeline
-    tlCanvas?.addEventListener('touchstart', (e) => {
-      if (e.target.closest('.clip') || e.target.closest('.cover-btn')) return;
-      const t = e.touches[0];
-      if (!t) return;
-      const rect = tlCanvas.getBoundingClientRect();
-      state.playhead = Math.max(0, Number(((t.clientX - rect.left - V1_OFFSET) / state.pxPerSec).toFixed(2)));
-      syncMediaPlayback(); renderFrame();
-      const ph = document.getElementById('playhead');
-      if (ph) ph.style.left = `${V1_OFFSET + state.playhead * state.pxPerSec}px`;
-    }, { passive: true });
-    tlCanvas?.addEventListener('touchmove', (e) => {
-      if (e.target.closest('.clip')) return;
-      const t = e.touches[0];
-      if (!t) return;
-      const rect = tlCanvas.getBoundingClientRect();
-      state.playhead = Math.max(0, Number(((t.clientX - rect.left - V1_OFFSET) / state.pxPerSec).toFixed(2)));
-      syncMediaPlayback(); renderFrame();
-      const ph = document.getElementById('playhead');
-      if (ph) ph.style.left = `${V1_OFFSET + state.playhead * state.pxPerSec}px`;
-    }, { passive: true });
+    // Mobile-Only CapCut Touch Engine:
+    // - 1-finger swipe on tracks = smooth timeline scroll
+    // - Touch on ruler / playhead = scrub playhead
+    // - Tap clip = select (shows wide touch trim handles)
+    // - Touch drag trim handles = non-destructive trim
+    // - Long-press (280ms) on any clip = lift & drag horizontally/vertically (move to V2 / reorder)
+    // - 2-finger pinch = zoom timeline
+    (function initMobileTouchTimeline() {
+      if (!tlCanvas) return;
+      let mode = null; // 'scrub' | 'trimL' | 'trimR' | 'longpress-wait' | 'drag-clip' | 'pinch'
+      let lpTimer = 0;
+      let startX = 0, startY = 0;
+      let activeClip = null, origStart = 0, origDur = 0, origTrim = 0;
+      let mobGhost = null, origEl = null;
+      let pinchStartDist = 0, pinchStartPx = 80;
+      let laneSnaps = [];
+
+      const clearLP = () => { if (lpTimer) { clearTimeout(lpTimer); lpTimer = 0; } };
+      const cleanupDrag = () => {
+        clearLP();
+        if (mobGhost) { mobGhost.remove(); mobGhost = null; }
+        if (origEl) { origEl.style.opacity = ''; origEl = null; }
+        window._isTrimmingClip = false;
+        state.snapX = null;
+        mode = null; activeClip = null;
+      };
+
+      tlCanvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) {
+          cleanupDrag();
+          mode = 'pinch';
+          pinchStartDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          pinchStartPx = state.pxPerSec;
+          return;
+        }
+        if (e.touches.length !== 1) return;
+        const t = e.touches[0];
+        startX = t.clientX; startY = t.clientY;
+
+        // 1. Ruler or Playhead touch -> scrub playhead
+        if (e.target.closest('.tl-ruler') || e.target.closest('.playhead')) {
+          mode = 'scrub';
+          const rect = tlCanvas.getBoundingClientRect();
+          state.playhead = Math.max(0, Number(((t.clientX - rect.left - V1_OFFSET) / state.pxPerSec).toFixed(2)));
+          syncMediaPlayback(); renderFrame();
+          return;
+        }
+
+        // 2. Clip touch -> trim handle OR tap-select / long-press-to-move
+        const clipEl = e.target.closest('.clip[data-cid]');
+        if (!clipEl) return;
+        const cl = state.clips.find((x) => x.id === clipEl.dataset.cid);
+        if (!cl) return;
+        activeClip = cl; origEl = clipEl;
+        origStart = cl.startTime; origDur = cl.duration; origTrim = cl.trimStart || 0;
+
+        if (e.target.closest('.c-hdl.l')) {
+          pushH(); mode = 'trimL'; window._isTrimmingClip = true;
+          return;
+        }
+        if (e.target.closest('.c-hdl.r')) {
+          pushH(); mode = 'trimR'; window._isTrimmingClip = true;
+          return;
+        }
+
+        // Wait 280ms long-press before lifting clip (so normal swipe scrolls timeline cleanly!)
+        mode = 'longpress-wait';
+        clearLP();
+        lpTimer = setTimeout(() => {
+          if (mode !== 'longpress-wait' || !activeClip) return;
+          mode = 'drag-clip';
+          pushH();
+          setSingleSelection(activeClip.id);
+          if (navigator.vibrate) navigator.vibrate(25);
+          laneSnaps = Array.from(tlCanvas.querySelectorAll('.tl-lane')).map((ln) => ({
+            track: ln.dataset.track,
+            kind: state.trackMeta[ln.dataset.track]?.kind || 'video',
+            rect: ln.getBoundingClientRect(),
+          }));
+          const r = clipEl.getBoundingClientRect();
+          mobGhost = clipEl.cloneNode(true);
+          mobGhost.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border:2px solid #ffffff;box-shadow:0 10px 28px rgba(0,218,228,0.45);opacity:0.96;pointer-events:none;z-index:260;transform:scale(1.03);`;
+          document.body.appendChild(mobGhost);
+          clipEl.style.opacity = '0.25';
+          toast('Holding clip — drag left/right or up to V2');
+        }, 280);
+      }, { passive: true });
+
+      tlCanvas.addEventListener('touchmove', (e) => {
+        if (mode === 'pinch' && e.touches.length === 2) {
+          e.preventDefault();
+          const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          if (pinchStartDist > 10) setTimelineZoom(pinchStartPx * (dist / pinchStartDist));
+          return;
+        }
+        if (e.touches.length !== 1) return;
+        const t = e.touches[0];
+        const dx = t.clientX - startX, dy = t.clientY - startY;
+
+        if (mode === 'longpress-wait') {
+          // User moved finger before 280ms -> cancel long-press so timeline scrolls naturally!
+          if (Math.hypot(dx, dy) > 8) { clearLP(); mode = null; activeClip = null; }
+          return;
+        }
+        if (mode === 'scrub') {
+          e.preventDefault();
+          const rect = tlCanvas.getBoundingClientRect();
+          state.playhead = Math.max(0, Number(((t.clientX - rect.left - V1_OFFSET) / state.pxPerSec).toFixed(2)));
+          syncMediaPlayback(); renderFrame();
+          return;
+        }
+        if (mode === 'trimL' && activeClip) {
+          e.preventDefault();
+          const spd = activeClip.speed || 1;
+          const isFiniteMedia = activeClip.type === 'video' || activeClip.type === 'audio';
+          const minCut = isFiniteMedia ? -(origTrim / spd) : -origStart;
+          const cut = Number(Math.max(minCut, Math.min(origDur - 0.2, dx / state.pxPerSec)).toFixed(2));
+          if (isFiniteMedia) activeClip.trimStart = Math.max(0, Number((origTrim + cut * spd).toFixed(3)));
+          activeClip.startTime = Math.max(0, Number((origStart + cut).toFixed(2)));
+          activeClip.duration = Number((origDur - cut).toFixed(2));
+          activeClip.baseDuration = Number((activeClip.duration * spd).toFixed(2));
+          state.snapX = activeClip.startTime;
+          syncMediaPlayback(); renderAll();
+          return;
+        }
+        if (mode === 'trimR' && activeClip) {
+          e.preventDefault();
+          const spd = activeClip.speed || 1;
+          const srcDur = (activeClip.type === 'video' || activeClip.type === 'audio')
+            ? (activeClip.sourceDur || (origTrim + origDur * spd)) : Infinity;
+          const maxDur = isFinite(srcDur) ? Math.max(0.2, Number(((srcDur - (activeClip.trimStart || 0)) / spd).toFixed(2))) : 3600;
+          activeClip.duration = Math.max(0.2, Math.min(maxDur, Number((origDur + dx / state.pxPerSec).toFixed(2))));
+          activeClip.baseDuration = Number((activeClip.duration * spd).toFixed(2));
+          state.snapX = Number((activeClip.startTime + activeClip.duration).toFixed(2));
+          syncMediaPlayback(); renderAll();
+          return;
+        }
+        if (mode === 'drag-clip' && activeClip && mobGhost) {
+          e.preventDefault();
+          mobGhost.style.transform = `translate(${dx}px, ${dy}px) scale(1.03)`;
+        }
+      }, { passive: false });
+
+      tlCanvas.addEventListener('touchend', (e) => {
+        if (mode === 'longpress-wait' && activeClip) {
+          // Quick tap -> select clip
+          clearLP();
+          setSingleSelection(activeClip.id);
+          renderAll();
+          cleanupDrag();
+          return;
+        }
+        if (mode === 'drag-clip' && activeClip) {
+          const t = e.changedTouches[0];
+          if (t) {
+            const dx = t.clientX - startX;
+            const myKind = activeClip.type === 'audio' ? 'audio' : activeClip.type === 'text' ? 'text' : 'video';
+            activeClip.startTime = Math.max(0, Number((origStart + dx / state.pxPerSec).toFixed(2)));
+            const sameLanes = laneSnaps.filter((l) => l.kind === myKind);
+            const hovered = sameLanes.find((l) => t.clientY >= l.rect.top && t.clientY <= l.rect.bottom);
+            if (hovered) {
+              activeClip.track = hovered.track;
+            } else if (myKind !== 'audio' && sameLanes[0] && t.clientY < sameLanes[0].rect.top - 10) {
+              activeClip.track = nextTrackName(myKind === 'text' ? 'T' : 'V', myKind);
+              toast(`Moved to ${activeClip.track}`);
+            } else if (myKind === 'audio' && sameLanes.length && t.clientY > sameLanes[sameLanes.length - 1].rect.bottom + 10) {
+              activeClip.track = nextTrackName('A', 'audio');
+              toast(`Moved to ${activeClip.track}`);
+            }
+            if (state.magnet) applyMagnet();
+          }
+          cleanupDrag();
+          syncMediaPlayback(); renderAll(); saveProject();
+          return;
+        }
+        if (mode === 'trimL' || mode === 'trimR') {
+          const wasV1 = activeClip?.track === 'V1';
+          cleanupDrag();
+          if (wasV1 && state.magnet) applyMagnet();
+          syncMediaPlayback(); renderAll(); saveProject();
+          return;
+        }
+        cleanupDrag();
+      }, { passive: true });
+      tlCanvas.addEventListener('touchcancel', cleanupDrag, { passive: true });
+    })();
 
     const _origRenderAll = renderAll;
     renderAll = function () { _origRenderAll(); renderMobDock(); };

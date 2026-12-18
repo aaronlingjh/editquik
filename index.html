@@ -376,9 +376,9 @@
     .c-hdl.l { left: 0; } .c-hdl.r { right: 0; }
 
     .snap-guide { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--teal); z-index: 24; pointer-events: none; }
-    .playhead { position: absolute; top: 0; bottom: 0; left: 42px; width: 2px; pointer-events: none; z-index: 25; }
-    .ph-top { width: 10px; height: 11px; background: #fff; transform: translateX(-4px); clip-path: polygon(0 0,100% 0,100% 55%,50% 100%,0 55%); }
-    .ph-bar { width: 1.5px; height: 100%; background: #fff; }
+    .playhead { position: absolute; top: 0; bottom: 0; left: 42px; width: 12px; margin-left: -6px; pointer-events: auto; cursor: ew-resize; z-index: 26; }
+    .ph-top { position: relative; left: 50%; width: 11px; height: 11px; background: #fff; transform: translateX(-50%); clip-path: polygon(0 0,100% 0,100% 55%,50% 100%,0 55%); box-shadow: 0 1px 4px rgba(0,0,0,0.6); }
+    .ph-bar { position: relative; left: 50%; width: 1.5px; height: 100%; background: #fff; transform: translateX(-50%); box-shadow: 0 0 4px rgba(0,0,0,0.65); }
 
     /* Floating Ghost Preview ("印子") while dragging */
     .drag-ghost {
@@ -2708,8 +2708,9 @@
         window.addEventListener('mousemove', scrub); window.addEventListener('mouseup', onU);
       };
       ruler.onmousedown = startScrub;
+      ph.onmousedown = (e) => { e.stopPropagation(); e.preventDefault(); startScrub(e); };
       tlCanvas.onmousedown = (e) => {
-        if (e.target.closest('.clip') || e.target.closest('.cover-btn') || e.target.closest('.tl-ruler')) return;
+        if (e.target.closest('.clip') || e.target.closest('.cover-btn') || e.target.closest('.tl-ruler') || e.target.closest('.playhead')) return;
         if (e.button !== 0) return;
         const startX = e.clientX, startY = e.clientY;
         let draggingBox = false;
@@ -4947,6 +4948,23 @@ Return STRICT JSON ONLY (EditGraph v4):
     const PLAY_SVG = `<svg class="ico-svg" viewBox="0 0 24 24" style="fill:currentColor;stroke:none;"><polygon points="7,5 19,12 7,19"/></svg>`;
     const PAUSE_SVG = `<svg class="ico-svg" viewBox="0 0 24 24" style="fill:currentColor;stroke:none;"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>`;
     document.getElementById('btnPlay').onclick = () => {
+      const prevOv = document.getElementById('monitorMediaPreview');
+      if (prevOv) {
+        const pm = prevOv.querySelector('video,audio');
+        if (pm) {
+          if (pm.paused || pm.ended) {
+            if (pm.ended) pm.currentTime = 0;
+            pm.play().catch(() => {});
+            document.getElementById('btnPlay').innerHTML = PAUSE_SVG;
+          } else {
+            pm.pause();
+            document.getElementById('btnPlay').innerHTML = PLAY_SVG;
+          }
+          return;
+        }
+        // Image preview: dismiss and play timeline
+        stopMonitorMediaPreview();
+      }
       stopPreviewAudio();
       state.isPlaying = !state.isPlaying;
       document.getElementById('btnPlay').innerHTML = state.isPlaying ? PAUSE_SVG : PLAY_SVG;
@@ -5077,7 +5095,6 @@ Return STRICT JSON ONLY (EditGraph v4):
       document.body.appendChild(pop);
     }
 
-    let _dragTlIdx = -1;
     function renderTimelineTabs() {
       const bar = document.getElementById('tlTabsBar');
       if (!bar) return;
@@ -5085,40 +5102,102 @@ Return STRICT JSON ONLY (EditGraph v4):
       eqTimelines.forEach((tl, idx) => {
         const isAct = idx === activeTimelineIdx;
         const tab = document.createElement('div');
-        tab.draggable = true;
-        tab.style.cssText = `display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:7px 7px 0 0;font-size:11.5px;font-weight:${isAct?'600':'500'};cursor:pointer;user-select:none;background:${isAct?'#1d1f26':'transparent'};color:${isAct?'#fff':'var(--text-dim)'};border:1px solid ${isAct?'rgba(255,255,255,0.08)':'transparent'};border-bottom:none;transition:border-color 0.12s,background 0.12s;`;
+        tab.dataset.tlId = tl.id;
+        tab.style.cssText = `position:relative;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:7px 7px 0 0;font-size:11.5px;font-weight:${isAct?'600':'500'};cursor:pointer;user-select:none;background:${isAct?'#1d1f26':'transparent'};color:${isAct?'#fff':'var(--text-dim)'};border:1px solid ${isAct?'rgba(255,255,255,0.08)':'transparent'};border-bottom:none;transition:transform 0.16s cubic-bezier(0.2,0.8,0.2,1),background 0.12s,border-color 0.12s;`;
         tab.innerHTML = `${tl.pinned ? `<span style="display:inline-flex;color:var(--teal);opacity:0.85;">${TL_SVG_PIN}</span>` : ''}<span>${tl.name}</span><span class="tl-tab-menu" title="Timeline options (Rename / Pin / Delete)" style="display:inline-flex;align-items:center;opacity:${isAct?'0.85':'0.45'};padding:2px;border-radius:4px;cursor:pointer;">${TL_SVG_MENU}</span>`;
-        tab.ondragstart = (e) => {
-          _dragTlIdx = idx;
-          e.dataTransfer.effectAllowed = 'move';
-          tab.style.opacity = '0.5';
+
+        tab.onmousedown = (e) => {
+          if (e.button !== 0 || e.target.closest('.tl-tab-menu')) return;
+          const startX = e.clientX;
+          let anchorX = e.clientX;
+          let curIdx = eqTimelines.findIndex((x) => x.id === tl.id);
+          let dragging = false;
+
+          const animateSibling = (sib, dx) => {
+            if (!sib) return;
+            sib.style.transition = 'none';
+            sib.style.transform = `translateX(${dx}px)`;
+            void sib.offsetWidth;
+            sib.style.transition = 'transform 0.16s cubic-bezier(0.2,0.8,0.2,1)';
+            sib.style.transform = 'translateX(0)';
+          };
+
+          const onMove = (ev) => {
+            if (!dragging && Math.abs(ev.clientX - startX) > 5) {
+              dragging = true;
+              tab.style.transition = 'none';
+              tab.style.zIndex = '20';
+              tab.style.cursor = 'grabbing';
+              tab.style.background = '#232834';
+              tab.style.borderColor = 'var(--teal)';
+              tab.style.boxShadow = '0 4px 14px rgba(0,0,0,0.5)';
+            }
+            if (!dragging) return;
+            const dx = ev.clientX - anchorX;
+            tab.style.transform = `translateX(${dx}px)`;
+
+            const tabs = [...bar.children];
+            const myRect = tab.getBoundingClientRect();
+            const myMid = myRect.left + myRect.width / 2;
+
+            // Slide next tab left if dragged past its midpoint
+            if (curIdx < tabs.length - 1) {
+              const nextEl = tabs[curIdx + 1];
+              const nr = nextEl.getBoundingClientRect();
+              if (myMid > nr.left + nr.width / 2) {
+                const activeId = eqTimelines[activeTimelineIdx]?.id;
+                const [moved] = eqTimelines.splice(curIdx, 1);
+                eqTimelines.splice(curIdx + 1, 0, moved);
+                activeTimelineIdx = Math.max(0, eqTimelines.findIndex((x) => x.id === activeId));
+                bar.insertBefore(nextEl, tab);
+                animateSibling(nextEl, nr.width);
+                curIdx += 1;
+                anchorX += nr.width;
+                tab.style.transform = `translateX(${ev.clientX - anchorX}px)`;
+              }
+            }
+            // Slide previous tab right if dragged past its midpoint
+            if (curIdx > 0) {
+              const prevEl = tabs[curIdx - 1];
+              const pr = prevEl.getBoundingClientRect();
+              if (myMid < pr.left + pr.width / 2) {
+                const activeId = eqTimelines[activeTimelineIdx]?.id;
+                const [moved] = eqTimelines.splice(curIdx, 1);
+                eqTimelines.splice(curIdx - 1, 0, moved);
+                activeTimelineIdx = Math.max(0, eqTimelines.findIndex((x) => x.id === activeId));
+                bar.insertBefore(tab, prevEl);
+                animateSibling(prevEl, -pr.width);
+                curIdx -= 1;
+                anchorX -= pr.width;
+                tab.style.transform = `translateX(${ev.clientX - anchorX}px)`;
+              }
+            }
+          };
+
+          const onUp = () => {
+            window.removeEventListener('mousemove', onMove);
+            window.removeEventListener('mouseup', onUp);
+            if (dragging) {
+              tab.dataset.justDragged = '1';
+              renderTimelineTabs();
+            }
+          };
+
+          window.addEventListener('mousemove', onMove);
+          window.addEventListener('mouseup', onUp);
         };
-        tab.ondragend = () => { _dragTlIdx = -1; tab.style.opacity = '1'; };
-        tab.ondragover = (e) => {
-          if (_dragTlIdx < 0 || _dragTlIdx === idx) return;
-          e.preventDefault();
-          tab.style.borderLeftColor = 'var(--teal)';
-        };
-        tab.ondragleave = () => { tab.style.borderLeftColor = isAct ? 'rgba(255,255,255,0.08)' : 'transparent'; };
-        tab.ondrop = (e) => {
-          e.preventDefault();
-          if (_dragTlIdx < 0 || _dragTlIdx === idx) return;
-          const activeId = eqTimelines[activeTimelineIdx]?.id;
-          const [moved] = eqTimelines.splice(_dragTlIdx, 1);
-          eqTimelines.splice(idx, 0, moved);
-          activeTimelineIdx = Math.max(0, eqTimelines.findIndex((x) => x.id === activeId));
-          _dragTlIdx = -1;
-          renderTimelineTabs();
-        };
-        tab.oncontextmenu = (e) => { e.preventDefault(); e.stopPropagation(); openTimelineTabMenu(tab, idx); };
+
+        tab.oncontextmenu = (e) => { e.preventDefault(); e.stopPropagation(); openTimelineTabMenu(tab, eqTimelines.findIndex((x) => x.id === tl.id)); };
         tab.onclick = (e) => {
+          if (tab.dataset.justDragged) { delete tab.dataset.justDragged; return; }
+          const curI = eqTimelines.findIndex((x) => x.id === tl.id);
           const menuBtn = e.target.closest('.tl-tab-menu');
           if (menuBtn) {
             e.stopPropagation();
-            openTimelineTabMenu(menuBtn, idx);
+            openTimelineTabMenu(menuBtn, curI);
             return;
           }
-          switchTimeline(idx);
+          switchTimeline(curI);
         };
         bar.appendChild(tab);
       });
@@ -5312,6 +5391,9 @@ Return STRICT JSON ONLY (EditGraph v4):
         const v = ov.querySelector('video,audio');
         if (v) { try { v.pause(); } catch {} }
         ov.remove();
+        const bp = document.getElementById('btnPlay');
+        if (bp && !state.isPlaying && typeof PLAY_SVG !== 'undefined') bp.innerHTML = PLAY_SVG;
+        if (typeof renderFrame === 'function') renderFrame();
       }
       document.getElementById('playerPreviewBadge')?.classList.add('hidden');
       if (typeof renderTransformOverlay === 'function') renderTransformOverlay();
@@ -5319,21 +5401,45 @@ Return STRICT JSON ONLY (EditGraph v4):
     function previewMediaOnMonitor(it) {
       if (!it || !it.url) return;
       stopMonitorMediaPreview();
-      if (state.isPlaying) { state.isPlaying = false; syncMediaPlayback(); }
+      if (state.isPlaying) {
+        state.isPlaying = false;
+        if (typeof raf !== 'undefined') cancelAnimationFrame(raf);
+        syncMediaPlayback();
+      }
       const wrap = document.getElementById('playerStage');
       if (!wrap) return;
       const ov = document.createElement('div');
       ov.id = 'monitorMediaPreview';
-      ov.style.cssText = 'position:absolute;z-index:25;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid rgba(255,255,255,0.12);';
+      ov.style.cssText = 'position:absolute;z-index:25;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid rgba(255,255,255,0.12);cursor:pointer;';
       if (it.type === 'image') {
-        ov.innerHTML = `<img src="${it.url}" style="max-width:100%;max-height:100%;object-fit:contain;"/>`;
+        ov.innerHTML = `<img src="${it.url}" style="max-width:100%;max-height:100%;object-fit:contain;pointer-events:none;"/>`;
       } else if (it.type === 'audio') {
-        ov.innerHTML = `<div style="text-align:center;padding:20px;"><div style="font-size:36px;margin-bottom:8px;">🎵</div><div style="font-size:12px;color:#fff;margin-bottom:10px;">${it.name}</div><audio src="${it.url}" controls autoplay style="width:220px;"></audio></div>`;
+        ov.innerHTML = `<div style="text-align:center;padding:20px;pointer-events:none;"><div style="font-size:40px;margin-bottom:10px;">🎵</div><div style="font-size:12px;color:#fff;font-weight:600;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${it.name}</div><div style="font-size:10.5px;color:var(--text-dim);margin-top:6px;">Press Space or Play below</div><audio src="${it.url}" autoplay style="display:none;"></audio></div>`;
       } else {
-        ov.innerHTML = `<video src="${it.url}" autoplay controls playsinline style="width:100%;height:100%;object-fit:contain;"></video>`;
+        ov.innerHTML = `<video src="${it.url}" autoplay playsinline style="width:100%;height:100%;object-fit:contain;pointer-events:none;"></video>`;
       }
       wrap.appendChild(ov);
       syncMonitorPreviewRect();
+
+      const pm = ov.querySelector('video,audio');
+      const bp = document.getElementById('btnPlay');
+      if (pm) {
+        ov.onclick = () => document.getElementById('btnPlay')?.click();
+        pm.onplay = () => { if (bp) bp.innerHTML = PAUSE_SVG; };
+        pm.onpause = () => { if (bp && document.getElementById('monitorMediaPreview') === ov) bp.innerHTML = PLAY_SVG; };
+        pm.onended = () => { if (bp && document.getElementById('monitorMediaPreview') === ov) bp.innerHTML = PLAY_SVG; };
+        const syncPrevTc = () => {
+          if (document.getElementById('monitorMediaPreview') !== ov) return;
+          const tcNow = document.getElementById('tcNow');
+          const tcEnd = document.getElementById('tcEnd');
+          if (tcNow) tcNow.textContent = fmtTC(pm.currentTime || 0);
+          if (tcEnd && isFinite(pm.duration) && pm.duration > 0) tcEnd.textContent = fmtTC(pm.duration);
+        };
+        pm.onloadedmetadata = syncPrevTc;
+        pm.ontimeupdate = syncPrevTc;
+        if (bp) bp.innerHTML = PAUSE_SVG;
+      }
+
       const badge = document.getElementById('playerPreviewBadge');
       const nameEl = document.getElementById('playerPreviewName');
       if (nameEl) nameEl.textContent = `Preview: ${it.name}`;
@@ -5343,7 +5449,6 @@ Return STRICT JSON ONLY (EditGraph v4):
     }
     document.getElementById('btnClosePlayerPreview')?.addEventListener('click', stopMonitorMediaPreview);
     document.getElementById('tlScroll')?.addEventListener('pointerdown', stopMonitorMediaPreview);
-    document.getElementById('btnPlay')?.addEventListener('click', stopMonitorMediaPreview);
     document.getElementById('zSlider').oninput = (e) => { setTimelineZoom(Number(e.target.value)); };
     document.getElementById('btnZOut').onclick = () => { setTimelineZoom(state.pxPerSec - 30); };
     document.getElementById('btnZIn').onclick = () => { setTimelineZoom(state.pxPerSec + 45); };

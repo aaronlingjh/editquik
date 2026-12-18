@@ -173,7 +173,7 @@
     }
     .player-stage {
       flex: 1; background: #0a0a0c; position: relative; display: flex; align-items: center; justify-content: center;
-      padding: 24px 16px 14px 28px; min-height: 0; overflow: hidden;
+      padding: 34px 20px 38px 28px; min-height: 0; overflow: hidden;
     }
     .ruler-x {
       position: absolute; top: 0; left: 24px; right: 0; height: 20px; background: #121216; border-bottom: 1px solid var(--border);
@@ -2153,7 +2153,11 @@
         ${window._xfSnapV ? `<div class="xf-snap-line" style="left:${(cr.left - sr.left) + cr.width / 2}px;top:${cr.top - sr.top}px;width:1px;height:${cr.height}px;"></div>` : ''}
         ${window._xfSnapH ? `<div class="xf-snap-line" style="left:${cr.left - sr.left}px;top:${(cr.top - sr.top) + cr.height / 2}px;width:${cr.width}px;height:1px;"></div>` : ''}
       `;
-      layer.innerHTML = `${snapLinesHtml}
+      const readoutTop = Math.max(26, boxCy - boxH / 2 - 30);
+      const readoutHtml = window._xfReadout
+        ? `<div style="position:absolute;left:${boxCx}px;top:${readoutTop}px;transform:translateX(-50%);background:#ffffff;color:#111318;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;box-shadow:0 3px 12px rgba(0,0,0,0.55);pointer-events:none;z-index:25;font-variant-numeric:tabular-nums;white-space:nowrap;">${window._xfReadout}</div>`
+        : '';
+      layer.innerHTML = `${snapLinesHtml}${readoutHtml}
         <div class="xf-box" id="xfBox" style="left:${boxCx - boxW / 2}px;top:${boxCy - boxH / 2}px;width:${boxW}px;height:${boxH}px;transform:rotate(${kf.rotate || 0}deg);">
           <button class="xf-del" id="xfDel" title="Delete clip">×</button>
           <div class="xf-hdl tr" data-corner="tr" title="Drag to scale"></div>
@@ -2203,28 +2207,40 @@
         window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp);
       };
 
-      // Drag any corner handle to scale proportionally
+      // Drag any corner handle to scale proportionally (with live % pill)
       layer.querySelectorAll('.xf-hdl').forEach((hdl) => {
         hdl.onmousedown = (e) => {
           e.preventDefault(); e.stopPropagation();
           const cScreenX = sr.left + boxCx, cScreenY = sr.top + boxCy;
           const startDist = Math.max(12, Math.hypot(e.clientX - cScreenX, e.clientY - cScreenY));
           const origScale = kf.scale ?? 100;
+          const origSX = c.scaleX ?? origScale, origSY = c.scaleY ?? origScale;
           let moved = false;
           const onMove = (ev) => {
             if (!moved) { pushH(); moved = true; }
             const dist = Math.max(8, Math.hypot(ev.clientX - cScreenX, ev.clientY - cScreenY));
-            let ns = Math.max(10, Math.min(400, Math.round(origScale * (dist / startDist))));
+            const ratio = dist / startDist;
+            let ns = Math.max(10, Math.min(400, Math.round(origScale * ratio)));
             if (Math.abs(ns - 100) <= 3) ns = 100;
+            if (c.uniformScale === false) {
+              c.scaleX = Math.max(10, Math.min(400, Math.round(origSX * ratio)));
+              c.scaleY = Math.max(10, Math.min(400, Math.round(origSY * ratio)));
+            }
             upsertKeyframeValue(c, 'scale', ns);
+            window._xfReadout = `${ns}%`;
             renderFrame(); renderInspector();
           };
-          const onUp = () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); if (moved) saveProject(); };
+          const onUp = () => {
+            window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp);
+            window._xfReadout = null;
+            renderTransformOverlay();
+            if (moved) saveProject();
+          };
           window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp);
         };
       });
 
-      // Drag bottom rotate handle to rotate clip
+      // Drag bottom rotate handle to rotate clip (with live CapCut white angle pill)
       layer.querySelector('#xfRot').onmousedown = (e) => {
         e.preventDefault(); e.stopPropagation();
         const cScreenX = sr.left + boxCx, cScreenY = sr.top + boxCy;
@@ -2234,14 +2250,20 @@
         const onMove = (ev) => {
           if (!moved) { pushH(); moved = true; }
           const ang = Math.atan2(ev.clientY - cScreenY, ev.clientX - cScreenX);
-          let nr = Math.round(origRot + ((ang - startAngle) * 180) / Math.PI);
+          let nr = Number((origRot + ((ang - startAngle) * 180) / Math.PI).toFixed(1));
           while (nr > 180) nr -= 360;
           while (nr < -180) nr += 360;
-          for (const snap of [0, 90, -90, 180, -180]) if (Math.abs(nr - snap) <= 3) { nr = snap; break; }
-          upsertKeyframeValue(c, 'rotate', nr);
+          for (const snap of [0, 90, -90, 180, -180]) if (Math.abs(nr - snap) <= 2.5) { nr = snap; break; }
+          upsertKeyframeValue(c, 'rotate', Math.round(nr));
+          window._xfReadout = `${nr.toFixed(1)}°`;
           renderFrame(); renderInspector();
         };
-        const onUp = () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); if (moved) saveProject(); };
+        const onUp = () => {
+          window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp);
+          window._xfReadout = null;
+          renderTransformOverlay();
+          if (moved) saveProject();
+        };
         window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp);
       };
     }
@@ -5048,6 +5070,7 @@ Return STRICT JSON ONLY (EditGraph v4):
       document.getElementById('monZoomBadge').textContent = `${Math.round(state.monitorZoom * 100)}%`;
       renderMonitorRulers();
       renderGuides();
+      if (typeof syncMonitorPreviewRect === 'function') syncMonitorPreviewRect();
       if (typeof renderTransformOverlay === 'function') renderTransformOverlay();
       renderMonitorMinimap();
     }

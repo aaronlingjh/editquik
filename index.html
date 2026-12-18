@@ -2314,23 +2314,63 @@
         textEffect: item.textEffect||'', textTemplate: item.textTemplate||'',
       };
       state.clips.push(c); state.selectedId = c.id;
+      if (trk !== 'V1') {
+        const v1Host = findLinkedV1(c);
+        if (v1Host) { c.linkedV1Id = v1Host.id; c.linkOffset = Number((c.startTime - v1Host.startTime).toFixed(2)); }
+      }
       if (trk === 'V1' && state.magnet) applyMagnet();
       getEl(c);
       if (c.type === 'video' || c.type === 'audio') extractWaveformPeaks(c.url);
       renderAll(); return c;
     }
 
-    function applyMagnet() {
-      let cur = 0;
-      state.clips.filter((c)=>c.track==='V1').sort((a,b)=>a.startTime-b.startTime).forEach((c)=>{
-        const delta = Number((cur - c.startTime).toFixed(2));
-        c.startTime = Number(cur.toFixed(2));
-        if (state.linkage && Math.abs(delta) > 0.01) {
-          state.clips.filter((x) => x.track !== 'V1' && x.startTime >= c.startTime - delta - 0.1 && x.startTime < c.startTime - delta + c.duration)
-            .forEach((x) => { x.startTime = Math.max(0, Number((x.startTime + delta).toFixed(2))); });
+    function findLinkedV1(cl) {
+      const v1s = state.clips.filter((x) => x.track === 'V1').sort((a, b) => a.startTime - b.startTime);
+      if (!v1s.length) return null;
+      if (cl.linkedV1Id) {
+        const exact = v1s.find((v) => v.id === cl.linkedV1Id);
+        if (exact) return exact;
+      }
+      const hit = v1s.find((v) => cl.startTime >= v.startTime - 0.05 && cl.startTime < v.startTime + v.duration - 0.01);
+      if (hit) return hit;
+      // Fallback to closest V1 clip before or at startTime
+      return v1s.reduce((best, v) => (!best || Math.abs(v.startTime - cl.startTime) < Math.abs(best.startTime - cl.startTime)) ? v : best, null);
+    }
+
+    function captureLinkageMap(excludeIds = null) {
+      const map = [];
+      if (!state.linkage) return map;
+      state.clips.forEach((x) => {
+        if (x.track === 'V1' || (excludeIds && excludeIds.has(x.id))) return;
+        const v1 = findLinkedV1(x);
+        if (v1) {
+          x.linkedV1Id = v1.id;
+          map.push({ clip: x, v1Id: v1.id, offset: Number((x.startTime - v1.startTime).toFixed(2)) });
         }
+      });
+      return map;
+    }
+
+    function applyLinkageMap(map) {
+      if (!state.linkage || !map || !map.length) return;
+      map.forEach((entry) => {
+        const v1 = state.clips.find((v) => v.id === entry.v1Id && v.track === 'V1');
+        if (v1) {
+          entry.clip.startTime = Math.max(0, Number((v1.startTime + entry.offset).toFixed(2)));
+        }
+      });
+    }
+
+    function applyMagnet() {
+      const v1s = state.clips.filter((c) => c.track === 'V1').sort((a, b) => a.startTime - b.startTime);
+      if (!v1s.length) return;
+      const linkMap = captureLinkageMap();
+      let cur = 0;
+      v1s.forEach((c) => {
+        c.startTime = Number(cur.toFixed(2));
         cur += c.duration;
       });
+      applyLinkageMap(linkMap);
     }
 
     state.selectedIds = state.selectedIds || new Set();
@@ -2358,6 +2398,7 @@
 
     function renderTimeline() {
       pruneEmptyTracks();
+      if (state.magnet) applyMagnet();
       const heads = document.getElementById('trkHeads');
       const dur = tlDur();
       tlCanvas.style.width = `${Math.max(900, V1_OFFSET + dur * state.pxPerSec)}px`;
@@ -2516,7 +2557,7 @@
         el.dataset.cid = c.id;
         el.className = `clip ${cls}${isClipSelected(c.id)?' selected':''}`;
         el.style.left = `${V1_OFFSET + c.startTime * state.pxPerSec}px`;
-        el.style.width = `${Math.max(26, c.duration * state.pxPerSec)}px`;
+        el.style.width = `${Math.max(c.track === 'V1' ? 4 : 18, c.duration * state.pxPerSec)}px`;
         const spd = (c.speed && c.speed !== 1) ? `<span class="clip-badge">⚡ ${c.speed}x</span>` : '';
         const durTxt = `<span class="clip-badge">${fmtTC(c.duration)}</span>`;
         const showWave = c.type === 'video' || c.type === 'audio' || c.track === 'V1';
@@ -2647,39 +2688,48 @@
 
             const dx = ev.clientX - sx;
             const dy = ev.clientY - sy;
-            if (dragLayer) dragLayer.style.transform = `translate(${dx}px, ${dy}px)`;
 
             const lpR = lp.getBoundingClientRect();
             const overLeft = ev.clientX >= lpR.left && ev.clientX <= lpR.right && ev.clientY >= lpR.top && ev.clientY <= lpR.bottom;
             lp.classList.toggle('drop-remove', overLeft);
             if (overLeft) {
+              if (dragLayer) dragLayer.style.transform = `translate(${dx}px, ${dy}px)`;
               ghost.classList.remove('hidden');
               ghost.classList.add('remove');
               ghost.style.left = `${ev.clientX + 12}px`; ghost.style.top = `${ev.clientY + 12}px`;
               ghost.textContent = isGroupDrag ? `🗑 Drop to remove ${dragGroup.length} clips` : `🗑 Drop to remove "${c.name}"`;
               if (dropPreview) dropPreview.style.display = 'none';
               if (snapLineEl) snapLineEl.style.display = 'none';
+              const oldLk = document.getElementById('tlDragLinkLine');
+              if (oldLk) oldLk.style.display = 'none';
               return;
             } else {
               ghost.classList.add('hidden');
               ghost.classList.remove('remove');
             }
 
-            // Compute horizontal time delta with gentle magnetic snap
+            // Compute horizontal time delta with crisp Auto Snapping (10px threshold)
             const minOs = Math.min(...groupOrig.map((g) => g.os));
             let rawDt = Math.max(-minOs, dx / state.pxPerSec);
             let snappedX = null;
             if (state.snap) {
-              const thr = 6 / state.pxPerSec;
+              const thr = 10 / state.pxPerSec;
               const candStart = os + rawDt;
               const candEnd = candStart + c.duration;
               const pts = [0, state.playhead, ...state.clips.filter((x) => !dragIdSet.has(x.id)).flatMap((x) => [x.startTime, x.startTime + x.duration])];
+              let bestDist = thr;
               for (const p of pts) {
-                if (Math.abs(candStart - p) < thr) { rawDt = Math.max(-minOs, p - os); snappedX = p; break; }
-                if (Math.abs(candEnd - p) < thr) { rawDt = Math.max(-minOs, p - c.duration - os); snappedX = p; break; }
+                const d1 = Math.abs(candStart - p);
+                if (d1 < bestDist) { bestDist = d1; rawDt = Math.max(-minOs, p - os); snappedX = p; }
+                const d2 = Math.abs(candEnd - p);
+                if (d2 < bestDist) { bestDist = d2; rawDt = Math.max(-minOs, p - c.duration - os); snappedX = p; }
               }
             }
             lastDt = Number(rawDt.toFixed(2));
+            // Physically lock floating preview X when snapped so user feels & sees Auto Snapping!
+            const visualDx = snappedX !== null ? (lastDt * state.pxPerSec) : dx;
+            if (dragLayer) dragLayer.style.transform = `translate(${visualDx}px, ${dy}px)`;
+
             if (snapLineEl) {
               if (snappedX !== null) {
                 snapLineEl.style.display = 'block';
@@ -2706,6 +2756,33 @@
             } else {
               const curLane = sameKindLanes.find((l) => l.track === c.track) || topSame;
               dropPlan = { mode: 'existing', track: curLane ? curLane.track : c.track, lane: curLane };
+            }
+
+            // CapCut-style live orange vertical linkage line from dragged Text/Overlay/Audio to V1 main track!
+            let dragLinkEl = document.getElementById('tlDragLinkLine');
+            const v1LaneSnap = laneSnaps.find((l) => l.track === 'V1');
+            const targetIsNonV1 = (dropPlan.mode !== 'existing' || dropPlan.track !== 'V1') && c.track !== 'V1';
+            if (state.linkage && v1LaneSnap && targetIsNonV1 && origClipEls[0]) {
+              if (!dragLinkEl) {
+                dragLinkEl = document.createElement('div');
+                dragLinkEl.id = 'tlDragLinkLine';
+                dragLinkEl.style.cssText = 'position:fixed;width:1.5px;background:#f97316;box-shadow:0 0 6px rgba(249,115,22,0.7);pointer-events:none;z-index:248;';
+                document.body.appendChild(dragLinkEl);
+              }
+              const origR = origClipEls[0].getBoundingClientRect();
+              const linkX = origR.left + visualDx + 2;
+              const boxTop = origR.top + dy;
+              const boxBot = origR.bottom + dy;
+              const v1Top = v1LaneSnap.rect.top;
+              const v1Bot = v1LaneSnap.rect.bottom;
+              const yStart = boxBot <= v1Top ? boxBot : Math.min(v1Top, boxTop);
+              const yEnd = boxBot <= v1Top ? v1Top : Math.max(v1Bot, boxTop);
+              dragLinkEl.style.display = 'block';
+              dragLinkEl.style.left = `${linkX}px`;
+              dragLinkEl.style.top = `${Math.min(yStart, yEnd)}px`;
+              dragLinkEl.style.height = `${Math.max(4, Math.abs(yEnd - yStart))}px`;
+            } else if (dragLinkEl) {
+              dragLinkEl.style.display = 'none';
             }
 
             // Live smooth V1 ripple ("让位") preview without touching DOM layout/scroll
@@ -2780,12 +2857,13 @@
             if (dragLayer) dragLayer.remove();
             if (dropPreview) dropPreview.remove();
             if (snapLineEl) snapLineEl.remove();
+            document.getElementById('tlDragLinkLine')?.remove();
             origClipEls.forEach((oel) => { oel.style.opacity = ''; });
             v1OtherEls.forEach((item) => { item.el.style.transition = ''; item.el.style.transform = ''; });
             ghost.classList.add('hidden'); ghost.classList.remove('remove');
             lp.classList.remove('drop-remove'); state.snapX = null;
 
-            if (!mv) return;
+            if (!mv) { renderAll(); return; }
 
             const lpR = lp.getBoundingClientRect();
             if (ev.clientX >= lpR.left && ev.clientX <= lpR.right && ev.clientY >= lpR.top && ev.clientY <= lpR.bottom) {
@@ -2796,6 +2874,9 @@
               if (state.magnet) applyMagnet();
             } else {
               const hadV1 = groupOrig.some((g) => g.ot === 'V1');
+              // Snapshot linked Text/Overlay/Audio clips BEFORE moving V1 clips so they travel together!
+              const dragLinkMap = captureLinkageMap(dragIdSet);
+
               // Commit horizontal shift to all dragged clips
               groupOrig.forEach((g) => {
                 g.clip.startTime = Math.max(0, Number((g.os + lastDt).toFixed(2)));
@@ -2839,6 +2920,18 @@
                   applyMagnet();
                 }
               }
+
+              // Apply Track Linkage so linked Text/Overlay/Audio clips move with their V1 clips!
+              applyLinkageMap(dragLinkMap);
+
+              // Re-anchor any manually dragged non-V1 clip to the V1 clip now underneath it
+              dragGroup.forEach((dc) => {
+                if (dc.track !== 'V1') {
+                  dc.linkedV1Id = null;
+                  const v1Host = findLinkedV1(dc);
+                  if (v1Host) { dc.linkedV1Id = v1Host.id; dc.linkOffset = Number((dc.startTime - v1Host.startTime).toFixed(2)); }
+                }
+              });
 
               // Prevent overlapping on non-V1 tracks (or non-magnet V1)
               const touchedTracks = new Set(dragGroup.map((x) => x.track));
@@ -2917,6 +3010,28 @@
           window.addEventListener('mousemove', onM); window.addEventListener('mouseup', onU);
         };
         lane.appendChild(el);
+      }
+
+      // Draw CapCut-style orange vertical linkage line for selected Text/Overlay/Audio clip when Linkage is ON
+      if (state.linkage) {
+        const selNonV1 = getSelectedClips().find((x) => x.track !== 'V1');
+        if (selNonV1) {
+          const selEl = tlCanvas.querySelector(`.clip[data-cid="${selNonV1.id}"]`);
+          const v1Lane = tlCanvas.querySelector('.tl-lane[data-track="V1"]');
+          if (selEl && v1Lane) {
+            const cLane = selEl.parentElement;
+            const cTop = cLane.offsetTop + selEl.offsetTop;
+            const cBot = cTop + selEl.offsetHeight;
+            const v1Top = v1Lane.offsetTop;
+            const v1Bot = v1Top + v1Lane.offsetHeight;
+            const y1 = cBot <= v1Top ? cBot : v1Bot;
+            const y2 = cBot <= v1Top ? v1Top : cTop;
+            const lk = document.createElement('div');
+            lk.className = 'tl-link-line';
+            lk.style.cssText = `position:absolute;left:${V1_OFFSET + selNonV1.startTime * state.pxPerSec + 2}px;top:${Math.min(y1, y2)}px;width:1.5px;height:${Math.max(4, Math.abs(y2 - y1))}px;background:#f97316;opacity:0.85;box-shadow:0 0 5px rgba(249,115,22,0.55);pointer-events:none;z-index:22;`;
+            tlCanvas.appendChild(lk);
+          }
+        }
       }
 
       const scrub = (ev) => {
@@ -5668,7 +5783,7 @@ Return STRICT JSON ONLY (EditGraph v4):
     document.getElementById('btnMarker').onclick = () => { const c = state.clips.find((x)=>x.id===state.selectedId); if(c) toggleKeyframe(c); else toast('Select a clip to add marker/keyframe'); };
     document.getElementById('btnMagnet').onclick = (e) => { state.magnet=!state.magnet; e.currentTarget.classList.toggle('active',state.magnet); if(state.magnet){applyMagnet();} renderAll(); };
     document.getElementById('btnSnap').onclick = (e) => { state.snap=!state.snap; e.currentTarget.classList.toggle('active',state.snap); saveProject(); };
-    document.getElementById('btnLinkage').onclick = (e) => { state.linkage=!state.linkage; e.currentTarget.classList.toggle('active',state.linkage); saveProject(); toast(`Track Linkage: ${state.linkage?'ON':'OFF'}`); };
+    document.getElementById('btnLinkage').onclick = (e) => { state.linkage=!state.linkage; e.currentTarget.classList.toggle('active',state.linkage); renderTimeline(); saveProject(); toast(`Track Linkage: ${state.linkage?'ON':'OFF'}`); };
     // Real Voiceover Recorder (Timeline Mic Button -> records audio directly onto A1 at playhead)
     let voRecorder = null, voStream = null, voChunks = [], voStartMs = 0, voStartPlayhead = 0, voTimer = null;
     document.getElementById('btnWhisper').title = 'Record Voiceover (Click to Start / Stop)';

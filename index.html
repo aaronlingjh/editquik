@@ -2549,128 +2549,306 @@
           }
           if (!isClipSelected(c.id)) setSingleSelection(c.id);
           else state.selectedId = c.id;
-          renderAll();
+          // Update selection highlight without rebuilding timeline DOM (prevents jump!)
+          tlCanvas.querySelectorAll('.clip[data-cid]').forEach((cel) => {
+            cel.classList.toggle('selected', isClipSelected(cel.dataset.cid));
+          });
+          renderInspector();
+
           const dragGroup = getSelectedClips();
+          const dragIdSet = new Set(dragGroup.map((gc) => gc.id));
           const isGroupDrag = dragGroup.length > 1;
-          const groupOrig = isGroupDrag ? dragGroup.map((gc) => ({ clip: gc, os: gc.startTime })) : null;
-          const sx = e.clientX, sy = e.clientY, os = c.startTime; let mv = false, spawnedAbove = false;
+          const groupOrig = dragGroup.map((gc) => ({ clip: gc, os: gc.startTime, ot: gc.track }));
+          const sx = e.clientX, sy = e.clientY, os = c.startTime;
+          const myKind = c.type === 'audio' ? 'audio' : c.type === 'text' ? 'text' : 'video';
+          const savedScrollL = tlScroll.scrollLeft;
+          const savedScrollT = tlScroll.scrollTop;
+          let mv = false;
+          let dragLayer = null, dropPreview = null, snapLineEl = null;
+          let laneSnaps = [];
+          let origClipEls = [];
+          let v1OtherEls = [];
+          let lastDt = 0;
+          let dropPlan = { mode: 'existing', track: c.track, lane: null };
+
+          const getNextTrackLabel = (kind) => {
+            const prefix = kind === 'audio' ? 'A' : kind === 'text' ? 'T' : 'V';
+            let i = kind === 'video' ? 2 : 1;
+            while (state.trackOrder.includes(`${prefix}${i}`)) i++;
+            return `${prefix}${i}`;
+          };
+
+          const initDragVisuals = () => {
+            laneSnaps = Array.from(tlCanvas.querySelectorAll('.tl-lane')).map((ln) => ({
+              el: ln,
+              track: ln.dataset.track,
+              kind: state.trackMeta[ln.dataset.track]?.kind || 'video',
+              rect: ln.getBoundingClientRect(),
+            }));
+
+            dragLayer = document.createElement('div');
+            dragLayer.id = 'tlDragPreview';
+            dragLayer.style.cssText = 'position:fixed;left:0;top:0;pointer-events:none;z-index:250;will-change:transform;';
+            document.body.appendChild(dragLayer);
+
+            origClipEls = [];
+            dragGroup.forEach((gc) => {
+              const origEl = tlCanvas.querySelector(`.clip[data-cid="${gc.id}"]`);
+              if (!origEl) return;
+              origClipEls.push(origEl);
+              const r = origEl.getBoundingClientRect();
+              const clone = origEl.cloneNode(true);
+              clone.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;border:2px solid #ffffff;box-shadow:0 8px 24px rgba(0,0,0,0.68);opacity:0.96;pointer-events:none;z-index:251;`;
+              dragLayer.appendChild(clone);
+              origEl.style.opacity = '0.2';
+            });
+
+            v1OtherEls = state.clips
+              .filter((x) => x.track === 'V1' && !dragIdSet.has(x.id))
+              .sort((a, b) => a.startTime - b.startTime)
+              .map((x) => ({ clip: x, el: tlCanvas.querySelector(`.clip[data-cid="${x.id}"]`) }))
+              .filter((x) => x.el);
+            v1OtherEls.forEach((x) => { x.el.style.transition = 'transform 0.14s cubic-bezier(0.2,0.8,0.2,1)'; });
+
+            dropPreview = document.createElement('div');
+            dropPreview.id = 'tlDropPreview';
+            dropPreview.style.cssText = 'position:fixed;pointer-events:none;z-index:245;display:none;box-sizing:border-box;';
+            document.body.appendChild(dropPreview);
+
+            snapLineEl = document.createElement('div');
+            snapLineEl.id = 'tlDragSnapLine';
+            snapLineEl.style.cssText = 'position:absolute;top:0;bottom:0;width:1.5px;background:#00dae4;box-shadow:0 0 6px rgba(0,218,228,0.85);pointer-events:none;z-index:246;display:none;';
+            tlCanvas.appendChild(snapLineEl);
+          };
 
           const onM = (ev) => {
-            if (!mv && (Math.abs(ev.clientX-sx)>3 || Math.abs(ev.clientY-sy)>3)) { pushH(); mv = true; }
+            if (!mv && (Math.abs(ev.clientX - sx) > 3 || Math.abs(ev.clientY - sy) > 3)) {
+              pushH();
+              mv = true;
+              initDragVisuals();
+            }
             if (!mv) return;
-            ghost.classList.remove('hidden');
-            ghost.style.left = `${ev.clientX + 12}px`; ghost.style.top = `${ev.clientY + 12}px`;
+
+            const dx = ev.clientX - sx;
+            const dy = ev.clientY - sy;
+            if (dragLayer) dragLayer.style.transform = `translate(${dx}px, ${dy}px)`;
 
             const lpR = lp.getBoundingClientRect();
             const overLeft = ev.clientX >= lpR.left && ev.clientX <= lpR.right && ev.clientY >= lpR.top && ev.clientY <= lpR.bottom;
             lp.classList.toggle('drop-remove', overLeft);
-            ghost.classList.toggle('remove', overLeft);
-            ghost.textContent = overLeft
-              ? (isGroupDrag ? `🗑 Drop to remove ${dragGroup.length} clips` : `🗑 Drop to remove "${c.name}"`)
-              : (isGroupDrag ? `🎬 Moving ${dragGroup.length} clips` : `🎬 ${c.name}`);
-
-            if (isGroupDrag) {
-              const dt = (ev.clientX - sx) / state.pxPerSec;
-              const minOs = Math.min(...groupOrig.map((g) => g.os));
-              const clampedDt = Math.max(-minOs, dt);
-              groupOrig.forEach((g) => { g.clip.startTime = Number((g.os + clampedDt).toFixed(2)); });
-              syncMediaPlayback(); renderTimeline(); renderFrame();
+            if (overLeft) {
+              ghost.classList.remove('hidden');
+              ghost.classList.add('remove');
+              ghost.style.left = `${ev.clientX + 12}px`; ghost.style.top = `${ev.clientY + 12}px`;
+              ghost.textContent = isGroupDrag ? `🗑 Drop to remove ${dragGroup.length} clips` : `🗑 Drop to remove "${c.name}"`;
+              if (dropPreview) dropPreview.style.display = 'none';
+              if (snapLineEl) snapLineEl.style.display = 'none';
               return;
-            }
-
-            let cand = Math.max(0, os + (ev.clientX - sx) / state.pxPerSec);
-            state.snapX = null;
-            if (state.snap) {
-              const thr = 5 / state.pxPerSec;
-              const pts = [0, state.playhead, ...state.clips.filter((x) => x.id !== c.id).flatMap((x) => [x.startTime, x.startTime + x.duration])];
-              for (const p of pts) {
-                if (Math.abs(cand - p) < thr) { cand = p; state.snapX = p; break; }
-                if (Math.abs((cand + c.duration) - p) < thr) { cand = Math.max(0, p - c.duration); state.snapX = p; break; }
-              }
-            }
-            if (c.type === 'text') {
-              const others = state.clips.filter((x) => x.id !== c.id && x.track === c.track);
-              for (const o of others) {
-                if (cand < o.startTime + o.duration && cand + c.duration > o.startTime) {
-                  const snapLeft = Math.max(0, o.startTime - c.duration);
-                  const snapRight = o.startTime + o.duration;
-                  cand = Math.abs(cand - snapLeft) < Math.abs(cand - snapRight) && o.startTime >= c.duration ? snapLeft : snapRight;
-                }
-              }
-            }
-            const oldStart = c.startTime;
-            c.startTime = Number(cand.toFixed(2));
-            if (c.track === 'V1' && state.magnet) {
-              // Live ripple on V1 while dragging: neighbor clips immediately shift out of the way!
-              const dragMid = cand + c.duration / 2;
-              const others = state.clips.filter((x) => x.track === 'V1' && x.id !== c.id).sort((a, b) => a.startTime - b.startTime);
-              const before = [], after = [];
-              others.forEach((o) => ((o.startTime + o.duration / 2) <= dragMid ? before : after).push(o));
-              let cur = 0;
-              before.forEach((o) => { o.startTime = Number(cur.toFixed(2)); cur += o.duration; });
-              c.startTime = Number(cur.toFixed(2));
-              cur += c.duration;
-              after.forEach((o) => { o.startTime = Number(cur.toFixed(2)); cur += o.duration; });
             } else {
-              // Non-magnet or other tracks: never allow clips on the same track to stack/overlap
-              const others = state.clips.filter((x) => x.id !== c.id && x.track === c.track).sort((a, b) => a.startTime - b.startTime);
-              for (const o of others) {
-                if (c.startTime < o.startTime + o.duration && c.startTime + c.duration > o.startTime) {
-                  if (c.startTime + c.duration / 2 < o.startTime + o.duration / 2 && o.startTime >= c.duration) {
-                    c.startTime = Number((o.startTime - c.duration).toFixed(2));
-                  } else {
-                    c.startTime = Number((o.startTime + o.duration).toFixed(2));
-                  }
-                }
-              }
-            }
-            if (state.linkage && c.track === 'V1' && Math.abs(c.startTime - oldStart) > 0.001) {
-              const dt = c.startTime - oldStart;
-              state.clips.filter((x) => x.track !== 'V1' && x.startTime >= oldStart - 0.1 && x.startTime < oldStart + c.duration)
-                .forEach((x) => { x.startTime = Math.max(0, Number((x.startTime + dt).toFixed(2))); });
+              ghost.classList.add('hidden');
+              ghost.classList.remove('remove');
             }
 
-            const tlRect = tlCanvas.getBoundingClientRect();
-            if (!overLeft && ev.clientY >= tlRect.top && ev.clientY <= tlRect.bottom) {
-              const lanes = Array.from(tlCanvas.querySelectorAll('.tl-lane'));
-              for (const ln of lanes) {
-                const r = ln.getBoundingClientRect();
-                if (ev.clientY >= r.top && ev.clientY <= r.bottom) {
-                  const targetTrk = ln.dataset.track, tKind = state.trackMeta[targetTrk]?.kind, myKind = c.type==='audio'?'audio':c.type==='text'?'text':'video';
-                  if (tKind === myKind) c.track = targetTrk;
-                }
-              }
-              if (!spawnedAbove && c.type !== 'audio' && c.type !== 'text') {
-                const firstV = tlCanvas.querySelector(`.tl-lane[data-track="${state.trackOrder.find((n)=>state.trackMeta[n].kind==='video')}"]`);
-                if (firstV && ev.clientY < firstV.getBoundingClientRect().top - 6 && ev.clientY >= tlRect.top) {
-                  c.track = nextTrackName('V', 'video'); spawnedAbove = true;
-                }
+            // Compute horizontal time delta with gentle magnetic snap
+            const minOs = Math.min(...groupOrig.map((g) => g.os));
+            let rawDt = Math.max(-minOs, dx / state.pxPerSec);
+            let snappedX = null;
+            if (state.snap) {
+              const thr = 6 / state.pxPerSec;
+              const candStart = os + rawDt;
+              const candEnd = candStart + c.duration;
+              const pts = [0, state.playhead, ...state.clips.filter((x) => !dragIdSet.has(x.id)).flatMap((x) => [x.startTime, x.startTime + x.duration])];
+              for (const p of pts) {
+                if (Math.abs(candStart - p) < thr) { rawDt = Math.max(-minOs, p - os); snappedX = p; break; }
+                if (Math.abs(candEnd - p) < thr) { rawDt = Math.max(-minOs, p - c.duration - os); snappedX = p; break; }
               }
             }
-            renderTimeline(); renderFrame();
-          };
-          const onU = (ev) => {
-            ghost.classList.add('hidden'); lp.classList.remove('drop-remove'); state.snapX = null;
-            const lpR = lp.getBoundingClientRect();
-            if (mv && ev.clientX >= lpR.left && ev.clientX <= lpR.right && ev.clientY >= lpR.top && ev.clientY <= lpR.bottom) {
-              if (isGroupDrag) {
-                const rmSet = new Set(dragGroup.map((x) => x.id));
-                state.clips = state.clips.filter((x) => !rmSet.has(x.id));
-                setSingleSelection(null);
-                toast(`Removed ${rmSet.size} clips from timeline`);
+            lastDt = Number(rawDt.toFixed(2));
+            if (snapLineEl) {
+              if (snappedX !== null) {
+                snapLineEl.style.display = 'block';
+                snapLineEl.style.left = `${V1_OFFSET + snappedX * state.pxPerSec}px`;
               } else {
-                state.clips = state.clips.filter((x) => x.id !== c.id);
-                if (state.selectedId === c.id) setSingleSelection(null);
-                toast(`Removed "${c.name}" back to Media`);
+                snapLineEl.style.display = 'none';
               }
-              if (c.track === 'V1' && state.magnet) applyMagnet();
-            } else if (!isGroupDrag && c.track === 'V1' && state.magnet) {
-              applyMagnet();
             }
-            renderAll();
-            window.removeEventListener('mousemove', onM); window.removeEventListener('mouseup', onU);
+
+            // Determine vertical drop target (existing track OR auto-create new track V2/T2/A2)
+            const sameKindLanes = laneSnaps.filter((l) => l.kind === myKind);
+            const topSame = sameKindLanes[0];
+            const botSame = sameKindLanes[sameKindLanes.length - 1];
+            const hoveredSame = sameKindLanes.find((l) => ev.clientY >= l.rect.top && ev.clientY <= l.rect.bottom);
+
+            if (hoveredSame) {
+              dropPlan = { mode: 'existing', track: hoveredSame.track, lane: hoveredSame };
+            } else if (myKind !== 'audio' && topSame && ev.clientY < topSame.rect.top - 8) {
+              dropPlan = { mode: 'new-above', kind: myKind, insertY: topSame.rect.top - 2, label: getNextTrackLabel(myKind) };
+            } else if (myKind === 'audio' && botSame && ev.clientY > botSame.rect.bottom + 8) {
+              dropPlan = { mode: 'new-below', kind: 'audio', insertY: botSame.rect.bottom + 2, label: getNextTrackLabel('audio') };
+            } else if (myKind === 'video' && topSame && ev.clientY < topSame.rect.top) {
+              dropPlan = { mode: 'new-above', kind: 'video', insertY: topSame.rect.top - 2, label: getNextTrackLabel('video') };
+            } else {
+              const curLane = sameKindLanes.find((l) => l.track === c.track) || topSame;
+              dropPlan = { mode: 'existing', track: curLane ? curLane.track : c.track, lane: curLane };
+            }
+
+            // Live smooth V1 ripple ("让位") preview without touching DOM layout/scroll
+            const candMainStart = Math.max(0, os + lastDt);
+            if (state.magnet && v1OtherEls.length) {
+              const stayingOnV1 = (dropPlan.mode === 'existing' && dropPlan.track === 'V1' && myKind === 'video');
+              const dragMid = candMainStart + c.duration / 2;
+              const dragV1Dur = dragGroup.filter((x) => x.type !== 'audio' && x.type !== 'text').reduce((s, x) => s + x.duration, 0);
+              let cur = 0;
+              const before = [], after = [];
+              if (stayingOnV1) {
+                v1OtherEls.forEach((item) => ((item.clip.startTime + item.clip.duration / 2) <= dragMid ? before : after).push(item));
+                before.forEach((item) => {
+                  const shift = (cur - item.clip.startTime) * state.pxPerSec;
+                  item.el.style.transform = `translateX(${shift}px)`;
+                  cur += item.clip.duration;
+                });
+                cur += dragV1Dur;
+                after.forEach((item) => {
+                  const shift = (cur - item.clip.startTime) * state.pxPerSec;
+                  item.el.style.transform = `translateX(${shift}px)`;
+                  cur += item.clip.duration;
+                });
+              } else if (groupOrig.some((g) => g.ot === 'V1')) {
+                // Dragged off V1 -> show remaining V1 clips closing smoothly
+                v1OtherEls.forEach((item) => {
+                  const shift = (cur - item.clip.startTime) * state.pxPerSec;
+                  item.el.style.transform = `translateX(${shift}px)`;
+                  cur += item.clip.duration;
+                });
+              } else {
+                v1OtherEls.forEach((item) => { item.el.style.transform = ''; });
+              }
+            }
+
+            // Render crisp drop target indicator
+            if (dropPreview) {
+              const tlR = tlCanvas.getBoundingClientRect();
+              const screenX = tlR.left + V1_OFFSET + candMainStart * state.pxPerSec;
+              const screenW = Math.max(24, c.duration * state.pxPerSec);
+              if (dropPlan.mode === 'new-above' || dropPlan.mode === 'new-below') {
+                dropPreview.style.display = 'block';
+                dropPreview.style.left = `${Math.max(tlR.left + 6, screenX)}px`;
+                dropPreview.style.top = `${dropPlan.insertY - 2}px`;
+                dropPreview.style.width = `${screenW}px`;
+                dropPreview.style.height = '4px';
+                dropPreview.style.background = '#00dae4';
+                dropPreview.style.border = 'none';
+                dropPreview.style.borderRadius = '3px';
+                dropPreview.style.boxShadow = '0 0 10px rgba(0,218,228,0.9)';
+                dropPreview.innerHTML = `<span style="position:absolute;top:-20px;left:0;background:#00dae4;color:#050709;font-size:10px;font-weight:800;padding:1px 7px;border-radius:4px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,0.5);">✦ New Track ${dropPlan.label}</span>`;
+              } else if (dropPlan.lane) {
+                dropPreview.style.display = 'block';
+                dropPreview.style.left = `${screenX}px`;
+                dropPreview.style.top = `${dropPlan.lane.rect.top + 3}px`;
+                dropPreview.style.width = `${screenW}px`;
+                dropPreview.style.height = `${Math.max(20, dropPlan.lane.rect.height - 6)}px`;
+                dropPreview.style.background = 'rgba(0,218,228,0.14)';
+                dropPreview.style.border = '1.5px dashed rgba(0,218,228,0.85)';
+                dropPreview.style.borderRadius = '5px';
+                dropPreview.style.boxShadow = 'none';
+                dropPreview.innerHTML = '';
+              } else {
+                dropPreview.style.display = 'none';
+              }
+            }
           };
-          window.addEventListener('mousemove', onM); window.addEventListener('mouseup', onU);
+
+          const onU = (ev) => {
+            window.removeEventListener('mousemove', onM);
+            window.removeEventListener('mouseup', onU);
+            if (dragLayer) dragLayer.remove();
+            if (dropPreview) dropPreview.remove();
+            if (snapLineEl) snapLineEl.remove();
+            origClipEls.forEach((oel) => { oel.style.opacity = ''; });
+            v1OtherEls.forEach((item) => { item.el.style.transition = ''; item.el.style.transform = ''; });
+            ghost.classList.add('hidden'); ghost.classList.remove('remove');
+            lp.classList.remove('drop-remove'); state.snapX = null;
+
+            if (!mv) return;
+
+            const lpR = lp.getBoundingClientRect();
+            if (ev.clientX >= lpR.left && ev.clientX <= lpR.right && ev.clientY >= lpR.top && ev.clientY <= lpR.bottom) {
+              const rmSet = new Set(dragGroup.map((x) => x.id));
+              state.clips = state.clips.filter((x) => !rmSet.has(x.id));
+              setSingleSelection(null);
+              toast(isGroupDrag ? `Removed ${rmSet.size} clips from timeline` : `Removed "${c.name}" back to Media`);
+              if (state.magnet) applyMagnet();
+            } else {
+              const hadV1 = groupOrig.some((g) => g.ot === 'V1');
+              // Commit horizontal shift to all dragged clips
+              groupOrig.forEach((g) => {
+                g.clip.startTime = Math.max(0, Number((g.os + lastDt).toFixed(2)));
+              });
+
+              // Commit vertical track target (works for single AND multi-selected clips!)
+              let createdTrk = null;
+              if (dropPlan.mode === 'new-above') {
+                createdTrk = nextTrackName(myKind === 'text' ? 'T' : 'V', myKind);
+                groupOrig.forEach((g) => {
+                  const gk = g.clip.type === 'audio' ? 'audio' : g.clip.type === 'text' ? 'text' : 'video';
+                  if (gk === myKind) g.clip.track = createdTrk;
+                });
+                toast(`Moved to new track ${createdTrk}`);
+              } else if (dropPlan.mode === 'new-below') {
+                createdTrk = nextTrackName('A', 'audio');
+                groupOrig.forEach((g) => {
+                  if (g.clip.type === 'audio') g.clip.track = createdTrk;
+                });
+                toast(`Moved to new track ${createdTrk}`);
+              } else if (dropPlan.mode === 'existing' && dropPlan.track) {
+                groupOrig.forEach((g) => {
+                  const gk = g.clip.type === 'audio' ? 'audio' : g.clip.type === 'text' ? 'text' : 'video';
+                  if (gk === myKind) g.clip.track = dropPlan.track;
+                });
+              }
+
+              // Ripple V1 cleanly if magnet is on and any clip entered/stayed/left V1
+              const nowOnV1 = dragGroup.filter((x) => x.track === 'V1').sort((a, b) => a.startTime - b.startTime);
+              if (state.magnet && (nowOnV1.length || hadV1)) {
+                if (nowOnV1.length) {
+                  const dragMid = c.startTime + c.duration / 2;
+                  const othersV1 = state.clips.filter((x) => x.track === 'V1' && !dragIdSet.has(x.id)).sort((a, b) => a.startTime - b.startTime);
+                  const before = [], after = [];
+                  othersV1.forEach((o) => ((o.startTime + o.duration / 2) <= dragMid ? before : after).push(o));
+                  let cur = 0;
+                  before.forEach((o) => { o.startTime = Number(cur.toFixed(2)); cur += o.duration; });
+                  nowOnV1.forEach((dc) => { dc.startTime = Number(cur.toFixed(2)); cur += dc.duration; });
+                  after.forEach((o) => { o.startTime = Number(cur.toFixed(2)); cur += o.duration; });
+                } else {
+                  applyMagnet();
+                }
+              }
+
+              // Prevent overlapping on non-V1 tracks (or non-magnet V1)
+              const touchedTracks = new Set(dragGroup.map((x) => x.track));
+              touchedTracks.forEach((trk) => {
+                if (trk === 'V1' && state.magnet) return;
+                const movedHere = dragGroup.filter((x) => x.track === trk).sort((a, b) => a.startTime - b.startTime);
+                const staticHere = state.clips.filter((x) => x.track === trk && !dragIdSet.has(x.id)).sort((a, b) => a.startTime - b.startTime);
+                movedHere.forEach((mc) => {
+                  for (const o of staticHere) {
+                    if (mc.startTime < o.startTime + o.duration && mc.startTime + mc.duration > o.startTime) {
+                      mc.startTime = Number((o.startTime + o.duration).toFixed(2));
+                    }
+                  }
+                });
+              });
+            }
+
+            syncMediaPlayback();
+            renderAll();
+            // Keep timeline scroll position locked (zero jump!)
+            tlScroll.scrollLeft = savedScrollL;
+            tlScroll.scrollTop = savedScrollT;
+            saveProject();
+          };
+          window.addEventListener('mousemove', onM);
+          window.addEventListener('mouseup', onU);
         };
         lh.onmousedown = (e) => {
           e.stopPropagation(); pushH();

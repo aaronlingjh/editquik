@@ -2887,6 +2887,7 @@
 
     async function fetchDriveMediaItem(f) {
       if (inlineDriveBlobCache[f.id]) return inlineDriveBlobCache[f.id];
+      if (typeof ensureValidDriveToken === 'function') await ensureValidDriveToken();
       const blob = await fetch(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`, {
         headers: { Authorization: `Bearer ${gdState.token}` },
       }).then((r) => r.blob());
@@ -2908,7 +2909,7 @@
       return it;
     }
 
-    async function renderInlineDriveInPanel(hostEl, target) {
+    async function renderInlineDriveInPanel(hostEl, target, _retried = false) {
       const defRoot = target === 'ref' ? { id: 'editquik_ref', name: 'Reference' } : { id: 'editquik_import', name: 'Import' };
       const stack = inlineDriveStacks[target] || [defRoot];
       inlineDriveStacks[target] = stack;
@@ -2928,6 +2929,11 @@
       if (backBtn) backBtn.onclick = () => { stack.pop(); renderInlineDriveInPanel(hostEl, target); };
       hostEl.querySelector('#inGdRefr').onclick = () => renderInlineDriveInPanel(hostEl, target);
 
+      if (gdState.user?.email && (!gdState.token || !gdState.tokenExp || Date.now() >= gdState.tokenExp) && typeof ensureValidDriveToken === 'function') {
+        grid.innerHTML = `<div class="eq-search-loader"><div class="eq-search-head"><span class="eq-spinner"></span><span>Connecting to Google Drive...</span></div><div class="eq-skel-grid"><div class="eq-skel eq-skel-card"></div><div class="eq-skel eq-skel-card"></div><div class="eq-skel eq-skel-card"></div></div></div>`;
+        await ensureValidDriveToken();
+      }
+
       if (!gdState.token) {
         grid.innerHTML = `<div style="grid-column:1/-1;padding:18px;text-align:center;color:var(--text-sec);font-size:11px;border:1px dashed var(--border);border-radius:8px;">Connect Google Drive to browse your ${defRoot.name} folder.<br/><button id="inGdConn" class="btn-export" style="margin-top:8px;height:28px;padding:0 12px;">Connect Google</button></div>`;
         grid.querySelector('#inGdConn').onclick = async () => { await startGoogleLogin(); if (gdState.token) renderInlineDriveInPanel(hostEl, target); };
@@ -2944,6 +2950,9 @@
           folderId = await getEditQuikSubfolderId(folderId);
         }
       } catch (err) {
+        if (!_retried && typeof silentRefreshGoogleToken === 'function' && await silentRefreshGoogleToken(true)) {
+          return renderInlineDriveInPanel(hostEl, target, true);
+        }
         grid.innerHTML = `<div style="grid-column:1/-1;padding:16px;text-align:center;color:#fbbf24;font-size:11px;">Drive session expired.<br/><button id="inGdReconn" class="btn-export" style="margin-top:8px;height:26px;">Reconnect Google</button></div>`;
         grid.querySelector('#inGdReconn').onclick = async () => { await startGoogleLogin(); if (gdState.token) renderInlineDriveInPanel(hostEl, target); };
         return;
@@ -2956,7 +2965,11 @@
 
       if (res.error) {
         if (res.error.code === 401) {
-          gdState.token = ''; localStorage.removeItem('editquik_gd_token');
+          if (!_retried && typeof silentRefreshGoogleToken === 'function' && await silentRefreshGoogleToken(true)) {
+            return renderInlineDriveInPanel(hostEl, target, true);
+          }
+          gdState.token = ''; gdState.tokenExp = 0;
+          localStorage.removeItem('editquik_gd_token'); localStorage.removeItem('editquik_gd_token_exp');
           grid.innerHTML = `<div style="grid-column:1/-1;padding:16px;text-align:center;color:#fbbf24;font-size:11px;">Google Drive session expired.<br/><button id="inGdReconn" class="btn-export" style="margin-top:8px;height:26px;">Reconnect Google</button></div>`;
           grid.querySelector('#inGdReconn').onclick = async () => { await startGoogleLogin(); if (gdState.token) renderInlineDriveInPanel(hostEl, target); };
         } else {
@@ -4070,6 +4083,9 @@
       document.getElementById('aiSelRefInfo').textContent = `Active Ref: ${state.activeRef || 'Default Style'}`;
 
       // Also load Reference videos directly from Google Drive EditQuik/Reference folder
+      if (gdState.user?.email && (!gdState.token || !gdState.tokenExp || Date.now() >= gdState.tokenExp) && typeof ensureValidDriveToken === 'function') {
+        await ensureValidDriveToken();
+      }
       if (gdState.token) {
         try {
           const refFolderId = await getEditQuikSubfolderId('editquik_ref');
@@ -5694,6 +5710,7 @@ Return STRICT JSON ONLY (EditGraph v4):
     const GOOGLE_OAUTH_CLIENT_ID = localStorage.getItem('editquik_gdrive_cid_v1') || '';
     const gdState = {
       token: localStorage.getItem('editquik_gd_token') || sessionStorage.getItem('editquik_gd_token') || '',
+      tokenExp: Number(localStorage.getItem('editquik_gd_token_exp') || 0),
       user: JSON.parse(localStorage.getItem('editquik_gd_user') || sessionStorage.getItem('editquik_gd_user') || 'null'),
       folders: JSON.parse(localStorage.getItem('editquik_gd_folders') || '{}'),
       target: 'input',
@@ -5817,6 +5834,50 @@ Return STRICT JSON ONLY (EditGraph v4):
     };
     if (window.firebase && !firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
 
+    let _refreshDrivePromise = null;
+    function saveDriveToken(token) {
+      if (!token) return;
+      gdState.token = token;
+      gdState.tokenExp = Date.now() + 55 * 60 * 1000;
+      localStorage.setItem('editquik_gd_token', token);
+      localStorage.setItem('editquik_gd_token_exp', String(gdState.tokenExp));
+      localStorage.removeItem('editquik_gd_manual_disconnect');
+    }
+
+    async function silentRefreshGoogleToken(force = false) {
+      if (!window.firebase?.auth || !gdState.user?.email) return false;
+      if (localStorage.getItem('editquik_gd_manual_disconnect') === '1') return false;
+      if (!force && gdState.token && gdState.tokenExp && Date.now() < gdState.tokenExp) return true;
+      if (_refreshDrivePromise) return _refreshDrivePromise;
+      _refreshDrivePromise = (async () => {
+        try {
+          const provider = new firebase.auth.GoogleAuthProvider();
+          provider.addScope('https://www.googleapis.com/auth/drive');
+          provider.setCustomParameters({ prompt: 'none', login_hint: gdState.user.email });
+          const result = await firebase.auth().signInWithPopup(provider);
+          const token = result?.credential?.accessToken || '';
+          if (!token) return false;
+          saveDriveToken(token);
+          updateGoogleAuthUI();
+          return true;
+        } catch {
+          return false;
+        } finally {
+          _refreshDrivePromise = null;
+        }
+      })();
+      return _refreshDrivePromise;
+    }
+
+    async function ensureValidDriveToken() {
+      if (gdState.token && gdState.tokenExp && Date.now() < gdState.tokenExp) return true;
+      if (gdState.user?.email && localStorage.getItem('editquik_gd_manual_disconnect') !== '1') {
+        const ok = await silentRefreshGoogleToken(true);
+        if (ok) return true;
+      }
+      return !!gdState.token;
+    }
+
     async function startGoogleLogin() {
       if (!window.firebase?.auth) return toast('Firebase Auth SDK loading, please try again');
       try {
@@ -5827,7 +5888,7 @@ Return STRICT JSON ONLY (EditGraph v4):
         const result = await firebase.auth().signInWithPopup(provider);
         const token = result?.credential?.accessToken || '';
         gdState.token = token;
-        if (token) localStorage.setItem('editquik_gd_token', gdState.token);
+        if (token) saveDriveToken(token);
         const u = result.user;
         gdState.user = {
           name: u?.displayName || 'Google User',
@@ -5861,10 +5922,9 @@ Return STRICT JSON ONLY (EditGraph v4):
       return rootId;
     }
 
-    async function loadDriveFolder(folderKeyOrId) {
+    async function loadDriveFolder(folderKeyOrId, _retried = false) {
       gdState.currentFolderKey = folderKeyOrId || 'editquik_root';
       const connectBanner = document.getElementById('hdConnectBanner');
-      if (connectBanner) connectBanner.classList.toggle('hidden', !!gdState.token);
 
       const boxModal = document.getElementById('gdList');
       const boxHome = document.getElementById('homeDriveGrid');
@@ -5872,6 +5932,14 @@ Return STRICT JSON ONLY (EditGraph v4):
         if (boxModal) boxModal.innerHTML = html;
         if (boxHome) boxHome.innerHTML = html;
       };
+
+      // Synchronously kick off silent token refresh (inside click gesture) if token is expired or missing exp
+      if (gdState.user?.email && (!gdState.token || !gdState.tokenExp || Date.now() >= gdState.tokenExp)) {
+        setHtml(`<div class="eq-search-loader"><div class="eq-search-head"><span class="eq-spinner"></span><span>Connecting to Google Drive...</span></div><div class="eq-skel-grid"><div class="eq-skel eq-skel-card"></div><div class="eq-skel eq-skel-card"></div><div class="eq-skel eq-skel-card"></div></div></div>`);
+        await ensureValidDriveToken();
+      }
+
+      if (connectBanner) connectBanner.classList.toggle('hidden', !!gdState.token);
       if (!gdState.token) {
         setHtml(`<div style="grid-column:1/-1;padding:28px;text-align:center;color:var(--text-sec);border:1px dashed var(--border);border-radius:10px;">Connect your Google Account above to browse your EditQuik folder in Google Drive.</div>`);
         return;
@@ -5886,7 +5954,11 @@ Return STRICT JSON ONLY (EditGraph v4):
           fId = gdState.folders[folderKeyOrId] || folderKeyOrId;
         }
       } catch (err) {
-        gdState.token = ''; localStorage.removeItem('editquik_gd_token');
+        if (!_retried && await silentRefreshGoogleToken(true)) {
+          return loadDriveFolder(folderKeyOrId, null, true);
+        }
+        gdState.token = ''; gdState.tokenExp = 0;
+        localStorage.removeItem('editquik_gd_token'); localStorage.removeItem('editquik_gd_token_exp');
         if (connectBanner) connectBanner.classList.remove('hidden');
         setHtml(`<div style="grid-column:1/-1;padding:24px;text-align:center;color:#fbbf24;">Google Drive session expired — click <strong>Connect Google Account</strong> above to reconnect.</div>`);
         return;
@@ -5907,7 +5979,11 @@ Return STRICT JSON ONLY (EditGraph v4):
       }
       if (res.error) {
         if (res.error.code === 401) {
-          gdState.token = ''; localStorage.removeItem('editquik_gd_token');
+          if (!_retried && await silentRefreshGoogleToken(true)) {
+            return loadDriveFolder(folderKeyOrId, null, true);
+          }
+          gdState.token = ''; gdState.tokenExp = 0;
+          localStorage.removeItem('editquik_gd_token'); localStorage.removeItem('editquik_gd_token_exp');
           if (connectBanner) connectBanner.classList.remove('hidden');
           setHtml(`<div style="grid-column:1/-1;padding:24px;text-align:center;color:#fbbf24;">Google Drive session expired — click <strong>Connect Google Account</strong> above to reconnect.</div>`);
         } else {
@@ -6843,12 +6919,15 @@ Return STRICT JSON ONLY (EditGraph v4):
     document.getElementById('btnOpenSettings').onclick = () => openSettingsModal('general');
     document.getElementById('btnStConnectDrive').onclick = () => {
       if (gdState.token) {
-        gdState.token = '';
+        gdState.token = ''; gdState.tokenExp = 0;
         localStorage.removeItem('editquik_gd_token');
+        localStorage.removeItem('editquik_gd_token_exp');
         sessionStorage.removeItem('editquik_gd_token');
+        localStorage.setItem('editquik_gd_manual_disconnect', '1');
         updateGoogleAuthUI();
         toast('Disconnected Google Drive');
       } else {
+        localStorage.removeItem('editquik_gd_manual_disconnect');
         startGoogleLogin();
       }
     };
@@ -6885,8 +6964,8 @@ Return STRICT JSON ONLY (EditGraph v4):
     const doSignOutAll = async () => {
       profDd?.classList.add('hidden'); mobProfDd?.classList.add('hidden');
       try { if (window.firebase?.auth) await firebase.auth().signOut(); } catch {}
-      gdState.token = ''; gdState.user = null;
-      ['editquik_gd_token','editquik_gd_user','editquik_entered_v1'].forEach((k) => { localStorage.removeItem(k); sessionStorage.removeItem(k); });
+      gdState.token = ''; gdState.tokenExp = 0; gdState.user = null;
+      ['editquik_gd_token','editquik_gd_token_exp','editquik_gd_manual_disconnect','editquik_gd_user','editquik_entered_v1'].forEach((k) => { localStorage.removeItem(k); sessionStorage.removeItem(k); });
       document.getElementById('loginModal')?.classList.add('hidden');
       updateGoogleAuthUI(); showAppScreen('login'); toast('Signed out');
     };
@@ -6907,18 +6986,18 @@ Return STRICT JSON ONLY (EditGraph v4):
       renderHomeProjects();
     }
     const _origLoadDriveFolder = loadDriveFolder;
-    loadDriveFolder = async function (folderKeyOrId, folderName) {
+    loadDriveFolder = async function (folderKeyOrId, folderName, _retried = false) {
       if (homeNavMode === 'drive') {
         if (!folderKeyOrId || folderKeyOrId === 'root' || folderKeyOrId === 'editquik_root') {
           gdState.homeDirStack = [{ id: 'editquik_root', name: 'EditQuik' }];
-        } else if (folderName) {
+        } else if (typeof folderName === 'string' && folderName) {
           gdState.homeDirStack.push({ id: folderKeyOrId, name: folderName });
         }
         const bc = document.getElementById('hdBreadcrumb');
         if (bc) bc.textContent = '☁ ' + gdState.homeDirStack.map((x) => x.name).join('  ›  ');
         document.getElementById('btnHdBackDir')?.classList.toggle('hidden', gdState.homeDirStack.length <= 1);
       }
-      return _origLoadDriveFolder(folderKeyOrId);
+      return _origLoadDriveFolder(folderKeyOrId, _retried);
     };
     document.getElementById('btnHdBackDir').onclick = () => {
       if (gdState.homeDirStack.length > 1) {

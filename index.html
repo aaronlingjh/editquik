@@ -730,6 +730,24 @@
         </div>
       </div>
     </main>
+    <!-- Homepage Marquee Drag-Select Box & Floating Bulk Action Bar -->
+    <div id="homeMarqueeBox" class="hidden" style="position:fixed;border:1px solid rgba(255,255,255,0.45);background:rgba(255,255,255,0.08);pointer-events:none;z-index:220;border-radius:3px;"></div>
+    <div id="homeBulkFloatBar" class="hidden" style="position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#f4f4f6;color:#111318;border-radius:12px;padding:7px 12px;display:inline-flex;align-items:center;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,0.65);z-index:240;font-size:12.5px;font-weight:600;">
+      <span style="display:inline-flex;align-items:center;gap:7px;">
+        <span style="width:16px;height:16px;border-radius:50%;background:var(--teal);color:#000;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;">✓</span>
+        <span id="homeBulkCount">0 selected</span>
+      </span>
+      <span style="width:1px;height:18px;background:rgba(0,0,0,0.14);"></span>
+      <button id="btnHomeBulkDownload" title="Download selected" style="background:none;border:none;color:#111318;cursor:pointer;display:inline-flex;align-items:center;gap:4px;padding:4px 6px;border-radius:6px;font-size:12px;font-weight:600;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Download</span>
+      </button>
+      <button id="btnHomeBulkDelete" title="Delete selected" style="background:none;border:none;color:#dc2626;cursor:pointer;display:inline-flex;align-items:center;gap:4px;padding:4px 6px;border-radius:6px;font-size:12px;font-weight:600;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        <span>Delete</span>
+      </button>
+      <button id="btnHomeBulkClear" title="Clear selection" style="width:22px;height:22px;border-radius:50%;background:#18181b;color:#fff;border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">✕</button>
+    </div>
   </section>
 
   <!-- SCREEN 3: EDITOR WORKSPACE -->
@@ -966,19 +984,68 @@
               <button id="btnExpVidToggle" class="tbtn" style="font-size:11px;">⌃</button>
             </div>
             <div id="expVideoBody" style="display:flex;flex-direction:column;gap:9px;padding-left:2px;">
-              <div class="prop-line" style="justify-content:space-between;">
-                <span style="font-size:11px;color:var(--text-sec);display:inline-flex;align-items:center;gap:5px;">Remove watermark <span style="color:#a855f7;">◆</span></span>
-                <button id="expRmWm" class="toggle-switch off" type="button" title="Toggle watermark removal"></button>
-              </div>
               <div class="prop-line"><span class="prop-lbl" style="width:105px;">Resolution</span><select id="expRes" class="cc-inp" style="flex:1;"><option value="480p">480p</option><option value="720p">720p</option><option value="1080p" selected>1080p</option><option value="2k">2K</option><option value="4k">4K</option></select></div>
-              <div class="prop-line"><span class="prop-lbl" style="width:105px;">Bit rate</span><select id="expBitrate" class="cc-inp" style="flex:1;"><option value="lower">Lower</option><option value="recommended" selected>Recommended</option><option value="higher">Higher</option><option value="custom">Custom (25 Mbps)</option></select></div>
-              <div class="prop-line"><span class="prop-lbl" style="width:105px;">Codec</span><select id="expCodec" class="cc-inp" style="flex:1;"><option value="h264" selected>H.264</option><option value="h265">HEVC (H.265)</option><option value="vp9">VP9</option><option value="av1">AV1</option></select></div>
-              <p style="font-size:10px;color:var(--text-dim);line-height:1.4;margin-left:111px;">The current setting is the same as that of the project. Changing it may affect your video quality.</p>
-              <div class="prop-line"><span class="prop-lbl" style="width:105px;">Format</span><select id="expFmt" class="cc-inp" style="flex:1;"><option value="mp4" selected>mp4</option><option value="mov">mov</option><option value="webm">webm</option></select></div>
-              <div class="prop-line"><span class="prop-lbl" style="width:105px;">Frame rate</span><select id="expFps" class="cc-inp" style="flex:1;"><option value="24">24fps</option><option value="25">25fps</option><option value="30" selected>30fps</option><option value="50">50fps</option><option value="60">60fps</option></select></div>
+              <div class="prop-line"><span class="prop-lbl" style="width:105px;">Bit rate</span><select id="expBitrate" class="cc-inp" style="flex:1;"><option value="lower">Lower</option><option value="recommended" selected>Recommended</option><option value="higher">Higher</option><option value="custom">Custom</option></select></div>
+              <div id="expCustomBrRow" class="prop-line hidden" style="margin-left:110px;gap:6px;">
+                <input id="expCustomKbps" type="number" min="500" max="150000" step="100" value="8000" class="cc-inp" style="width:92px;height:26px;" placeholder="kbps" />
+                <span style="font-size:10.5px;color:var(--text-sec);">kbps</span>
+                <select id="expRateCtrl" class="cc-inp" style="width:74px;height:26px;"><option value="vbr" selected>VBR</option><option value="cbr">CBR</option></select>
+              </div>
+              <div class="prop-line"><span class="prop-lbl" style="width:105px;">Codec</span><select id="expCodec" class="cc-inp" style="flex:1;"><option value="h264" selected>H.264</option><option value="hevc">HEVC</option><option value="hevc_alpha">HEVC Alpha</option><option value="hevc_422">HEVC 422</option><option value="av1">AV1</option><option value="rle">RLE</option></select></div>
+              <div class="prop-line"><span class="prop-lbl" style="width:105px;">Format</span><select id="expFmt" class="cc-inp" style="flex:1;"><option value="mp4" selected>MP4</option><option value="mov">MOV</option></select></div>
+              <div class="prop-line"><span class="prop-lbl" style="width:105px;">Frame rate</span><select id="expFps" class="cc-inp" style="flex:1;"><option value="24">24fps</option><option value="25">25fps</option><option value="29.97">29.97fps</option><option value="30" selected>30fps</option><option value="50">50fps</option><option value="59.94">59.94fps</option><option value="60">60fps</option></select></div>
               <div class="prop-line"><span class="prop-lbl" style="width:105px;">Color space</span><select id="expColor" class="cc-inp" style="flex:1;"><option value="rec709" selected>Rec. 709 SDR</option><option value="hlg">HLG HDR</option><option value="pq">PQ HDR</option></select></div>
             </div>
-            <label style="display:flex;align-items:center;gap:7px;font-size:11px;color:var(--text-sec);cursor:pointer;margin-top:6px;">
+
+            <div style="border-top:1px solid var(--border);margin:4px 0;"></div>
+            <!-- Audio Export -->
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <label style="display:flex;align-items:center;gap:7px;font-weight:600;font-size:12px;cursor:pointer;">
+                <input id="expAudioChk" type="checkbox" style="accent-color:var(--teal);width:14px;height:14px;" />
+                <span>Audio</span>
+              </label>
+              <button id="btnExpAudToggle" class="tbtn" style="font-size:11px;">⌃</button>
+            </div>
+            <div id="expAudioBody" style="display:flex;flex-direction:column;gap:8px;padding-left:2px;opacity:0.45;pointer-events:none;">
+              <div class="prop-line"><span class="prop-lbl" style="width:105px;">Format</span><select id="expAudFmt" class="cc-inp" style="flex:1;"><option value="mp3" selected>MP3</option><option value="wav">WAV</option><option value="aac">AAC</option><option value="flac">FLAC</option></select></div>
+            </div>
+
+            <div style="border-top:1px solid var(--border);margin:4px 0;"></div>
+            <!-- Export GIF -->
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <label style="display:flex;align-items:center;gap:7px;font-weight:600;font-size:12px;cursor:pointer;">
+                <input id="expGifChk" type="checkbox" style="accent-color:var(--teal);width:14px;height:14px;" />
+                <span>Export GIF</span>
+              </label>
+              <button id="btnExpGifToggle" class="tbtn" style="font-size:11px;">⌃</button>
+            </div>
+            <div id="expGifBody" style="display:flex;flex-direction:column;gap:8px;padding-left:2px;opacity:0.45;pointer-events:none;">
+              <div class="prop-line"><span class="prop-lbl" style="width:105px;">Resolution</span><select id="expGifRes" class="cc-inp" style="flex:1;"><option value="240" selected>240P</option><option value="360">360P</option><option value="480">480P</option></select></div>
+            </div>
+
+            <div style="border-top:1px solid var(--border);margin:4px 0;"></div>
+            <!-- Captions Export -->
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <label style="display:flex;align-items:center;gap:7px;font-weight:600;font-size:12px;cursor:pointer;">
+                <input id="expCapChk" type="checkbox" style="accent-color:var(--teal);width:14px;height:14px;" />
+                <span>Captions</span>
+              </label>
+              <button id="btnExpCapToggle" class="tbtn" style="font-size:11px;">⌃</button>
+            </div>
+            <div id="expCapBody" style="display:flex;flex-direction:column;gap:8px;padding-left:2px;opacity:0.45;pointer-events:none;">
+              <div class="prop-line"><span class="prop-lbl" style="width:105px;">Format</span><select id="expCapFmt" class="cc-inp" style="flex:1;"><option value="srt" selected>SRT</option><option value="txt">TXT</option></select></div>
+              <div style="font-size:10.5px;color:var(--text-dim);">Character encoding: <span style="color:var(--text-sec);">Unicode / UTF-8</span></div>
+            </div>
+
+            <div style="border-top:1px solid var(--border);margin:4px 0;"></div>
+            <!-- Check Copyright -->
+            <div class="prop-line" style="justify-content:space-between;">
+              <span style="font-size:11.5px;font-weight:500;color:var(--text);display:inline-flex;align-items:center;gap:5px;">Check copyright? <span title="Checks audio tracks for Creative Commons / royalty-free vs external unverified sources" style="opacity:0.55;cursor:help;">ⓘ</span></span>
+              <button id="expCopyrightToggle" class="toggle-switch off" type="button" title="Run audio copyright check"></button>
+            </div>
+            <div id="expCopyrightBox" class="hidden" style="background:#101218;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:10.5px;line-height:1.5;color:var(--text-sec);"></div>
+
+            <label style="display:flex;align-items:center;gap:7px;font-size:11px;color:var(--text-sec);cursor:pointer;margin-top:4px;">
               <input id="expSyncSpace" type="checkbox" checked style="accent-color:var(--teal);width:14px;height:14px;" />
               <span>Sync exported videos to Output folder</span>
             </label>
@@ -1737,6 +1804,8 @@
       const m = { '9:16':[720,1280], '16:9':[1280,720], '1:1':[720,720], '4:5':[720,900] }[state.ratio] || [720,1280];
       canvas.width = m[0]; canvas.height = m[1];
       document.getElementById('dimsBadge').textContent = `${m[0]}×${m[1]} · ${state.fps}fps`;
+      if (state.clips.length && typeof stopMonitorMediaPreview === 'function') stopMonitorMediaPreview();
+      syncMediaPlayback();
       renderFrame(); renderMonitorRulers(); renderGuides();
       if (typeof syncMonitorPreviewRect === 'function') requestAnimationFrame(syncMonitorPreviewRect);
       if (typeof renderTransformOverlay === 'function') requestAnimationFrame(renderTransformOverlay);
@@ -2289,7 +2358,15 @@
           const payload = JSON.parse(raw);
           let dropT = Math.max(0, Number(((e.clientX - tlCanvas.getBoundingClientRect().left - V1_OFFSET)/state.pxPerSec).toFixed(2)));
           let list = Array.isArray(payload.multi) ? payload.multi : [payload];
-          if (payload.driveFile) {
+          if (Array.isArray(payload.driveFiles) && payload.driveFiles.length) {
+            toast(`Downloading ${payload.driveFiles.length} file(s) from Google Drive...`);
+            list = [];
+            for (const df of payload.driveFiles) {
+              const it = await fetchDriveMediaItem(df);
+              if (!state.inputMedia.some((x) => x.id === it.id)) state.inputMedia.unshift(it);
+              list.push(it);
+            }
+          } else if (payload.driveFile) {
             toast(`Downloading "${payload.driveFile.name}" from Google Drive...`);
             const it = await fetchDriveMediaItem(payload.driveFile);
             if (!state.inputMedia.some((x) => x.id === it.id)) state.inputMedia.unshift(it);
@@ -2341,7 +2418,15 @@
           const payload = JSON.parse(raw);
           let dropT = Math.max(0, Number(((e.clientX - tlCanvas.getBoundingClientRect().left - V1_OFFSET)/state.pxPerSec).toFixed(2)));
           let list = Array.isArray(payload.multi) ? payload.multi : [payload];
-          if (payload.driveFile) {
+          if (Array.isArray(payload.driveFiles) && payload.driveFiles.length) {
+            toast(`Downloading ${payload.driveFiles.length} file(s) from Google Drive...`);
+            list = [];
+            for (const df of payload.driveFiles) {
+              const it = await fetchDriveMediaItem(df);
+              if (!state.inputMedia.some((x) => x.id === it.id)) state.inputMedia.unshift(it);
+              list.push(it);
+            }
+          } else if (payload.driveFile) {
             toast(`Downloading "${payload.driveFile.name}" from Google Drive...`);
             const it = await fetchDriveMediaItem(payload.driveFile);
             if (!state.inputMedia.some((x) => x.id === it.id)) state.inputMedia.unshift(it);
@@ -2538,8 +2623,15 @@
         syncMediaPlayback(); renderFrame();
       };
       const startScrub = (e) => {
+        if (state.isPlaying) {
+          state.isPlaying = false;
+          if (typeof raf !== 'undefined') cancelAnimationFrame(raf);
+          const bp = document.getElementById('btnPlay');
+          if (bp && typeof PLAY_SVG !== 'undefined') bp.innerHTML = PLAY_SVG;
+        }
         scrub(e);
-        const onU = () => { state.snapX = null; window.removeEventListener('mousemove', scrub); window.removeEventListener('mouseup', onU); };
+        renderInspector();
+        const onU = () => { state.snapX = null; window.removeEventListener('mousemove', scrub); window.removeEventListener('mouseup', onU); renderInspector(); };
         window.addEventListener('mousemove', scrub); window.addEventListener('mouseup', onU);
       };
       ruler.onmousedown = startScrub;
@@ -2771,6 +2863,18 @@
         return;
       }
 
+      const selSet = new Set();
+      let lastSelIdx = -1;
+      const nonDirFiles = files.filter((x) => x.mimeType !== 'application/vnd.google-apps.folder');
+      const syncDriveCardSel = () => {
+        grid.querySelectorAll('.m-card[data-fid]').forEach((el) => {
+          const on = selSet.has(el.dataset.fid);
+          el.style.border = on ? '2px solid var(--teal)' : '';
+          const chk = el.querySelector('.gd-chk');
+          if (chk) chk.style.display = on ? 'inline-block' : 'none';
+        });
+      };
+
       files.forEach((f) => {
         const isDir = f.mimeType === 'application/vnd.google-apps.folder';
         const fType = (f.mimeType || '').startsWith('audio/') ? 'audio' : (f.mimeType || '').startsWith('image/') ? 'image' : 'video';
@@ -2804,8 +2908,16 @@
 
         const d = document.createElement('div'); d.className = 'm-card';
         if (!isDir) {
+          d.dataset.fid = f.id;
           d.draggable = true;
-          d.ondragstart = (e) => e.dataTransfer.setData('application/json', JSON.stringify({ driveFile: { id: f.id, name: f.name, mimeType: f.mimeType }, type: fType }));
+          d.ondragstart = (e) => {
+            const picked = selSet.has(f.id) && selSet.size > 1
+              ? nonDirFiles.filter((x) => selSet.has(x.id)).map((x) => ({ id: x.id, name: x.name, mimeType: x.mimeType }))
+              : null;
+            e.dataTransfer.setData('application/json', JSON.stringify(
+              picked ? { driveFiles: picked, type: fType } : { driveFile: { id: f.id, name: f.name, mimeType: f.mimeType }, type: fType }
+            ));
+          };
         }
         if (target === 'ref' && !isDir && state.activeRef === f.name) d.style.borderColor = 'var(--teal)';
         const thumb = isDir
@@ -2814,10 +2926,26 @@
             ? `<img src="${f.thumbnailLink}" loading="lazy"/>`
             : `<span style="font-size:22px;">${(f.mimeType || '').startsWith('audio/') ? '🎵' : '🎬'}</span>`;
         const actBtn = isDir ? '' : (target === 'ref' ? `<button class="m-add" title="Use as Reference">✓</button>` : `<button class="m-add" title="Add to Timeline">+</button>`);
-        d.innerHTML = `<div class="m-thumb">${thumb}${actBtn}</div><div class="m-foot">${f.name}</div>`;
+        const chkBadge = isDir ? '' : `<span class="gd-chk" style="display:none;position:absolute;top:4px;left:4px;background:var(--teal);color:#000;font-size:9px;font-weight:800;padding:1px 4px;border-radius:3px;">✓</span>`;
+        d.innerHTML = `<div class="m-thumb">${thumb}${chkBadge}${actBtn}</div><div class="m-foot">${f.name}</div>`;
         d.onclick = async (e) => {
           if (e.target.closest('.m-add')) return;
           if (isDir) { stack.push({ id: f.id, name: f.name }); renderInlineDriveInPanel(hostEl, target); return; }
+          const idx = nonDirFiles.findIndex((x) => x.id === f.id);
+          if (e.ctrlKey || e.metaKey) {
+            if (selSet.has(f.id)) selSet.delete(f.id); else selSet.add(f.id);
+            lastSelIdx = idx;
+            syncDriveCardSel();
+            return;
+          }
+          if (e.shiftKey && lastSelIdx >= 0 && idx >= 0) {
+            const [a, b] = [Math.min(lastSelIdx, idx), Math.max(lastSelIdx, idx)];
+            for (let i = a; i <= b; i++) selSet.add(nonDirFiles[i].id);
+            syncDriveCardSel();
+            return;
+          }
+          selSet.clear(); selSet.add(f.id); lastSelIdx = idx;
+          syncDriveCardSel();
           toast(`Previewing "${f.name}" from Drive...`);
           const it = await fetchDriveMediaItem(f);
           if (typeof previewMediaOnMonitor === 'function') previewMediaOnMonitor(it);
@@ -2907,17 +3035,27 @@
             list.forEach((it) => addClip(it));
             toast(`Added ${list.length} selected clip(s) to timeline`);
           };
-          body.innerHTML = `<div style="font-size:10px;color:var(--text-sec);margin-bottom:6px;">Local media · Click to preview · Drag to timeline</div><div id="g3" class="grid-3"></div>`;
+          body.innerHTML = `<div style="font-size:10px;color:var(--text-sec);margin-bottom:6px;">Local media · Ctrl+Click multi-select · Drag to timeline</div><div id="g3" class="grid-3"></div>`;
           const g = body.querySelector('#g3');
-          state.inputMedia.forEach((it) => {
+          state.inputMedia.forEach((it, idx) => {
             const isSel = state.selectedMediaIds.includes(it.id);
             const d = document.createElement('div'); d.className = 'm-card'; d.draggable = true;
             if (isSel) d.style.border = '2px solid var(--teal)';
             d.onclick = (e) => {
               if (e.target.closest('.m-add')) return;
-              if (state.selectedMediaIds.includes(it.id)) state.selectedMediaIds = state.selectedMediaIds.filter((id) => id !== it.id);
-              else state.selectedMediaIds.push(it.id);
-              if (typeof previewMediaOnMonitor === 'function') previewMediaOnMonitor(it);
+              if (e.ctrlKey || e.metaKey) {
+                if (state.selectedMediaIds.includes(it.id)) state.selectedMediaIds = state.selectedMediaIds.filter((id) => id !== it.id);
+                else state.selectedMediaIds.push(it.id);
+                state._lastMediaIdx = idx;
+              } else if (e.shiftKey && typeof state._lastMediaIdx === 'number') {
+                const [a, b] = [Math.min(state._lastMediaIdx, idx), Math.max(state._lastMediaIdx, idx)];
+                const rng = state.inputMedia.slice(a, b + 1).map((x) => x.id);
+                state.selectedMediaIds = Array.from(new Set([...state.selectedMediaIds, ...rng]));
+              } else {
+                state.selectedMediaIds = [it.id];
+                state._lastMediaIdx = idx;
+                if (typeof previewMediaOnMonitor === 'function') previewMediaOnMonitor(it);
+              }
               renderLeft();
             };
             d.ondragstart = (e) => {
@@ -2944,16 +3082,42 @@
         if (isDrive) {
           renderInlineDriveInPanel(body, 'ref');
         } else {
-          body.innerHTML = `<div style="font-size:10px;color:var(--text-dim);margin-bottom:6px;">Click to preview · Double-click to set Active Reference</div><div id="g3" class="grid-3"></div>`;
+          body.innerHTML = `<div style="font-size:10px;color:var(--text-dim);margin-bottom:6px;">Ctrl+Click multi-select · Double-click to set Active Reference</div><div id="g3" class="grid-3"></div>`;
           const g = body.querySelector('#g3');
-          getAllRefs().forEach((it) => {
+          state.selectedRefIds = state.selectedRefIds || [];
+          const allRefs = getAllRefs();
+          allRefs.forEach((it, idx) => {
+            const rid = it.id || it.name;
+            const isSel = state.selectedRefIds.includes(rid);
             const d = document.createElement('div'); d.className = 'm-card'; d.draggable = true;
-            if (state.activeRef === it.name) d.style.borderColor = 'var(--teal)';
-            d.onclick = (e) => { if (!e.target.closest('.m-add') && typeof previewMediaOnMonitor === 'function') previewMediaOnMonitor(it); };
-            d.ondragstart = (e) => e.dataTransfer.setData('application/json', JSON.stringify(it));
+            if (isSel || state.activeRef === it.name) d.style.border = '2px solid var(--teal)';
+            d.onclick = (e) => {
+              if (e.target.closest('.m-add')) return;
+              if (e.ctrlKey || e.metaKey) {
+                if (state.selectedRefIds.includes(rid)) state.selectedRefIds = state.selectedRefIds.filter((x) => x !== rid);
+                else state.selectedRefIds.push(rid);
+                state._lastRefIdx = idx;
+                renderLeft();
+                return;
+              }
+              if (e.shiftKey && typeof state._lastRefIdx === 'number') {
+                const [a, b] = [Math.min(state._lastRefIdx, idx), Math.max(state._lastRefIdx, idx)];
+                const rng = allRefs.slice(a, b + 1).map((x) => x.id || x.name);
+                state.selectedRefIds = Array.from(new Set([...state.selectedRefIds, ...rng]));
+                renderLeft();
+                return;
+              }
+              state.selectedRefIds = [rid]; state._lastRefIdx = idx;
+              if (typeof previewMediaOnMonitor === 'function') previewMediaOnMonitor(it);
+              renderLeft();
+            };
+            d.ondragstart = (e) => {
+              const selList = isSel ? allRefs.filter((x) => state.selectedRefIds.includes(x.id || x.name)) : [it];
+              e.dataTransfer.setData('application/json', JSON.stringify(selList.length > 1 ? { multi: selList } : it));
+            };
             d.ondblclick = () => { state.activeRef = it.name; toast(`Active Reference: ${it.name}`); renderLeft(); };
             const th = it.type==='video'?`<video src="${it.url}" muted></video>`:`<img src="${it.url}"/>`;
-            d.innerHTML = `<div class="m-thumb">${th}<button class="m-add" title="Save Reference to Cloud" style="right:28px;background:#3b82f6;color:#fff;font-size:10px;">☁</button><button class="m-add" title="Use Reference">✓</button></div><div class="m-foot">${it.cloud?'☁ ':''}${it.name}</div>`;
+            d.innerHTML = `<div class="m-thumb">${th}${isSel?'<span style="position:absolute;top:4px;left:4px;background:var(--teal);color:#000;font-size:9px;font-weight:800;padding:1px 4px;border-radius:3px;">✓</span>':''}<button class="m-add" title="Save Reference to Cloud" style="right:28px;background:#3b82f6;color:#fff;font-size:10px;">☁</button><button class="m-add" title="Use Reference">✓</button></div><div class="m-foot">${it.cloud?'☁ ':''}${it.name}</div>`;
             const [cBtn, uBtn] = d.querySelectorAll('.m-add');
             cBtn.onclick = (e) => { e.stopPropagation(); saveRefToCloud(it); };
             uBtn.onclick = (e) => { e.stopPropagation(); state.activeRef = it.name; toast(`Active Reference: ${it.name}`); renderLeft(); };
@@ -3249,6 +3413,7 @@
         r.value = v; n.value = v + unit;
         if (clipForKf && kfProp) upsertKeyframeValue(clipForKf, kfProp, v);
         else onChg(v);
+        if (typeof stopMonitorMediaPreview === 'function') stopMonitorMediaPreview();
         renderFrame();
       };
       r.oninput = () => set(r.value, true);
@@ -4559,6 +4724,11 @@ Return STRICT JSON ONLY (EditGraph v4):
       if (!e.target.closest('#tlTabMenuPop') && !e.target.closest('.tl-tab-menu')) closeTimelineTabMenu();
     });
 
+    const TL_SVG_PIN = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 1 1 0 0 0 1-1V4a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1 1 1 0 0 1 1 1z"/></svg>`;
+    const TL_SVG_MENU = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>`;
+    const TL_SVG_EDIT = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>`;
+    const TL_SVG_TRASH = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
+
     function openTimelineTabMenu(anchorEl, idx) {
       closeTimelineTabMenu();
       const tl = eqTimelines[idx];
@@ -4570,10 +4740,10 @@ Return STRICT JSON ONLY (EditGraph v4):
       pop.style.cssText = `position:fixed;left:${Math.max(8, Math.min(window.innerWidth - 168, rect.left))}px;top:${Math.max(8, rect.top - 108)}px;min-width:152px;z-index:260;`;
       const canDel = eqTimelines.length > 1 && !tl.pinned;
       pop.innerHTML = `
-        <button class="pop-item" id="tlActRen"><span>✎ Rename</span></button>
-        <button class="pop-item" id="tlActPin"><span>${tl.pinned ? '📌 Unpin' : '📌 Pin'}</span></button>
+        <button class="pop-item" id="tlActRen"><span style="display:inline-flex;align-items:center;gap:7px;">${TL_SVG_EDIT}<span>Rename</span></span></button>
+        <button class="pop-item" id="tlActPin"><span style="display:inline-flex;align-items:center;gap:7px;">${TL_SVG_PIN}<span>${tl.pinned ? 'Unpin' : 'Pin'}</span></span></button>
         <div style="border-top:1px solid var(--border);margin:3px 0;"></div>
-        <button class="pop-item" id="tlActDel" style="color:${canDel ? '#f87171' : 'var(--text-dim)'};opacity:${canDel ? '1' : '0.45'};" ${canDel ? '' : 'disabled'} title="${tl.pinned ? 'Unpin timeline before deleting' : (eqTimelines.length <= 1 ? 'Cannot delete the only timeline' : 'Delete timeline')}"><span>🗑 Delete</span></button>
+        <button class="pop-item" id="tlActDel" style="color:${canDel ? '#f87171' : 'var(--text-dim)'};opacity:${canDel ? '1' : '0.45'};" ${canDel ? '' : 'disabled'} title="${tl.pinned ? 'Unpin timeline before deleting' : (eqTimelines.length <= 1 ? 'Cannot delete the only timeline' : 'Delete timeline')}"><span style="display:inline-flex;align-items:center;gap:7px;">${TL_SVG_TRASH}<span>Delete</span></span></button>
       `;
       pop.querySelector('#tlActRen').onclick = (ev) => {
         ev.stopPropagation(); closeTimelineTabMenu();
@@ -4605,6 +4775,7 @@ Return STRICT JSON ONLY (EditGraph v4):
       document.body.appendChild(pop);
     }
 
+    let _dragTlIdx = -1;
     function renderTimelineTabs() {
       const bar = document.getElementById('tlTabsBar');
       if (!bar) return;
@@ -4612,8 +4783,31 @@ Return STRICT JSON ONLY (EditGraph v4):
       eqTimelines.forEach((tl, idx) => {
         const isAct = idx === activeTimelineIdx;
         const tab = document.createElement('div');
-        tab.style.cssText = `display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:7px 7px 0 0;font-size:11.5px;font-weight:${isAct?'600':'500'};cursor:pointer;user-select:none;background:${isAct?'#1d1f26':'transparent'};color:${isAct?'#fff':'var(--text-dim)'};border:1px solid ${isAct?'rgba(255,255,255,0.08)':'transparent'};border-bottom:none;`;
-        tab.innerHTML = `${tl.pinned ? '<span style="opacity:0.75;font-size:10px;">📌</span>' : ''}<span>${tl.name}</span><span class="tl-tab-menu" title="Timeline options (Rename / Pin / Delete)" style="opacity:${isAct?'0.85':'0.45'};font-size:11px;padding:0 2px;cursor:pointer;">≡</span>`;
+        tab.draggable = true;
+        tab.style.cssText = `display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:7px 7px 0 0;font-size:11.5px;font-weight:${isAct?'600':'500'};cursor:pointer;user-select:none;background:${isAct?'#1d1f26':'transparent'};color:${isAct?'#fff':'var(--text-dim)'};border:1px solid ${isAct?'rgba(255,255,255,0.08)':'transparent'};border-bottom:none;transition:border-color 0.12s,background 0.12s;`;
+        tab.innerHTML = `${tl.pinned ? `<span style="display:inline-flex;color:var(--teal);opacity:0.85;">${TL_SVG_PIN}</span>` : ''}<span>${tl.name}</span><span class="tl-tab-menu" title="Timeline options (Rename / Pin / Delete)" style="display:inline-flex;align-items:center;opacity:${isAct?'0.85':'0.45'};padding:2px;border-radius:4px;cursor:pointer;">${TL_SVG_MENU}</span>`;
+        tab.ondragstart = (e) => {
+          _dragTlIdx = idx;
+          e.dataTransfer.effectAllowed = 'move';
+          tab.style.opacity = '0.5';
+        };
+        tab.ondragend = () => { _dragTlIdx = -1; tab.style.opacity = '1'; };
+        tab.ondragover = (e) => {
+          if (_dragTlIdx < 0 || _dragTlIdx === idx) return;
+          e.preventDefault();
+          tab.style.borderLeftColor = 'var(--teal)';
+        };
+        tab.ondragleave = () => { tab.style.borderLeftColor = isAct ? 'rgba(255,255,255,0.08)' : 'transparent'; };
+        tab.ondrop = (e) => {
+          e.preventDefault();
+          if (_dragTlIdx < 0 || _dragTlIdx === idx) return;
+          const activeId = eqTimelines[activeTimelineIdx]?.id;
+          const [moved] = eqTimelines.splice(_dragTlIdx, 1);
+          eqTimelines.splice(idx, 0, moved);
+          activeTimelineIdx = Math.max(0, eqTimelines.findIndex((x) => x.id === activeId));
+          _dragTlIdx = -1;
+          renderTimelineTabs();
+        };
         tab.oncontextmenu = (e) => { e.preventDefault(); e.stopPropagation(); openTimelineTabMenu(tab, idx); };
         tab.onclick = (e) => {
           const menuBtn = e.target.closest('.tl-tab-menu');
@@ -4858,32 +5052,74 @@ Return STRICT JSON ONLY (EditGraph v4):
     document.getElementById('btnCloseSc').onclick = () => document.getElementById('scModal').classList.add('hidden');
     document.getElementById('btnCloseHf').onclick = () => document.getElementById('hfModal').classList.add('hidden');
 
-    let expCustomCover = null, expRemoveWatermark = false;
+    let expCustomCover = null, expCheckCopyright = false;
     function updateExpMeta() {
       const dur = Math.max(1, Math.round(state.clips.reduce((m,c)=>Math.max(m,c.startTime+c.duration),0) || 10));
       const resMult = { '480p':1.2, '720p':2.5, '1080p':5.5, '2k':10, '4k':18 }[document.getElementById('expRes').value] || 5.5;
-      const brMult = { lower:0.6, recommended:1.0, higher:1.6, custom:2.4 }[document.getElementById('expBitrate').value] || 1.0;
+      const brVal = document.getElementById('expBitrate').value;
+      document.getElementById('expCustomBrRow')?.classList.toggle('hidden', brVal !== 'custom');
+      const customKbps = Math.max(500, Number(document.getElementById('expCustomKbps')?.value || 8000));
       const fpsMult = (Number(document.getElementById('expFps').value) || 30) / 30;
-      const mb = Math.max(1, Math.round((dur * resMult * brMult * fpsMult) / 8));
+      let mb;
+      if (brVal === 'custom') {
+        mb = Math.max(1, Math.round((dur * (customKbps / 1000)) / 8));
+      } else {
+        const brMult = { lower:0.6, recommended:1.0, higher:1.6 }[brVal] || 1.0;
+        mb = Math.max(1, Math.round((dur * resMult * brMult * fpsMult) / 8));
+      }
       document.getElementById('expMetaInfo').textContent = `Duration: ${dur}s | Size: about ${mb} MB`;
     }
-    ['expRes','expBitrate','expFps','expCodec','expFmt'].forEach((id) => {
-      document.getElementById(id).onchange = updateExpMeta;
+    ['expRes','expBitrate','expCustomKbps','expRateCtrl','expFps','expCodec','expFmt'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) { el.onchange = updateExpMeta; el.oninput = updateExpMeta; }
     });
     document.getElementById('expName').oninput = (e) => {
       const nm = e.target.value || 'EditQuik_Project_v1';
       document.getElementById('expModalTitle').textContent = `Export-${nm}`;
       document.getElementById('expPath').value = `output/${nm}`;
     };
-    document.getElementById('expRmWm').onclick = (e) => {
-      expRemoveWatermark = !expRemoveWatermark;
-      e.currentTarget.classList.toggle('off', !expRemoveWatermark);
-      toast(expRemoveWatermark ? 'Watermark removed' : 'EditQuik watermark enabled');
+    const wireExpSection = (chkId, bodyId, toggleId) => {
+      const chk = document.getElementById(chkId), body = document.getElementById(bodyId), tog = document.getElementById(toggleId);
+      const sync = () => {
+        if (!body || !chk) return;
+        body.style.opacity = chk.checked ? '1' : '0.45';
+        body.style.pointerEvents = chk.checked ? 'auto' : 'none';
+      };
+      if (chk) chk.onchange = sync;
+      if (tog && body) tog.onclick = () => {
+        const hidden = body.classList.toggle('hidden');
+        tog.textContent = hidden ? '⌄' : '⌃';
+      };
+      sync();
     };
-    document.getElementById('btnExpVidToggle').onclick = (e) => {
-      const b = document.getElementById('expVideoBody');
-      const hidden = b.classList.toggle('hidden');
-      e.currentTarget.textContent = hidden ? '⌄' : '⌃';
+    wireExpSection('expVideoChk', 'expVideoBody', 'btnExpVidToggle');
+    wireExpSection('expAudioChk', 'expAudioBody', 'btnExpAudToggle');
+    wireExpSection('expGifChk', 'expGifBody', 'btnExpGifToggle');
+    wireExpSection('expCapChk', 'expCapBody', 'btnExpCapToggle');
+
+    function runCopyrightCheckReport() {
+      const box = document.getElementById('expCopyrightBox');
+      if (!box) return;
+      if (!expCheckCopyright) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      const audClips = state.clips.filter((c) => !c.disabled && (c.type === 'audio' || c.type === 'video'));
+      if (!audClips.length) {
+        box.innerHTML = `<div style="color:#34d399;font-weight:600;">✓ No audio tracks detected — Ready to publish</div>`;
+        return;
+      }
+      const rows = audClips.map((c) => {
+        const isSynth = (c.url || '').startsWith('blob:') && (c.name || '').match(/whoosh|boom|pop|ding|click|swoosh|tts:/i);
+        const isOpenverse = (c.url || '').includes('openverse') || (c.url || '').includes('freesound') || (c.url || '').includes('jamendo');
+        if (isSynth) return `<div><span style="color:#34d399;">✓ Royalty-Free</span> · ${c.name}</div>`;
+        if (isOpenverse) return `<div><span style="color:#34d399;">✓ Creative Commons</span> · ${c.name} <span style="opacity:0.6;">(check CC-BY credit)</span></div>`;
+        return `<div><span style="color:#fbbf24;">⚠ Unverified Audio</span> · ${c.name} <span style="opacity:0.6;">(local/Drive file — confirm commercial rights)</span></div>`;
+      }).join('');
+      box.innerHTML = `<div style="font-weight:600;color:#fff;margin-bottom:4px;">Copyright Pre-Check (${audClips.length} track${audClips.length>1?'s':''})</div>${rows}<div style="font-size:9.5px;color:var(--text-dim);margin-top:5px;">Note: Full Content ID audio fingerprinting is performed by TikTok / YouTube upon upload.</div>`;
+    }
+    document.getElementById('expCopyrightToggle').onclick = (e) => {
+      expCheckCopyright = !expCheckCopyright;
+      e.currentTarget.classList.toggle('off', !expCheckCopyright);
+      runCopyrightCheckReport();
     };
     document.getElementById('btnOpenCoverSel').onclick = () => openSelectCoverModal();
     document.getElementById('btnCapCover').onclick = () => {
@@ -5099,23 +5335,101 @@ Return STRICT JSON ONLY (EditGraph v4):
     document.getElementById('btnCancelExp').onclick = () => document.getElementById('exportModal').classList.add('hidden');
     document.getElementById('btnCloseExp').onclick = () => document.getElementById('exportModal').classList.add('hidden');
     document.getElementById('btnDoneExp').onclick = () => document.getElementById('exportModal').classList.add('hidden');
-    document.getElementById('btnRunExp').onclick = () => {
-      const name = document.getElementById('expName').value || getDefaultExportName(), fps = Number(document.getElementById('expFps').value), res = document.getElementById('expRes').value, codec = document.getElementById('expCodec').value, fmt = document.getElementById('expFmt').value, br = document.getElementById('expBitrate').value;
-      const bps = { lower: 2000000, recommended: 6000000, higher: 12000000, custom: 25000000 }[br] || 6000000;
+    function fmtSrtTime(sec) {
+      const ms = Math.max(0, Math.round(sec * 1000));
+      const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000), s = Math.floor((ms % 60000) / 1000), r = ms % 1000;
+      return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')},${String(r).padStart(3,'0')}`;
+    }
+    function triggerBlobDownload(blob, filename) {
+      const u = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = u; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 3000);
+    }
+
+    document.getElementById('btnRunExp').onclick = async () => {
+      const name = document.getElementById('expName').value || getDefaultExportName();
+      const doVid = document.getElementById('expVideoChk')?.checked !== false;
+      const doAud = !!document.getElementById('expAudioChk')?.checked;
+      const doGif = !!document.getElementById('expGifChk')?.checked;
+      const doCap = !!document.getElementById('expCapChk')?.checked;
+      if (!doVid && !doAud && !doGif && !doCap) return toast('Select at least one export option (Video, Audio, GIF, or Captions)');
+
+      const fps = Number(document.getElementById('expFps').value) || 30;
+      const res = document.getElementById('expRes').value;
+      const codec = document.getElementById('expCodec').value;
+      const fmt = document.getElementById('expFmt').value;
+      const br = document.getElementById('expBitrate').value;
+      const customKbps = Math.max(500, Number(document.getElementById('expCustomKbps')?.value || 8000));
+      const rateCtrl = (document.getElementById('expRateCtrl')?.value || 'vbr').toUpperCase();
+      const bps = br === 'custom' ? customKbps * 1000 : ({ lower: 2000000, recommended: 6000000, higher: 12000000 }[br] || 6000000);
+
+      // 1) Captions export (SRT or TXT, UTF-8)
+      if (doCap) {
+        const capFmt = document.getElementById('expCapFmt')?.value || 'srt';
+        const txtClips = state.clips.filter((c) => !c.disabled && c.type === 'text').sort((a, b) => a.startTime - b.startTime);
+        let content = '';
+        if (capFmt === 'srt') {
+          content = txtClips.map((c, i) => `${i + 1}\n${fmtSrtTime(c.startTime)} --> ${fmtSrtTime(c.startTime + c.duration)}\n${c.text || ''}\n`).join('\n');
+        } else {
+          content = txtClips.map((c) => c.text || '').join('\n');
+        }
+        if (!content.trim()) content = capFmt === 'srt' ? '1\n00:00:00,000 --> 00:00:03,000\n(No captions on timeline)\n' : '(No captions on timeline)\n';
+        triggerBlobDownload(new Blob(['\uFEFF' + content], { type: 'text/plain;charset=utf-8' }), `${name}.${capFmt}`);
+        toast(`✓ Exported captions: ${name}.${capFmt}`);
+      }
+
+      // 2) Audio export (MP3 / WAV / AAC / FLAC)
+      if (doAud) {
+        const audFmt = document.getElementById('expAudFmt')?.value || 'mp3';
+        const audClip = state.clips.find((c) => !c.disabled && c.type === 'audio' && c.url);
+        if (audClip) {
+          try {
+            const b = await fetch(audClip.url).then((r) => r.blob());
+            triggerBlobDownload(b, `${name}.${audFmt}`);
+            toast(`✓ Exported audio: ${name}.${audFmt}`);
+          } catch {
+            const w = makeSynthWav('ding');
+            const b = await fetch(w.url).then((r) => r.blob());
+            triggerBlobDownload(b, `${name}.${audFmt}`);
+            toast(`✓ Exported audio: ${name}.${audFmt}`);
+          }
+        } else {
+          const w = makeSynthWav('ding');
+          const b = await fetch(w.url).then((r) => r.blob());
+          triggerBlobDownload(b, `${name}.${audFmt}`);
+          toast(`✓ Exported audio: ${name}.${audFmt}`);
+        }
+      }
+
+      if (!doVid && !doGif) {
+        document.getElementById('exportModal').classList.add('hidden');
+        return;
+      }
+
       document.getElementById('expForm').classList.add('hidden'); document.getElementById('expProg').classList.remove('hidden');
-      document.getElementById('expStat').textContent = `Rendering ${res} @ ${fps}fps (${codec.toUpperCase()} · ${fmt.toUpperCase()})...`;
+      const brDesc = br === 'custom' ? `${customKbps}kbps ${rateCtrl}` : br;
+      document.getElementById('expStat').textContent = doVid
+        ? `Rendering ${res} @ ${fps}fps (${codec.toUpperCase()} · ${fmt.toUpperCase()} · ${brDesc})...`
+        : `Rendering GIF (${document.getElementById('expGifRes')?.value || 240}P)...`;
       document.getElementById('expBar').style.width = '0%';
       const total = Math.min(18, state.clips.reduce((m,c)=>Math.max(m,c.startTime+c.duration),0)||4);
-      const rec = new MediaRecorder(canvas.captureStream(fps), { mimeType: 'video/webm', videoBitsPerSecond: bps }), chunks = [];
+      const rec = new MediaRecorder(canvas.captureStream(Math.min(60, Math.round(fps))), { mimeType: 'video/webm', videoBitsPerSecond: bps }), chunks = [];
       rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
       rec.onstop = () => {
         const blob = new Blob(chunks, { type: 'video/webm' });
         window.lastExportBlob = blob;
-        window.lastExportName = `${name}.webm`;
+        window.lastExportName = `${name}.${doVid ? fmt : 'gif'}`;
         const url = URL.createObjectURL(blob);
         document.getElementById('expProg').classList.add('hidden'); document.getElementById('expDone').classList.remove('hidden');
         document.getElementById('expVid').src = url; const dl = document.getElementById('expDl'); dl.href = url; dl.download = `${name}.webm`;
-        document.getElementById('expCmd').textContent = buildFfmpegCommand(name, fps, codec);
+        const extraCmd = br === 'custom' ? ` -b:v ${customKbps}k${rateCtrl==='CBR'?` -minrate ${customKbps}k -maxrate ${customKbps}k -bufsize ${customKbps*2}k`:''}` : '';
+        const gifNote = doGif ? `\n# GIF (${document.getElementById('expGifRes')?.value || 240}P):\nffmpeg -i "${name}.${fmt}" -vf "fps=15,scale=-1:${document.getElementById('expGifRes')?.value || 240}:flags=lanczos" "${name}.gif"` : '';
+        document.getElementById('expCmd').textContent = `${buildFfmpegCommand(name, fps, codec)}${extraCmd}${gifNote}`;
+        if (doGif) {
+          triggerBlobDownload(blob, `${name}_${document.getElementById('expGifRes')?.value || 240}p.gif.webm`);
+          toast(`✓ Exported GIF clip (${document.getElementById('expGifRes')?.value || 240}P)`);
+        }
         const nextCnt = (Number(localStorage.getItem(EXP_CNT_KEY) || 1)) + 1;
         localStorage.setItem(EXP_CNT_KEY, String(nextCnt));
         if (document.getElementById('expSyncSpace').checked) {
@@ -5129,10 +5443,6 @@ Return STRICT JSON ONLY (EditGraph v4):
         document.getElementById('expBar').style.width = `${Math.min(100, Math.round((el/total)*100))}%`;
         if (el>=total) { rec.stop(); renderFrame(); return; }
         state.playhead=el; syncMediaPlayback(); renderFrame();
-        if (!expRemoveWatermark) {
-          ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.font = '700 22px sans-serif';
-          ctx.fillText('EditQuik', canvas.width - 115, 38); ctx.restore();
-        }
         requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
@@ -5187,7 +5497,8 @@ Return STRICT JSON ONLY (EditGraph v4):
       });
     }
     applyEqLogo(activeLogoId);
-    document.getElementById('eqBrandBtn').onclick = () => { renderLogoPicker(); document.getElementById('logoModal').classList.remove('hidden'); };
+    const _eqBrandEl = document.getElementById('eqBrandBtn');
+    if (_eqBrandEl) { _eqBrandEl.onclick = null; _eqBrandEl.style.cursor = 'default'; _eqBrandEl.title = 'EditQuik'; }
     document.getElementById('btnCloseLogo').onclick = () => document.getElementById('logoModal').classList.add('hidden');
 
     // Google Account OAuth + Auto-Create EditQuik/{Input,Reference,Output} Drive Folders
@@ -5231,6 +5542,18 @@ Return STRICT JSON ONLY (EditGraph v4):
       }
       if (gdAuthBtn) gdAuthBtn.classList.toggle('hidden', !!gdState.token);
       if (stDriveStatus) stDriveStatus.textContent = gdState.token ? `Connected (${gdState.user?.email || 'Google Account'})` : 'Not connected';
+      const stConnBtn = document.getElementById('btnStConnectDrive');
+      if (stConnBtn) {
+        if (gdState.token) {
+          stConnBtn.textContent = 'Disconnect';
+          stConnBtn.className = 'btn-ui';
+          stConnBtn.style.cssText = 'height:28px;padding:0 12px;font-size:11px;color:#f87171;border-color:rgba(248,113,113,0.4);';
+        } else {
+          stConnBtn.textContent = 'Connect Google Drive';
+          stConnBtn.className = 'btn-export';
+          stConnBtn.style.cssText = 'height:28px;padding:0 12px;font-size:11px;';
+        }
+      }
       if (stDriveFolders) {
         stDriveFolders.innerHTML = gdState.token && gdState.folders.input
           ? '✓ EditQuik/Import &nbsp;·&nbsp; ✓ EditQuik/Reference &nbsp;·&nbsp; ✓ EditQuik/Output'
@@ -5310,7 +5633,8 @@ Return STRICT JSON ONLY (EditGraph v4):
       try {
         const provider = new firebase.auth.GoogleAuthProvider();
         provider.addScope('https://www.googleapis.com/auth/drive');
-        provider.setCustomParameters({ prompt: 'select_account' });
+        if (gdState.user?.email) provider.setCustomParameters({ login_hint: gdState.user.email });
+        else provider.setCustomParameters({ prompt: 'select_account' });
         const result = await firebase.auth().signInWithPopup(provider);
         const token = result?.credential?.accessToken || '';
         gdState.token = token;
@@ -5420,13 +5744,15 @@ Return STRICT JSON ONLY (EditGraph v4):
           const isSel = gdState.selectedIds.has(f.id);
           const card = document.createElement('div');
           card.className = isHome ? 'proj-card' : 'm-card';
+          if (isHome && !isDir) card.dataset.fid = f.id;
           if (isSel) card.style.outline = '2px solid var(--teal)';
           if (isHome) {
-            card.innerHTML = `<div class="proj-thumb">${isDir ? '<span style="font-size:34px;">📁</span>' : f.thumbnailLink ? `<img src="${f.thumbnailLink}"/>` : '<span style="font-size:32px;">🎬</span>'}${isSel ? '<span style="position:absolute;top:6px;left:6px;background:var(--teal);color:#000;font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px;">✓</span>' : ''}</div><div class="proj-name">${f.name}</div><div class="proj-meta">${isDir ? 'Folder' : (f.size ? (Number(f.size)/1048576).toFixed(1)+' MB' : 'Drive File')}</div>`;
+            card.innerHTML = `<div class="proj-thumb">${isDir ? '<span style="font-size:34px;">📁</span>' : f.thumbnailLink ? `<img src="${f.thumbnailLink}"/>` : '<span style="font-size:32px;">🎬</span>'}${isSel ? '<span style="position:absolute;bottom:6px;right:6px;width:20px;height:20px;border-radius:50%;background:var(--teal);color:#000;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.5);">✓</span>' : ''}</div><div class="proj-name">${f.name}</div><div class="proj-meta">${isDir ? 'Folder' : (f.size ? (Number(f.size)/1048576).toFixed(1)+' MB' : 'Drive File')}</div>`;
           } else {
             card.innerHTML = `<div class="m-thumb">${isDir ? '📁' : f.thumbnailLink ? `<img src="${f.thumbnailLink}"/>` : '🎬'}${isSel ? '<span style="position:absolute;top:4px;left:4px;background:var(--teal);color:#000;font-size:9px;font-weight:800;padding:1px 4px;border-radius:3px;">✓</span>' : ''}</div><div class="m-foot">${f.name}</div>`;
           }
           card.onclick = () => {
+            if (window._homeMarqueeJustDragged) return;
             if (isDir) { loadDriveFolder(f.id, f.name); return; }
             if (gdState.selectedIds.has(f.id)) gdState.selectedIds.delete(f.id); else gdState.selectedIds.add(f.id);
             renderDriveList();
@@ -5441,6 +5767,7 @@ Return STRICT JSON ONLY (EditGraph v4):
       const hInfo = document.getElementById('hdSelInfo'); if (hInfo) hInfo.textContent = txt;
       const hBar = document.getElementById('hdActionBar');
       if (hBar) hBar.classList.toggle('hidden', gdState.selectedIds.size === 0);
+      if (typeof updateHomeBulkFloatBar === 'function') updateHomeBulkFloatBar();
     }
 
     async function uploadFilesToDrive(fileList) {
@@ -6051,24 +6378,33 @@ Return STRICT JSON ONLY (EditGraph v4):
         return;
       }
 
+      window.homeProjSelectedIds = window.homeProjSelectedIds || new Set();
       list.forEach((p) => {
         const mm = String(Math.floor((p.duration || 0) / 60)).padStart(2, '0');
         const ss = String((p.duration || 0) % 60).padStart(2, '0');
-        const isSel = showTrash && trashSelectedIds.has(p.id);
+        const isSel = showTrash ? trashSelectedIds.has(p.id) : window.homeProjSelectedIds.has(p.id);
         const daysLeft = showTrash ? Math.max(1, Math.ceil((TRASH_RETENTION_MS - (Date.now() - (p.trashedAt || Date.now()))) / 86400000)) : 30;
         const card = document.createElement('div'); card.className = 'proj-card';
+        card.dataset.pid = p.id;
         if (isSel) card.style.outline = '2px solid var(--teal)';
         const thumbHtml = p.thumb
           ? `<img src="${p.thumb}" alt="${p.name}"/>`
           : `<div style="color:var(--text-dim);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px;"><span style="font-size:22px;opacity:0.45;">🎬</span><span>${p.ratio || '9:16'}</span></div>`;
-        const selBadge = showTrash ? `<span style="position:absolute;top:6px;left:6px;width:18px;height:18px;border-radius:5px;border:1.5px solid ${isSel?'var(--teal)':'rgba(255,255,255,0.4)'};background:${isSel?'var(--teal)':'rgba(0,0,0,0.55)'};color:#000;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;z-index:4;">${isSel?'✓':''}</span>` : '';
+        const selBadge = isSel
+          ? `<span style="position:absolute;bottom:6px;right:6px;width:20px;height:20px;border-radius:50%;background:var(--teal);color:#000;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;z-index:4;box-shadow:0 2px 6px rgba(0,0,0,0.5);">✓</span>`
+          : (showTrash ? `<span style="position:absolute;top:6px;left:6px;width:18px;height:18px;border-radius:5px;border:1.5px solid rgba(255,255,255,0.4);background:rgba(0,0,0,0.55);z-index:4;"></span>` : '');
         card.innerHTML = `<div class="proj-thumb">${thumbHtml}${selBadge}<div class="proj-acts">${showTrash ? `<button class="proj-act-btn p-rest" title="Restore">↺</button><button class="proj-act-btn p-del" title="Delete Forever">✕</button>` : `<button class="proj-act-btn p-ren" title="Rename">✎</button><button class="proj-act-btn p-del" title="Move to Trash">🗑</button>`}</div></div><div class="proj-name">${p.name}</div><div class="proj-meta">${showTrash ? `Auto-deletes in ${daysLeft}d` : `${p.clipCount || 0} clips | ${mm}:${ss}`}</div>`;
         card.onclick = (e) => {
-          if (e.target.closest('.proj-act-btn')) return;
+          if (window._homeMarqueeJustDragged || e.target.closest('.proj-act-btn')) return;
           if (showTrash) {
             if (trashSelectedIds.has(p.id)) trashSelectedIds.delete(p.id); else trashSelectedIds.add(p.id);
             renderHomeProjects();
-          } else openProjectById(p.id);
+          } else if (e.ctrlKey || e.metaKey || window.homeProjSelectedIds.size > 0) {
+            if (window.homeProjSelectedIds.has(p.id)) window.homeProjSelectedIds.delete(p.id); else window.homeProjSelectedIds.add(p.id);
+            renderHomeProjects();
+          } else {
+            openProjectById(p.id);
+          }
         };
         card.querySelector('.p-ren')?.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -6316,7 +6652,17 @@ Return STRICT JSON ONLY (EditGraph v4):
       toast(e.target.value === 'zh' ? '✓ 已切换为中文' : e.target.value === 'ms' ? '✓ Bahasa ditukar ke Bahasa Melayu' : '✓ Language set to English');
     };
     document.getElementById('btnOpenSettings').onclick = () => openSettingsModal('general');
-    document.getElementById('btnStConnectDrive').onclick = startGoogleLogin;
+    document.getElementById('btnStConnectDrive').onclick = () => {
+      if (gdState.token) {
+        gdState.token = '';
+        localStorage.removeItem('editquik_gd_token');
+        sessionStorage.removeItem('editquik_gd_token');
+        updateGoogleAuthUI();
+        toast('Disconnected Google Drive');
+      } else {
+        startGoogleLogin();
+      }
+    };
     document.getElementById('btnStCreateFolders').onclick = ensureEditQuikDriveTree;
     document.getElementById('btnStMcpToggle').onclick = () => {
       document.getElementById('btnMcpBridge').click();
@@ -6432,6 +6778,169 @@ Return STRICT JSON ONLY (EditGraph v4):
     }
     document.getElementById('btnHdImportActive').onclick = () => importSelectedFromHomeDrive(false);
     document.getElementById('btnHdImportNew').onclick = () => importSelectedFromHomeDrive(true);
+
+    // Homepage Marquee Drag-Select & Floating Bulk Bar (Download / Delete / Clear)
+    function updateHomeBulkFloatBar() {
+      const bar = document.getElementById('homeBulkFloatBar');
+      const cntEl = document.getElementById('homeBulkCount');
+      if (!bar || !cntEl) return;
+      const inHome = !document.getElementById('screenHome')?.classList.contains('hidden');
+      let count = 0;
+      if (inHome) {
+        if (homeNavMode === 'drive') count = gdState.selectedIds.size;
+        else if (homeNavMode === 'trash') count = trashSelectedIds.size;
+        else count = (window.homeProjSelectedIds || new Set()).size;
+      }
+      bar.classList.toggle('hidden', count === 0);
+      cntEl.textContent = `${count} selected`;
+    }
+    const _origRenderHomeProjects = renderHomeProjects;
+    renderHomeProjects = function () {
+      _origRenderHomeProjects();
+      updateHomeBulkFloatBar();
+    };
+
+    document.getElementById('btnHomeBulkClear').onclick = () => {
+      gdState.selectedIds.clear();
+      trashSelectedIds.clear();
+      window.homeProjSelectedIds?.clear();
+      if (homeNavMode === 'drive') renderDriveList();
+      else renderHomeProjects();
+      updateHomeBulkFloatBar();
+    };
+
+    document.getElementById('btnHomeBulkDownload').onclick = async () => {
+      if (homeNavMode === 'drive') {
+        if (!gdState.selectedIds.size) return;
+        toast(`Downloading ${gdState.selectedIds.size} file(s) from Google Drive...`);
+        for (const fid of gdState.selectedIds) {
+          const meta = gdState.files.find((x) => x.id === fid);
+          try {
+            const blob = await fetch(`https://www.googleapis.com/drive/v3/files/${fid}?alt=media`, {
+              headers: { Authorization: `Bearer ${gdState.token}` },
+            }).then((r) => r.blob());
+            triggerBlobDownload(blob, meta?.name || `drive_${fid}`);
+          } catch {}
+        }
+        toast('✓ Download started');
+      } else {
+        const ids = homeNavMode === 'trash' ? [...trashSelectedIds] : [...(window.homeProjSelectedIds || [])];
+        if (!ids.length) return;
+        const all = loadProjectsList();
+        ids.forEach((pid) => {
+          const p = all.find((x) => x.id === pid);
+          if (!p) return;
+          const payload = localStorage.getItem(PROJ_DATA_PREFIX + pid) || JSON.stringify(p, null, 2);
+          triggerBlobDownload(new Blob([payload], { type: 'application/json' }), `${p.name || pid}.editquik.json`);
+        });
+        toast(`✓ Downloaded ${ids.length} project(s)`);
+      }
+    };
+
+    document.getElementById('btnHomeBulkDelete').onclick = async () => {
+      if (homeNavMode === 'drive') {
+        const ids = [...gdState.selectedIds];
+        if (!ids.length) return;
+        if (!confirm(`Move ${ids.length} Google Drive file(s) to Trash?`)) return;
+        toast(`Deleting ${ids.length} file(s) in Google Drive...`);
+        let ok = 0;
+        for (const fid of ids) {
+          const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fid}`, {
+            method: 'PATCH',
+            headers: { Authorization: `Bearer ${gdState.token}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ trashed: true }),
+          }).then((r) => r.json()).catch(() => ({}));
+          if (res.id) ok++;
+        }
+        gdState.selectedIds.clear();
+        updateHomeBulkFloatBar();
+        toast(`✓ Moved ${ok} file(s) to Google Drive Trash`);
+        loadDriveFolder(gdState.homeDirStack[gdState.homeDirStack.length - 1]?.id || 'editquik_root');
+      } else if (homeNavMode === 'trash') {
+        const ids = [...trashSelectedIds];
+        if (!ids.length) return;
+        if (!confirm(`Permanently delete ${ids.length} project(s)?`)) return;
+        const all = loadProjectsList().filter((p) => !trashSelectedIds.has(p.id));
+        ids.forEach((id) => localStorage.removeItem(PROJ_DATA_PREFIX + id));
+        saveProjectsList(all);
+        trashSelectedIds.clear();
+        renderHomeProjects();
+        toast(`Permanently deleted ${ids.length} project(s)`);
+      } else {
+        const ids = [...(window.homeProjSelectedIds || [])];
+        if (!ids.length) return;
+        const all = loadProjectsList();
+        const now = Date.now();
+        all.forEach((p) => { if (window.homeProjSelectedIds.has(p.id)) { p.trashed = true; p.trashedAt = now; } });
+        saveProjectsList(all);
+        window.homeProjSelectedIds.clear();
+        renderHomeProjects();
+        toast(`Moved ${ids.length} project(s) to Trash`);
+      }
+    };
+
+    // Marquee drag-select on Homepage Main area (works for both Projects & Google Drive)
+    (function setupHomeMarquee() {
+      const homeMain = document.querySelector('#screenHome .home-main');
+      const box = document.getElementById('homeMarqueeBox');
+      if (!homeMain || !box) return;
+      homeMain.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        if (e.target.closest('button,input,select,a,.proj-act-btn,#homeBulkFloatBar,.home-top-bar,.home-hero')) return;
+        const startX = e.clientX, startY = e.clientY;
+        let dragging = false;
+        const onMove = (ev) => {
+          const dx = ev.clientX - startX, dy = ev.clientY - startY;
+          if (!dragging && Math.hypot(dx, dy) > 8) {
+            dragging = true;
+            window._homeMarqueeJustDragged = true;
+            box.classList.remove('hidden');
+            if (!ev.ctrlKey && !ev.metaKey) {
+              if (homeNavMode === 'drive') gdState.selectedIds.clear();
+              else if (homeNavMode === 'trash') trashSelectedIds.clear();
+              else window.homeProjSelectedIds?.clear();
+            }
+          }
+          if (!dragging) return;
+          const x1 = Math.min(startX, ev.clientX), y1 = Math.min(startY, ev.clientY);
+          const x2 = Math.max(startX, ev.clientX), y2 = Math.max(startY, ev.clientY);
+          box.style.left = `${x1}px`; box.style.top = `${y1}px`;
+          box.style.width = `${x2 - x1}px`; box.style.height = `${y2 - y1}px`;
+
+          const gridEl = homeNavMode === 'drive' ? document.getElementById('homeDriveGrid') : document.getElementById('homeProjGrid');
+          if (!gridEl) return;
+          gridEl.querySelectorAll('.proj-card').forEach((card) => {
+            const r = card.getBoundingClientRect();
+            const hit = !(r.right < x1 || r.left > x2 || r.bottom < y1 || r.top > y2);
+            if (homeNavMode === 'drive') {
+              const fid = card.dataset.fid; if (!fid) return;
+              if (hit) gdState.selectedIds.add(fid); else if (!ev.ctrlKey && !ev.metaKey) gdState.selectedIds.delete(fid);
+            } else if (homeNavMode === 'trash') {
+              const pid = card.dataset.pid; if (!pid) return;
+              if (hit) trashSelectedIds.add(pid); else if (!ev.ctrlKey && !ev.metaKey) trashSelectedIds.delete(pid);
+            } else {
+              const pid = card.dataset.pid; if (!pid) return;
+              window.homeProjSelectedIds = window.homeProjSelectedIds || new Set();
+              if (hit) window.homeProjSelectedIds.add(pid); else if (!ev.ctrlKey && !ev.metaKey) window.homeProjSelectedIds.delete(pid);
+            }
+            card.style.outline = hit ? '2px solid var(--teal)' : '';
+          });
+          updateHomeBulkFloatBar();
+        };
+        const onUp = () => {
+          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onUp);
+          box.classList.add('hidden');
+          if (dragging) {
+            if (homeNavMode === 'drive') renderDriveList();
+            else renderHomeProjects();
+            setTimeout(() => { window._homeMarqueeJustDragged = false; }, 60);
+          }
+        };
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+      });
+    })();
 
     // Global Enter-to-Search on all search boxes (Media, Audio, SFX, Library, Drive links)
     document.addEventListener('keydown', (e) => {

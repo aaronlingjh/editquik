@@ -5349,13 +5349,20 @@ Return STRICT JSON ONLY (EditGraph v4):
     document.getElementById('btnFullRes').onclick = (e) => { e.currentTarget.classList.toggle('active'); toast(e.currentTarget.classList.contains('active') ? 'Preview: Full Quality' : 'Preview: Performance'); };
     playerStage.addEventListener('wheel', (e) => {
       e.preventDefault();
-      if (state.monitorZoom > 1.01 && (e.shiftKey || (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 2))) {
-        const dx = e.shiftKey && !e.deltaX ? -e.deltaY : -e.deltaX;
-        const dy = e.shiftKey ? 0 : -e.deltaY;
-        setMonitorZoom(state.monitorZoom, state.monitorPanX + dx, state.monitorPanY + dy);
+      if (e.ctrlKey || e.metaKey) {
+        // Ctrl + Scroll Up = Zoom In, Ctrl + Scroll Down = Zoom Out
+        setMonitorZoom(state.monitorZoom * (e.deltaY < 0 ? 1.12 : 0.9));
         return;
       }
-      setMonitorZoom(state.monitorZoom * (e.deltaY < 0 ? 1.1 : 0.9));
+      if (state.monitorZoom > 1.01) {
+        if (e.shiftKey) {
+          const dx = e.deltaX ? -e.deltaX : -e.deltaY;
+          setMonitorZoom(state.monitorZoom, state.monitorPanX + dx, state.monitorPanY);
+        } else {
+          // Normal Scroll Up = look upward, Scroll Down = look downward (plus trackpad horizontal pan)
+          setMonitorZoom(state.monitorZoom, state.monitorPanX - e.deltaX, state.monitorPanY - e.deltaY);
+        }
+      }
     }, { passive: false });
 
     // Dynamic Context-Aware Timeline Toolbar (matches Video / Audio / Image / Text toolbars)

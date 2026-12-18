@@ -2398,7 +2398,7 @@
 
     function renderTimeline() {
       pruneEmptyTracks();
-      if (state.magnet) applyMagnet();
+      if (state.magnet && !window._isTrimmingClip) applyMagnet();
       const heads = document.getElementById('trkHeads');
       const dur = tlDur();
       tlCanvas.style.width = `${Math.max(900, V1_OFFSET + dur * state.pxPerSec)}px`;
@@ -2975,6 +2975,7 @@
         };
         lh.onmousedown = (e) => {
           e.stopPropagation(); pushH();
+          window._isTrimmingClip = true;
           const sx = e.clientX, os = c.startTime, od = c.duration, ot = c.trimStart || 0, spd = c.speed || 1;
           const isFiniteMedia = c.type === 'video' || c.type === 'audio';
           const minCut = isFiniteMedia ? -(ot / spd) : -os;
@@ -2984,22 +2985,27 @@
             const rawCut = (ev.clientX - sx) / state.pxPerSec;
             const cut = Number(Math.max(minCut, Math.min(maxCut, rawCut)).toFixed(2));
             if (isFiniteMedia) c.trimStart = Math.max(0, Number((ot + cut * spd).toFixed(3)));
+            c.startTime = Math.max(0, Number((os + cut).toFixed(2)));
             c.duration = Number((od - cut).toFixed(2));
             c.baseDuration = Number((c.duration * spd).toFixed(2));
-            if (!(c.track === 'V1' && state.magnet)) {
-              c.startTime = Math.max(0, Number((os + cut).toFixed(2)));
-            }
+            state.snapX = c.startTime;
             syncMediaPlayback(); renderAll();
             tlScroll.scrollLeft = savedScrollL; tlScroll.scrollTop = savedScrollT;
           };
           const onU = () => {
             window.removeEventListener('mousemove', onM); window.removeEventListener('mouseup', onU);
+            window._isTrimmingClip = false;
+            state.snapX = null;
+            if (c.track === 'V1' && state.magnet) applyMagnet();
+            syncMediaPlayback(); renderAll();
+            tlScroll.scrollLeft = savedScrollL; tlScroll.scrollTop = savedScrollT;
             saveProject();
           };
           window.addEventListener('mousemove', onM); window.addEventListener('mouseup', onU);
         };
         rh.onmousedown = (e) => {
           e.stopPropagation(); pushH();
+          window._isTrimmingClip = true;
           const sx = e.clientX, od = c.duration, spd = c.speed || 1;
           const srcDur = getClipSourceDur(c);
           const maxDur = isFinite(srcDur) ? Math.max(0.2, Number(((srcDur - (c.trimStart || 0)) / spd).toFixed(2))) : 3600;
@@ -3008,11 +3014,19 @@
             const rawDur = Number((od + (ev.clientX - sx) / state.pxPerSec).toFixed(2));
             c.duration = Math.max(0.2, Math.min(maxDur, rawDur));
             c.baseDuration = Number((c.duration * spd).toFixed(2));
-            if (c.track === 'V1' && state.magnet) applyMagnet();
+            state.snapX = Number((c.startTime + c.duration).toFixed(2));
             syncMediaPlayback(); renderAll();
             tlScroll.scrollLeft = savedScrollL; tlScroll.scrollTop = savedScrollT;
           };
-          const onU = () => { window.removeEventListener('mousemove', onM); window.removeEventListener('mouseup', onU); saveProject(); };
+          const onU = () => {
+            window.removeEventListener('mousemove', onM); window.removeEventListener('mouseup', onU);
+            window._isTrimmingClip = false;
+            state.snapX = null;
+            if (c.track === 'V1' && state.magnet) applyMagnet();
+            syncMediaPlayback(); renderAll();
+            tlScroll.scrollLeft = savedScrollL; tlScroll.scrollTop = savedScrollT;
+            saveProject();
+          };
           window.addEventListener('mousemove', onM); window.addEventListener('mouseup', onU);
         };
         lane.appendChild(el);

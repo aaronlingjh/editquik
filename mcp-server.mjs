@@ -6,7 +6,9 @@
  */
 import http from 'node:http';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import readline from 'node:readline';
@@ -14,6 +16,36 @@ import readline from 'node:readline';
 const execFileAsync = promisify(execFile);
 const ROOT_DIR = path.dirname(new URL(import.meta.url).pathname);
 const BRIDGE_PORT = Number(process.env.EDITQUIK_MCP_PORT || 3789);
+
+const EDGE_TTS_VOICES = [
+  // Mandarin Chinese
+  { id: 'zh-CN-XiaoxiaoNeural', name: '晓晓 (Warm Female)', lang: 'zh-CN', gender: 'Female', style: 'Warm · Versatile' },
+  { id: 'zh-CN-XiaoyiNeural', name: '晓伊 (Lively Female)', lang: 'zh-CN', gender: 'Female', style: 'Lively · Cartoon' },
+  { id: 'zh-CN-YunxiNeural', name: '云希 (Sunshine Male)', lang: 'zh-CN', gender: 'Male', style: 'Lively · Young' },
+  { id: 'zh-CN-YunjianNeural', name: '云健 (Promo Male)', lang: 'zh-CN', gender: 'Male', style: 'Passion · Sports/Ad' },
+  { id: 'zh-CN-YunyangNeural', name: '云扬 (News Male)', lang: 'zh-CN', gender: 'Male', style: 'Professional · Pro' },
+  { id: 'zh-CN-YunxiaNeural', name: '云夏 (Cute Boy)', lang: 'zh-CN', gender: 'Male', style: 'Cute · Youth' },
+  { id: 'zh-CN-liaoning-XiaobeiNeural', name: '晓北 (Humorous Female)', lang: 'zh-CN', gender: 'Female', style: 'Humorous · Dialect' },
+  // Cantonese
+  { id: 'zh-HK-HiuMaanNeural', name: '曉曼 (Cantonese Female)', lang: 'zh-HK', gender: 'Female', style: 'Friendly · HK' },
+  { id: 'zh-HK-HiuGaaiNeural', name: '曉佳 (Cantonese Upbeat)', lang: 'zh-HK', gender: 'Female', style: 'Positive · HK' },
+  { id: 'zh-HK-WanLungNeural', name: '雲龍 (Cantonese Male)', lang: 'zh-HK', gender: 'Male', style: 'Friendly · HK' },
+  // Bahasa Melayu
+  { id: 'ms-MY-YasminNeural', name: 'Yasmin (Malay Female)', lang: 'ms-MY', gender: 'Female', style: 'Friendly · MY' },
+  { id: 'ms-MY-OsmanNeural', name: 'Osman (Malay Male)', lang: 'ms-MY', gender: 'Male', style: 'Friendly · MY' },
+  // English
+  { id: 'en-US-AvaMultilingualNeural', name: 'Ava (Expressive Female)', lang: 'en-US', gender: 'Female', style: 'Expressive · Multilingual' },
+  { id: 'en-US-EmmaMultilingualNeural', name: 'Emma (Cheerful Female)', lang: 'en-US', gender: 'Female', style: 'Cheerful · Multilingual' },
+  { id: 'en-US-AriaNeural', name: 'Aria (Confident Female)', lang: 'en-US', gender: 'Female', style: 'Confident · Promo' },
+  { id: 'en-US-JennyNeural', name: 'Jenny (Friendly Female)', lang: 'en-US', gender: 'Female', style: 'Friendly · Narrator' },
+  { id: 'en-US-AnaNeural', name: 'Ana (Cute Female)', lang: 'en-US', gender: 'Female', style: 'Cute · Playful' },
+  { id: 'en-US-AndrewMultilingualNeural', name: 'Andrew (Warm Male)', lang: 'en-US', gender: 'Male', style: 'Warm · Confident' },
+  { id: 'en-US-BrianMultilingualNeural', name: 'Brian (Casual Male)', lang: 'en-US', gender: 'Male', style: 'Casual · Friendly' },
+  { id: 'en-US-GuyNeural', name: 'Guy (Energetic Male)', lang: 'en-US', gender: 'Male', style: 'Passion · Ad' },
+  { id: 'en-US-ChristopherNeural', name: 'Christopher (Authority Male)', lang: 'en-US', gender: 'Male', style: 'Reliable · Documentary' },
+  { id: 'en-GB-HollieNeural', name: 'Hollie (UK Female)', lang: 'en-GB', gender: 'Female', style: 'British · Crisp' },
+  { id: 'en-GB-OliverNeural', name: 'Oliver (UK Male)', lang: 'en-GB', gender: 'Male', style: 'British · Pro' },
+];
 
 // Shared live state between MCP tools and the EditQuik browser UI
 const bridge = {
@@ -175,7 +207,52 @@ const server = http.createServer((req, res) => {
 
   if (req.url === '/api/health') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ ok: true, server: 'editquik-mcp', planSeq: bridge.planSeq }));
+    res.end(JSON.stringify({ ok: true, server: 'editquik-mcp', planSeq: bridge.planSeq, tts: true }));
+    return;
+  }
+  if (req.url === '/api/tts/voices' && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ ok: true, voices: EDGE_TTS_VOICES }));
+    return;
+  }
+  if (req.url === '/api/tts' && req.method === 'POST') {
+    let body = '';
+    req.on('data', (c) => { body += c; if (body.length > 200000) req.destroy(); });
+    req.on('end', async () => {
+      let tmpFile = '';
+      try {
+        const payload = JSON.parse(body || '{}');
+        const text = String(payload.text || '').trim();
+        if (!text) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: 'Text is required' }));
+          return;
+        }
+        const voice = /^[A-Za-z0-9-]+$/.test(String(payload.voice || '')) ? String(payload.voice) : 'zh-CN-XiaoxiaoNeural';
+        const rate = /^[+-]\d{1,3}%$/.test(String(payload.rate || '')) ? String(payload.rate) : '+0%';
+        const pitch = /^[+-]\d{1,3}Hz$/.test(String(payload.pitch || '')) ? String(payload.pitch) : '+0Hz';
+        tmpFile = path.join(os.tmpdir(), `editquik_tts_${crypto.randomUUID()}.mp3`);
+        await execFileAsync('edge-tts', [
+          `--voice=${voice}`,
+          `--rate=${rate}`,
+          `--pitch=${pitch}`,
+          `--text=${text.slice(0, 4000)}`,
+          `--write-media=${tmpFile}`,
+        ], { timeout: 30000 });
+        const mp3 = await fs.promises.readFile(tmpFile);
+        res.writeHead(200, {
+          'Content-Type': 'audio/mpeg',
+          'Content-Length': String(mp3.length),
+          'Cache-Control': 'no-store',
+        });
+        res.end(mp3);
+      } catch (e) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: e?.message || 'Edge TTS synthesis failed' }));
+      } finally {
+        if (tmpFile) fs.promises.unlink(tmpFile).catch(() => {});
+      }
+    });
     return;
   }
   if (req.url === '/api/state' && req.method === 'POST') {

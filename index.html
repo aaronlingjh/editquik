@@ -618,6 +618,20 @@
     .eq-skel-row { height: 34px; width: 100%; }
     .eq-skel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .eq-skel-card { height: 74px; }
+    /* HyperFrames Transparent V1 Live Overlay & Motion Samples */
+    #hfLivePreview { position:absolute; pointer-events:none; background:transparent !important; z-index:26; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+    #hfLivePreview.hidden { display:none !important; }
+    .hf-live-bar { position:absolute; bottom:8px; left:50%; transform:translateX(-50%); pointer-events:auto; display:flex; align-items:center; gap:6px; background:rgba(12,14,18,0.86); border:1px solid rgba(0,218,228,0.55); border-radius:999px; padding:4px 10px; font-size:10.5px; color:#fff; backdrop-filter:blur(6px); white-space:nowrap; box-shadow:0 4px 18px rgba(0,0,0,0.45); }
+    .hf-card { position:relative; border:1px solid var(--border); border-radius:8px; background:linear-gradient(145deg,#181b22,#101217); padding:8px; cursor:pointer; display:flex; flex-direction:column; gap:6px; transition:border-color .15s, transform .15s; overflow:hidden; }
+    .hf-card:hover { border-color:var(--teal); transform:translateY(-1px); }
+    .hf-card.active { border-color:var(--teal); box-shadow:0 0 0 1px rgba(0,218,228,0.35); }
+    .hf-stage-mini { height:56px; border-radius:6px; background:radial-gradient(circle at 50% 45%, rgba(0,218,228,0.12), rgba(15,17,22,0.9)); display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative; }
+    @keyframes hfPop { 0%{transform:scale(0.35);opacity:0} 55%{transform:scale(1.12);opacity:1} 75%{transform:scale(0.96)} 100%{transform:scale(1);opacity:1} }
+    @keyframes hfSlam { 0%{transform:scale(2.1) rotate(-14deg);opacity:0} 60%{transform:scale(0.94) rotate(-6deg);opacity:1} 100%{transform:scale(1) rotate(-6deg);opacity:1} }
+    @keyframes hfSlideIn { 0%{transform:translateX(-60%);opacity:0} 70%{transform:translateX(4%);opacity:1} 100%{transform:translateX(0);opacity:1} }
+    @keyframes hfPulseGlow { 0%,100%{box-shadow:0 0 8px rgba(0,218,228,0.55),inset 0 0 8px rgba(0,218,228,0.25);transform:scale(1)} 50%{box-shadow:0 0 22px rgba(0,218,228,0.95),inset 0 0 14px rgba(0,218,228,0.45);transform:scale(1.04)} }
+    @keyframes hfBounceCoin { 0%{transform:translateY(26px) scale(0.5);opacity:0} 50%{transform:translateY(-6px) scale(1.12);opacity:1} 75%{transform:translateY(2px) scale(0.98)} 100%{transform:translateY(0) scale(1);opacity:1} }
+    @keyframes hfSweep { 0%{clip-path:inset(0 100% 0 0)} 100%{clip-path:inset(0 0 0 0)} }
   </style>
 </head>
 <body>
@@ -889,6 +903,7 @@
         <div class="guide-layer" id="guideLayer"></div>
         <canvas id="previewCanvas" width="720" height="1280" title="Drag selected clip directly on canvas (Scroll to zoom)"></canvas>
         <div class="xf-layer" id="xfLayer"></div>
+        <div id="hfLivePreview" class="hidden"></div>
         <div class="mon-minimap hidden" id="monMinimap" title="Drag to pan zoomed view"><div class="mon-minimap-vp" id="monMinimapVp"></div></div>
       </div>
       <div id="oscWrap" class="osc-wrap hidden">
@@ -1273,7 +1288,8 @@
         <span style="font-size:11px;font-weight:600;color:var(--text-sec);">1. Select Reference Video Style (Local + Cloud Saved)</span>
         <label class="btn-ui" style="height:24px;font-size:10.5px;cursor:pointer;">+ Upload Reference<input id="aiRefUp" type="file" accept="video/*,image/*" hidden /></label>
       </div>
-      <div id="aiRefList" class="grid-3" style="max-height:145px;overflow-y:auto;margin-bottom:10px;padding:4px;background:#0b0b0e;border-radius:6px;border:1px solid var(--border);"></div>
+      <div id="aiRefList" class="grid-3" style="max-height:145px;overflow-y:auto;margin-bottom:8px;padding:4px;background:#0b0b0e;border-radius:6px;border:1px solid var(--border);"></div>
+      <div id="aiStyleSheetBox" style="margin-bottom:10px;"></div>
       <div style="font-size:11px;font-weight:600;color:var(--text-sec);margin-bottom:4px;">2. Editing Instructions</div>
       <textarea id="aiPr" class="cc-inp" style="height:46px;padding:6px 8px;" placeholder="Describe style, caption language, or leave blank to clone Reference pacing & beats..."></textarea>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;">
@@ -2131,15 +2147,94 @@
           ctx.globalAlpha = Math.max(0, Math.min(1, (tkf.opacity ?? 100) / 100));
           ctx.translate(tx, ty);
           ctx.rotate(((tkf.rotate || 0) * Math.PI) / 180);
-          ctx.scale(sx, sy);
+          let animScale = 1, animOffX = 0, animOffY = 0, animRot = 0;
+          if (tc.hfTemplate) {
+            const p = Math.min(1, localT / 0.45);
+            const easeOutBack = 1 + 1.7 * Math.pow(p - 1, 3) + 0.7 * Math.pow(p - 1, 2);
+            if (tc.hfTemplate === 'price_drop' || tc.hfTemplate === 'discount_burst' || tc.hfTemplate === 'subscribe_pill') {
+              animScale = p < 1 ? Math.max(0.2, easeOutBack) : 1 + Math.sin(localT * 4.5) * 0.03;
+            } else if (tc.hfTemplate === 'sale_stamp') {
+              animScale = p < 1 ? 2.0 - p * 1.0 : 1;
+              animRot = -0.11;
+            } else if (tc.hfTemplate === 'lower_third' || tc.hfTemplate === 'highlight_box') {
+              animOffX = p < 1 ? -(1 - p) * (w * 0.35) : 0;
+            } else if (tc.hfTemplate === 'coin_rain') {
+              animOffY = p < 1 ? (1 - p) * 60 : Math.sin(localT * 5) * 6;
+              animScale = p < 1 ? 0.5 + 0.5 * easeOutBack : 1;
+            } else if (tc.hfTemplate === 'neon_callout' || tc.hfTemplate === 'countdown_badge') {
+              animScale = 1 + Math.sin(localT * 6) * 0.04;
+            } else if (tc.hfTemplate === 'kinetic_hook') {
+              animScale = p < 1 ? Math.max(0.3, easeOutBack) : 1;
+            }
+          }
+          ctx.translate(animOffX, animOffY);
+          ctx.rotate(animRot);
+          ctx.scale(sx * animScale, sy * animScale);
           ctx.font = `800 ${fs}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           const txt = tc.text || 'Text', m = ctx.measureText(txt);
-          if (tc.textEffect === '05 Neon') { ctx.shadowColor = tc.color || '#00dae4'; ctx.shadowBlur = 18; }
-          else if (tc.textTemplate === '07 Stroke Shadow') { ctx.shadowColor = '#000'; ctx.shadowBlur = 8; ctx.shadowOffsetX = 4; ctx.shadowOffsetY = 4; }
-          ctx.fillStyle = tc.textTemplate === '08 Sticker Box' ? 'rgba(0,218,228,0.85)' : 'rgba(0,0,0,0.5)';
-          ctx.fillRect(-m.width/2-14, -fs/2-8, m.width+28, fs+16);
-          ctx.fillStyle = tc.textTemplate === '08 Sticker Box' ? '#000' : (tc.color || '#fff');
-          ctx.fillText(txt, 0, 0);
+          if (tc.hfTemplate === 'price_drop') {
+            const bw = m.width + 44, bh = fs + 28;
+            const g = ctx.createLinearGradient(-bw/2, -bh/2, bw/2, bh/2);
+            g.addColorStop(0, '#ff3b30'); g.addColorStop(1, '#ff9500');
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.roundRect(-bw/2, -bh/2, bw, bh, 16); ctx.fill();
+            ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
+            ctx.fillStyle = '#fff'; ctx.fillText(txt, 0, 0);
+          } else if (tc.hfTemplate === 'discount_burst') {
+            const bw = m.width + 48, bh = fs + 30;
+            ctx.shadowColor = '#facc15'; ctx.shadowBlur = 22;
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath(); ctx.roundRect(-bw/2, -bh/2, bw, bh, bh/2); ctx.fill();
+            ctx.shadowBlur = 0; ctx.fillStyle = '#111'; ctx.fillText(txt, 0, 0);
+          } else if (tc.hfTemplate === 'sale_stamp') {
+            const bw = m.width + 40, bh = fs + 24;
+            ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 5;
+            ctx.fillStyle = 'rgba(239,68,68,0.18)';
+            ctx.fillRect(-bw/2, -bh/2, bw, bh); ctx.strokeRect(-bw/2, -bh/2, bw, bh);
+            ctx.fillStyle = '#ef4444'; ctx.fillText(txt, 0, 0);
+          } else if (tc.hfTemplate === 'lower_third') {
+            const bw = m.width + 52, bh = fs + 26;
+            ctx.fillStyle = 'rgba(12,15,22,0.86)';
+            ctx.fillRect(-bw/2, -bh/2, bw, bh);
+            ctx.fillStyle = '#00dae4'; ctx.fillRect(-bw/2, -bh/2, 8, bh);
+            ctx.fillStyle = '#fff'; ctx.fillText(txt, 4, 0);
+          } else if (tc.hfTemplate === 'neon_callout') {
+            const bw = m.width + 44, bh = fs + 26;
+            ctx.shadowColor = tc.color || '#00dae4'; ctx.shadowBlur = 22;
+            ctx.strokeStyle = tc.color || '#00dae4'; ctx.lineWidth = 3;
+            ctx.fillStyle = 'rgba(0,20,28,0.68)';
+            ctx.beginPath(); ctx.roundRect(-bw/2, -bh/2, bw, bh, 12); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fff'; ctx.fillText(txt, 0, 0);
+          } else if (tc.hfTemplate === 'subscribe_pill') {
+            const bw = m.width + 50, bh = fs + 26;
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath(); ctx.roundRect(-bw/2, -bh/2, bw, bh, bh/2); ctx.fill();
+            ctx.fillStyle = '#fff'; ctx.fillText(txt, 0, 0);
+          } else if (tc.hfTemplate === 'highlight_box') {
+            const bw = m.width + 36, bh = fs + 20;
+            ctx.fillStyle = '#fde047';
+            ctx.fillRect(-bw/2, -bh/2, bw, bh);
+            ctx.fillStyle = '#111'; ctx.fillText(txt, 0, 0);
+          } else if (tc.hfTemplate === 'coin_rain') {
+            const bw = m.width + 46, bh = fs + 26;
+            ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 18;
+            ctx.fillStyle = 'rgba(245,158,11,0.92)';
+            ctx.beginPath(); ctx.roundRect(-bw/2, -bh/2, bw, bh, bh/2); ctx.fill();
+            ctx.shadowBlur = 0; ctx.fillStyle = '#1a1200'; ctx.fillText(txt, 0, 0);
+          } else if (tc.hfTemplate === 'countdown_badge') {
+            const bw = m.width + 44, bh = fs + 24;
+            ctx.fillStyle = 'rgba(15,23,42,0.88)';
+            ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.roundRect(-bw/2, -bh/2, bw, bh, 10); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fda4af'; ctx.fillText(txt, 0, 0);
+          } else {
+            if (tc.textEffect === '05 Neon' || tc.hfTemplate === 'kinetic_hook') { ctx.shadowColor = tc.color || '#00dae4'; ctx.shadowBlur = 18; }
+            else if (tc.textTemplate === '07 Stroke Shadow') { ctx.shadowColor = '#000'; ctx.shadowBlur = 8; ctx.shadowOffsetX = 4; ctx.shadowOffsetY = 4; }
+            ctx.fillStyle = tc.textTemplate === '08 Sticker Box' ? 'rgba(0,218,228,0.85)' : 'rgba(0,0,0,0.5)';
+            ctx.fillRect(-m.width/2-14, -fs/2-8, m.width+28, fs+16);
+            ctx.fillStyle = tc.textTemplate === '08 Sticker Box' ? '#000' : (tc.color || '#fff');
+            ctx.fillText(txt, 0, 0);
+          }
           if (tc.id === state.selectedId) {
             ctx.strokeStyle = '#00dae4'; ctx.lineWidth = 2;
             ctx.strokeRect(-m.width/2-16, -fs/2-10, m.width+32, fs+20);
@@ -2165,6 +2260,7 @@
     }
 
     function renderTransformOverlay() {
+      if (typeof window.syncHyperFrameOverlayPos === 'function') window.syncHyperFrameOverlayPos();
       const layer = document.getElementById('xfLayer');
       const stage = document.getElementById('playerStage');
       if (!layer || !stage || !canvas) return;
@@ -3266,12 +3362,356 @@
 
     const SUBS = {
       media: [['input','Import'],['ref','Reference'],['ov','Library']],
-      text: [['txt','Add text'],['txt_fx','Text effects (20)'],['txt_tpl','Text template (12)'],['whisp','Auto captions'],['hf','HyperFrames']],
+      text: [['txt','Add text'],['txt_tts','🎙 Text to Speech'],['txt_fx','Text effects (20)'],['txt_tpl','Text template (12)'],['whisp','Auto captions'],['hf','HyperFrames']],
       effects: [['fx_trend','Video: Trending'],['fx_classic','Video: Classic'],['fx_magic','Magic cutout'],['fx_party','Video: Party']],
       transitions: [['tr','Transitions (xfade)']],
       captions: [['whisp','Auto captions (Whisper)']],
       filters: [['flt','Filters']],
     };
+
+    // Edge TTS Neural Voice Catalog (23 voices across Mandarin, Cantonese, Malay, English)
+    const EDGE_TTS_VOICES = [
+      { id: 'zh-CN-XiaoxiaoNeural', name: '晓晓', label: 'Warm · Versatile', lang: 'zh-CN', langTag: '中文', gender: 'Female' },
+      { id: 'zh-CN-XiaoyiNeural', name: '晓伊', label: 'Lively · Cartoon', lang: 'zh-CN', langTag: '中文', gender: 'Female' },
+      { id: 'zh-CN-YunxiNeural', name: '云希', label: 'Sunshine · Young', lang: 'zh-CN', langTag: '中文', gender: 'Male' },
+      { id: 'zh-CN-YunjianNeural', name: '云健', label: 'Promo · Energetic', lang: 'zh-CN', langTag: '中文', gender: 'Male' },
+      { id: 'zh-CN-YunyangNeural', name: '云扬', label: 'News · Pro', lang: 'zh-CN', langTag: '中文', gender: 'Male' },
+      { id: 'zh-CN-YunxiaNeural', name: '云夏', label: 'Cute · Youth', lang: 'zh-CN', langTag: '中文', gender: 'Male' },
+      { id: 'zh-CN-liaoning-XiaobeiNeural', name: '晓北', label: 'Humorous · Dialect', lang: 'zh-CN', langTag: '中文', gender: 'Female' },
+      { id: 'zh-HK-HiuMaanNeural', name: '曉曼', label: 'Friendly · HK', lang: 'zh-HK', langTag: '粤语', gender: 'Female' },
+      { id: 'zh-HK-HiuGaaiNeural', name: '曉佳', label: 'Upbeat · HK', lang: 'zh-HK', langTag: '粤语', gender: 'Female' },
+      { id: 'zh-HK-WanLungNeural', name: '雲龍', label: 'Friendly · HK', lang: 'zh-HK', langTag: '粤语', gender: 'Male' },
+      { id: 'ms-MY-YasminNeural', name: 'Yasmin', label: 'Friendly · MY', lang: 'ms-MY', langTag: 'Melayu', gender: 'Female' },
+      { id: 'ms-MY-OsmanNeural', name: 'Osman', label: 'Friendly · MY', lang: 'ms-MY', langTag: 'Melayu', gender: 'Male' },
+      { id: 'en-US-AvaMultilingualNeural', name: 'Ava', label: 'Expressive · Multi', lang: 'en-US', langTag: 'English', gender: 'Female' },
+      { id: 'en-US-EmmaMultilingualNeural', name: 'Emma', label: 'Cheerful · Multi', lang: 'en-US', langTag: 'English', gender: 'Female' },
+      { id: 'en-US-AriaNeural', name: 'Aria', label: 'Confident · Promo', lang: 'en-US', langTag: 'English', gender: 'Female' },
+      { id: 'en-US-JennyNeural', name: 'Jenny', label: 'Friendly · Narrator', lang: 'en-US', langTag: 'English', gender: 'Female' },
+      { id: 'en-US-AnaNeural', name: 'Ana', label: 'Cute · Playful', lang: 'en-US', langTag: 'English', gender: 'Female' },
+      { id: 'en-US-AndrewMultilingualNeural', name: 'Andrew', label: 'Warm · Confident', lang: 'en-US', langTag: 'English', gender: 'Male' },
+      { id: 'en-US-BrianMultilingualNeural', name: 'Brian', label: 'Casual · Friendly', lang: 'en-US', langTag: 'English', gender: 'Male' },
+      { id: 'en-US-GuyNeural', name: 'Guy', label: 'Energetic · Ad', lang: 'en-US', langTag: 'English', gender: 'Male' },
+      { id: 'en-US-ChristopherNeural', name: 'Christopher', label: 'Authority · Docu', lang: 'en-US', langTag: 'English', gender: 'Male' },
+      { id: 'en-GB-HollieNeural', name: 'Hollie', label: 'British · Crisp', lang: 'en-GB', langTag: 'English', gender: 'Female' },
+      { id: 'en-GB-OliverNeural', name: 'Oliver', label: 'British · Pro', lang: 'en-GB', langTag: 'English', gender: 'Male' },
+    ];
+    const ttsUiState = {
+      voice: localStorage.getItem('eq_tts_voice') || 'zh-CN-XiaoxiaoNeural',
+      langFilter: 'all',
+      genderFilter: 'all',
+      rate: 0,
+      pitch: 0,
+      textDraft: '',
+      speechDraft: '',
+      autoCaptions: true,
+      serverUrl: localStorage.getItem('eq_tts_server') || (location.hostname === '127.0.0.1' || location.hostname === 'localhost' ? '' : 'http://127.0.0.1:3789'),
+      previewAudio: null,
+      recognizing: false,
+      recognition: null,
+    };
+
+    function getAudioDurationFromUrl(url) {
+      return new Promise((resolve) => {
+        const a = new Audio();
+        a.preload = 'metadata';
+        a.onloadedmetadata = () => resolve(Number.isFinite(a.duration) && a.duration > 0.2 ? a.duration : 3.5);
+        a.onerror = () => resolve(3.5);
+        a.src = url;
+        setTimeout(() => resolve(3.5), 2500);
+      });
+    }
+
+    async function synthesizeEdgeTts(text, voiceId, ratePct = 0, pitchHz = 0) {
+      const rate = `${ratePct >= 0 ? '+' : ''}${Math.round(ratePct)}%`;
+      const pitch = `${pitchHz >= 0 ? '+' : ''}${Math.round(pitchHz)}Hz`;
+      const base = (ttsUiState.serverUrl || '').replace(/\/+$/, '');
+      const endpoint = `${base}/api/tts`;
+      try {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 18000);
+        const resp = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, voice: voiceId, rate, pitch }),
+          signal: ctrl.signal,
+        });
+        clearTimeout(tid);
+        if (resp.ok && (resp.headers.get('content-type') || '').includes('audio')) {
+          const blob = await resp.blob();
+          const url = URL.createObjectURL(blob);
+          const duration = await getAudioDurationFromUrl(url);
+          return { ok: true, mode: 'edge-tts', url, duration, blob };
+        }
+      } catch (_) {}
+      // Graceful offline fallback when running pure static without Edge TTS server
+      return { ok: false, mode: 'browser-fallback' };
+    }
+
+    function speakBrowserFallback(text, voiceId, ratePct = 0, pitchHz = 0) {
+      if (!window.speechSynthesis) return false;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const vObj = EDGE_TTS_VOICES.find((v) => v.id === voiceId);
+      u.lang = vObj?.lang || 'zh-CN';
+      u.rate = Math.max(0.5, Math.min(2, 1 + ratePct / 100));
+      u.pitch = Math.max(0.5, Math.min(2, 1 + pitchHz / 40));
+      const sysVoices = window.speechSynthesis.getVoices() || [];
+      const match = sysVoices.find((sv) => sv.lang.toLowerCase().startsWith(u.lang.toLowerCase().slice(0, 2)));
+      if (match) u.voice = match;
+      window.speechSynthesis.speak(u);
+      return true;
+    }
+
+    function makeSyntheticVoiceWav(durationSec = 3.0) {
+      const sr = 22050, len = Math.max(sr, Math.floor(sr * durationSec));
+      const buf = new ArrayBuffer(44 + len * 2), dv = new DataView(buf);
+      const ws = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+      ws(0, 'RIFF'); dv.setUint32(4, 36 + len * 2, true); ws(8, 'WAVE'); ws(12, 'fmt ');
+      dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+      dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+      ws(36, 'data'); dv.setUint32(40, len * 2, true);
+      for (let i = 0; i < len; i++) {
+        const t = i / sr;
+        const env = Math.sin(Math.min(1, t * 8) * Math.PI / 2) * Math.min(1, (durationSec - t) * 8);
+        const mod = 0.5 + 0.5 * Math.sin(t * 9.5);
+        const sample = Math.sin(2 * Math.PI * (190 + 35 * Math.sin(t * 4)) * t) * 0.08 * env * mod;
+        dv.setInt16(44 + i * 2, Math.max(-32767, Math.min(32767, Math.floor(sample * 32767))), true);
+      }
+      return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+    }
+
+    function renderEdgeTtsPanel(aa, mode = 'text') {
+      const isSpeech = mode === 'speech';
+      const draftKey = isSpeech ? 'speechDraft' : 'textDraft';
+      const langs = ['all', '中文', '粤语', 'Melayu', 'English'];
+      const genders = ['all', 'Female', 'Male'];
+      const filteredVoices = EDGE_TTS_VOICES.filter((v) =>
+        (ttsUiState.langFilter === 'all' || v.langTag === ttsUiState.langFilter) &&
+        (ttsUiState.genderFilter === 'all' || v.gender === ttsUiState.genderFilter)
+      );
+      if (!filteredVoices.some((v) => v.id === ttsUiState.voice) && filteredVoices[0]) {
+        ttsUiState.voice = filteredVoices[0].id;
+      }
+      const curVoice = EDGE_TTS_VOICES.find((v) => v.id === ttsUiState.voice) || EDGE_TTS_VOICES[0];
+
+      aa.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <span style="font-size:11.5px;font-weight:700;color:var(--teal);">${isSpeech ? '🎙️ Audio → AI Voiceover (Edge TTS)' : '🗣️ Text to Speech (Edge TTS)'}</span>
+            <button id="ttsSrvToggle" class="btn-ui" style="height:20px;padding:0 6px;font-size:9.5px;" title="Configure Edge TTS Server URL">⚙ Server</button>
+          </div>
+          <div id="ttsSrvBox" class="hidden" style="background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:6px;padding:6px;display:flex;flex-direction:column;gap:4px;">
+            <div style="font-size:9.5px;color:var(--text-dim);">Edge TTS Backend URL (default local <code>http://127.0.0.1:3789</code>):</div>
+            <input id="ttsSrvIn" class="s-in" value="${ttsUiState.serverUrl}" placeholder="http://127.0.0.1:3789"/>
+          </div>
+          ${isSpeech ? `
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button id="ttsMicBtn" class="btn-export" style="flex:1;height:32px;${ttsUiState.recognizing ? 'background:#ef4444;color:#fff;' : ''}">
+                ${ttsUiState.recognizing ? '⏹ Stop Listening...' : '🎙 Speak Now (Voice → Text)'}
+              </button>
+              <select id="ttsMicLang" class="mini-sel" style="height:32px;">
+                <option value="zh-CN">中文</option>
+                <option value="zh-HK">粤语</option>
+                <option value="ms-MY">Melayu</option>
+                <option value="en-US">English</option>
+              </select>
+            </div>
+            <div style="font-size:10px;color:var(--text-dim);">Speak into your mic — your words appear below, then convert to any AI voice below:</div>
+          ` : `
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:10px;color:var(--text-dim);">Type or paste a paragraph to convert into AI Voiceover:</span>
+              <button id="ttsUseSel" class="btn-ui" style="height:20px;padding:0 6px;font-size:9.5px;">Use Selected Text</button>
+            </div>
+          `}
+          <textarea id="ttsTxt" rows="3" style="width:100%;background:var(--bg-elev);border:1px solid var(--border);border-radius:6px;color:#fff;padding:7px;font-size:11.5px;resize:vertical;outline:none;" placeholder="${isSpeech ? 'Spoken transcript will appear here (you can also edit it)...' : 'e.g. 欢迎来到 EditQuik！今天教你 3 秒剪出爆款短视频...'}">${ttsUiState[draftKey]}</textarea>
+
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            ${langs.map((l) => `<button class="btn-ui tts-lf ${ttsUiState.langFilter === l ? 'active' : ''}" data-lf="${l}" style="height:22px;padding:0 7px;font-size:10px;${ttsUiState.langFilter === l ? 'border-color:var(--teal);color:var(--teal);' : ''}">${l === 'all' ? 'All Lang' : l}</button>`).join('')}
+          </div>
+          <div style="display:flex;gap:4px;">
+            ${genders.map((g) => `<button class="btn-ui tts-gf ${ttsUiState.genderFilter === g ? 'active' : ''}" data-gf="${g}" style="height:21px;padding:0 7px;font-size:10px;${ttsUiState.genderFilter === g ? 'border-color:var(--teal);color:var(--teal);' : ''}">${g === 'all' ? 'All Voices' : (g === 'Female' ? '👩 Female' : '👨 Male')}</button>`).join('')}
+          </div>
+
+          <div id="ttsVoiceGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:5px;max-height:152px;overflow-y:auto;padding-right:2px;">
+            ${filteredVoices.map((v) => {
+              const sel = v.id === ttsUiState.voice;
+              return `<div class="tts-vcard" data-vid="${v.id}" style="padding:6px 7px;border-radius:6px;cursor:pointer;border:1px solid ${sel ? 'var(--teal)' : 'var(--border)'};background:${sel ? 'rgba(0,218,228,0.14)' : 'var(--bg-elev)'};display:flex;flex-direction:column;gap:2px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:600;color:${sel ? 'var(--teal)' : '#fff'};">
+                  <span>${v.gender === 'Female' ? '👩' : '👨'} ${v.name}</span>
+                  <span style="font-size:9px;color:var(--text-dim);">${v.langTag}</span>
+                </div>
+                <div style="font-size:9.5px;color:var(--text-sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${v.label}</div>
+              </div>`;
+            }).join('')}
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;background:rgba(255,255,255,0.03);padding:6px 8px;border-radius:6px;border:1px solid var(--border);">
+            <label style="font-size:10px;color:var(--text-sec);display:flex;flex-direction:column;gap:3px;">
+              <span>Speed: <strong id="ttsRateVal" style="color:var(--teal);">${ttsUiState.rate >= 0 ? '+' : ''}${ttsUiState.rate}%</strong></span>
+              <input id="ttsRate" type="range" min="-40" max="60" step="5" value="${ttsUiState.rate}"/>
+            </label>
+            <label style="font-size:10px;color:var(--text-sec);display:flex;flex-direction:column;gap:3px;">
+              <span>Pitch: <strong id="ttsPitchVal" style="color:var(--teal);">${ttsUiState.pitch >= 0 ? '+' : ''}${ttsUiState.pitch}Hz</strong></span>
+              <input id="ttsPitch" type="range" min="-25" max="25" step="5" value="${ttsUiState.pitch}"/>
+            </label>
+          </div>
+
+          ${!isSpeech ? `
+            <label style="display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--text-sec);cursor:pointer;">
+              <input id="ttsAutoCap" type="checkbox" ${ttsUiState.autoCaptions ? 'checked' : ''}/>
+              <span>Auto-split paragraph captions onto <strong>T1</strong></span>
+            </label>
+          ` : ''}
+
+          <div style="display:flex;gap:6px;">
+            <button id="ttsPrevBtn" class="btn-ui" style="flex:1;height:30px;">▶ Preview (${curVoice.name})</button>
+            <button id="ttsGenBtn" class="btn-export" style="flex:1.3;height:30px;">✨ Add Voiceover → A1</button>
+          </div>
+          <div id="ttsStatus" style="font-size:10px;color:var(--text-dim);min-height:14px;"></div>
+        </div>
+      `;
+
+      const txtEl = aa.querySelector('#ttsTxt');
+      const statusEl = aa.querySelector('#ttsStatus');
+      txtEl.oninput = () => { ttsUiState[draftKey] = txtEl.value; };
+      aa.querySelector('#ttsSrvToggle').onclick = () => aa.querySelector('#ttsSrvBox').classList.toggle('hidden');
+      aa.querySelector('#ttsSrvIn').onchange = (e) => {
+        ttsUiState.serverUrl = e.target.value.trim();
+        localStorage.setItem('eq_tts_server', ttsUiState.serverUrl);
+        toast('Saved Edge TTS Server URL');
+      };
+
+      aa.querySelectorAll('.tts-lf').forEach((b) => {
+        b.onclick = () => { ttsUiState.langFilter = b.dataset.lf; renderEdgeTtsPanel(aa, mode); };
+      });
+      aa.querySelectorAll('.tts-gf').forEach((b) => {
+        b.onclick = () => { ttsUiState.genderFilter = b.dataset.gf; renderEdgeTtsPanel(aa, mode); };
+      });
+      aa.querySelectorAll('.tts-vcard').forEach((card) => {
+        card.onclick = () => {
+          ttsUiState.voice = card.dataset.vid;
+          localStorage.setItem('eq_tts_voice', ttsUiState.voice);
+          renderEdgeTtsPanel(aa, mode);
+        };
+      });
+      aa.querySelector('#ttsRate').oninput = (e) => {
+        ttsUiState.rate = Number(e.target.value);
+        aa.querySelector('#ttsRateVal').textContent = `${ttsUiState.rate >= 0 ? '+' : ''}${ttsUiState.rate}%`;
+      };
+      aa.querySelector('#ttsPitch').oninput = (e) => {
+        ttsUiState.pitch = Number(e.target.value);
+        aa.querySelector('#ttsPitchVal').textContent = `${ttsUiState.pitch >= 0 ? '+' : ''}${ttsUiState.pitch}Hz`;
+      };
+      const capChk = aa.querySelector('#ttsAutoCap');
+      if (capChk) capChk.onchange = (e) => { ttsUiState.autoCaptions = e.target.checked; };
+
+      const useSelBtn = aa.querySelector('#ttsUseSel');
+      if (useSelBtn) {
+        useSelBtn.onclick = () => {
+          const sel = state.clips.find((c) => c.id === state.selectedId && c.type === 'text');
+          if (!sel) return toast('Select a Text clip on the timeline first');
+          txtEl.value = sel.text || '';
+          ttsUiState[draftKey] = txtEl.value;
+          toast('Loaded text from selected clip');
+        };
+      }
+
+      const micBtn = aa.querySelector('#ttsMicBtn');
+      if (micBtn) {
+        const micLangSel = aa.querySelector('#ttsMicLang');
+        micLangSel.value = curVoice.lang || 'zh-CN';
+        micBtn.onclick = () => {
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SR) {
+            statusEl.textContent = 'Browser SpeechRecognition unavailable — please type or paste your script above.';
+            return toast('SpeechRecognition not supported in this browser');
+          }
+          if (ttsUiState.recognizing && ttsUiState.recognition) {
+            ttsUiState.recognition.stop();
+            ttsUiState.recognizing = false;
+            renderEdgeTtsPanel(aa, mode);
+            return;
+          }
+          const rec = new SR();
+          rec.lang = micLangSel.value || 'zh-CN';
+          rec.continuous = true;
+          rec.interimResults = true;
+          ttsUiState.recognition = rec;
+          ttsUiState.recognizing = true;
+          let baseText = txtEl.value ? txtEl.value + ' ' : '';
+          rec.onresult = (ev) => {
+            let finalPart = '', interimPart = '';
+            for (let i = ev.resultIndex; i < ev.results.length; i++) {
+              if (ev.results[i].isFinal) finalPart += ev.results[i][0].transcript;
+              else interimPart += ev.results[i][0].transcript;
+            }
+            if (finalPart) baseText += finalPart;
+            txtEl.value = (baseText + interimPart).trim();
+            ttsUiState[draftKey] = txtEl.value;
+          };
+          rec.onerror = (ev) => { statusEl.textContent = `Mic error: ${ev.error}`; ttsUiState.recognizing = false; renderEdgeTtsPanel(aa, mode); };
+          rec.onend = () => { ttsUiState.recognizing = false; renderEdgeTtsPanel(aa, mode); };
+          rec.start();
+          statusEl.textContent = '🎙 Listening... speak clearly, then click Stop Listening.';
+          renderEdgeTtsPanel(aa, mode);
+        };
+      }
+
+      aa.querySelector('#ttsPrevBtn').onclick = async () => {
+        const text = txtEl.value.trim() || (curVoice.lang.startsWith('zh') ? '你好，这是 EditQuik AI 配音试听效果。' : curVoice.lang.startsWith('ms') ? 'Hai, ini ialah contoh suara AI EditQuik.' : 'Hello! This is an EditQuik AI voiceover preview.');
+        statusEl.textContent = `Synthesizing preview with ${curVoice.name} (${curVoice.id})...`;
+        if (ttsUiState.previewAudio) { try { ttsUiState.previewAudio.pause(); } catch (_) {} }
+        const res = await synthesizeEdgeTts(text, curVoice.id, ttsUiState.rate, ttsUiState.pitch);
+        if (res.ok) {
+          ttsUiState.previewAudio = new Audio(res.url);
+          ttsUiState.previewAudio.play().catch(() => {});
+          statusEl.textContent = `▶ Playing Edge TTS neural audio (${curVoice.name}, ${res.duration.toFixed(1)}s)`;
+        } else {
+          speakBrowserFallback(text, curVoice.id, ttsUiState.rate, ttsUiState.pitch);
+          statusEl.textContent = `▶ Browser TTS preview (connect local Edge TTS server for full neural voices)`;
+        }
+      };
+
+      aa.querySelector('#ttsGenBtn').onclick = async () => {
+        const text = txtEl.value.trim();
+        if (!text) return toast('Please enter or speak some text first');
+        const btn = aa.querySelector('#ttsGenBtn');
+        btn.disabled = true; btn.textContent = '⏳ Generating...';
+        statusEl.textContent = `Generating AI Voiceover (${curVoice.name})...`;
+        const res = await synthesizeEdgeTts(text, curVoice.id, ttsUiState.rate, ttsUiState.pitch);
+        let url, dur;
+        if (res.ok) {
+          url = res.url; dur = res.duration;
+        } else {
+          dur = Math.max(2.0, Math.min(25, text.length * (curVoice.lang.startsWith('zh') ? 0.22 : 0.08)));
+          url = makeSyntheticVoiceWav(dur);
+          speakBrowserFallback(text, curVoice.id, ttsUiState.rate, ttsUiState.pitch);
+          toast('Offline static mode: added voiceover track (connect local Edge TTS server for full neural MP3)');
+        }
+        const startT = state.playhead;
+        const label = `🎙 ${curVoice.name}: ${text.slice(0, 18)}${text.length > 18 ? '…' : ''}`;
+        const mediaItem = { id: uid(), name: label, type: 'audio', url, duration: dur };
+        state.inputMedia.unshift(mediaItem);
+        addClip(mediaItem, 'A1', startT);
+
+        if (!isSpeech && ttsUiState.autoCaptions) {
+          const parts = text.split(/[。！？!?\n.;]+/).map((s) => s.trim()).filter(Boolean);
+          if (parts.length) {
+            const totalChars = parts.reduce((s, p) => s + p.length, 0) || 1;
+            let curT = startT;
+            parts.forEach((p, idx) => {
+              const segDur = Math.max(0.8, (p.length / totalChars) * dur);
+              addClip({ type: 'text', name: `TTS Cap ${idx + 1}`, text: p, duration: segDur, fontSize: 38, color: '#ffffff', y: 76, textTemplate: '07 Stroke Shadow' }, 'T1', curT);
+              curT += segDur;
+            });
+          }
+        }
+        btn.disabled = false; btn.textContent = '✨ Add Voiceover → A1';
+        statusEl.textContent = `✓ Added "${label}" (${dur.toFixed(1)}s) onto A1${!isSpeech && ttsUiState.autoCaptions ? ' + captions on T1' : ''}`;
+        renderAll();
+        toast(`Added AI Voiceover (${curVoice.name}) → A1`);
+      };
+    }
 
     // Persistent Favorites for Music & Sound Effects
     const EQ_FAV_KEY = 'editquik_favorites_v1';
@@ -3666,7 +4106,7 @@
         const favCats = [['fav_music','Music'],['fav_sfx','Sound effects']];
         const musicCats = [['m_trend','Trending'],['m_vlog','Vlog'],['m_mkt','Marketing'],['m_cute','Cute'],['m_dream','Dreamy'],['m_travel','Travel'],['m_fit','Fitness'],['m_party','Party']];
         const sfxCats = [['sfx_trend','Trending SFX'],['sfx_whoosh','Whoosh & Swoosh'],['sfx_boom','Impact & Boom'],['sfx_ui','UI & Pop']];
-        const validAudioTabs = ['aud_import', ...favCats.map(x=>x[0]), ...musicCats.map(x=>x[0]), ...sfxCats.map(x=>x[0])];
+        const validAudioTabs = ['aud_import', 'aud_tts', ...favCats.map(x=>x[0]), ...musicCats.map(x=>x[0]), ...sfxCats.map(x=>x[0])];
         if (!validAudioTabs.includes(state.subTab)) state.subTab = 'm_trend';
 
         const impBtn = document.createElement('button');
@@ -3674,6 +4114,12 @@
         impBtn.textContent = 'Import';
         impBtn.onclick = () => { state.subTab = 'aud_import'; renderLeft(); };
         sr.appendChild(impBtn);
+
+        const aiVoBtn = document.createElement('button');
+        aiVoBtn.className = `sub-btn ${state.subTab==='aud_tts'?'active':''}`;
+        aiVoBtn.textContent = '🎙 AI Voiceover';
+        aiVoBtn.onclick = () => { state.subTab = 'aud_tts'; renderLeft(); };
+        sr.appendChild(aiVoBtn);
 
         const mkGrp = (title, key, list) => {
           const hdr = document.createElement('button');
@@ -3773,9 +4219,14 @@
         }
       } else if (state.subTab === 'ref') {
         const isDrive = !!inlineDriveMode.ref;
-        aa.innerHTML = `<div class="asset-top-row"><label class="btn-ui" style="color:var(--teal);">+ Upload<input id="rUp" type="file" accept="video/*,image/*" hidden/></label><button id="btnGdRef" class="btn-ui ${isDrive?'active':''}" style="font-size:10.5px;color:#60a5fa;${isDrive?'border-color:var(--teal);background:rgba(0,218,228,0.12);':''}">☁ Google Drive</button></div><div id="refBody"></div>`;
+        aa.innerHTML = `<div class="asset-top-row"><label class="btn-ui" style="color:var(--teal);">+ Upload<input id="rUp" type="file" accept="video/*,image/*" hidden/></label><button id="btnGdRef" class="btn-ui ${isDrive?'active':''}" style="font-size:10.5px;color:#60a5fa;${isDrive?'border-color:var(--teal);background:rgba(0,218,228,0.12);':''}">☁ Google Drive</button></div><div id="refStyleSheetWrap" style="margin-bottom:8px;"></div><div id="refBody"></div>`;
         aa.querySelector('#rUp').onchange = (e) => { inlineDriveMode.ref = false; handleFiles(e.target.files, 'ref'); };
         aa.querySelector('#btnGdRef').onclick = () => { inlineDriveMode.ref = !inlineDriveMode.ref; renderLeft(); };
+        const allRefsForSS = getAllRefs();
+        const activeRefItem = allRefsForSS.find((r) => r.name === state.activeRef) || allRefsForSS[0] || null;
+        if (typeof renderStyleSheetCard === 'function') {
+          renderStyleSheetCard(aa.querySelector('#refStyleSheetWrap'), activeRefItem, { showAiBtn: true });
+        }
         const body = aa.querySelector('#refBody');
         if (isDrive) {
           renderInlineDriveInPanel(body, 'ref');
@@ -3856,6 +4307,8 @@
             list.appendChild(row);
           });
         }
+      } else if (state.subTab === 'aud_tts') {
+        renderEdgeTtsPanel(aa, 'speech');
       } else if (state.subTab === 'fav_music' || state.subTab === 'fav_sfx') {
         const cat = state.subTab === 'fav_music' ? 'music' : 'sfx';
         const favs = loadFavorites()[cat] || [];
@@ -4000,6 +4453,8 @@
         aa.querySelector('#sfxGo').onclick = goSfx;
         aa.querySelector('#sfxQ').onkeydown = (e) => { if (e.key === 'Enter') goSfx(); };
         goSfx();
+      } else if (state.subTab === 'txt_tts') {
+        renderEdgeTtsPanel(aa, 'text');
       } else if (state.subTab === 'whisp' || state.subTab === 'txt') {
         aa.innerHTML = `<button id="wBtn" class="btn-export" style="width:100%;">🎙️ Auto Captions (Whisper) → T1</button>`;
         aa.querySelector('#wBtn').onclick = () => {
@@ -4032,8 +4487,136 @@
           b.onclick = () => { addClip(makeItem(), 'T1', state.playhead); toast(`Added "${b.dataset.hf}" → T1`); };
         });
       } else if (state.subTab === 'hf') {
-        aa.innerHTML = `<div style="font-size:11px;color:var(--teal);">HyperFrames HTML Composition</div><button id="hfPop" class="btn-export" style="width:100%;">⚡ Expand HyperFrames Viewer</button><pre class="cc-pre" style="flex:1;margin-top:4px;">${buildHyperframesHtml().replace(/</g,'&lt;')}</pre>`;
+        if (!window.HF_MOTION_SAMPLES) {
+          window.HF_MOTION_SAMPLES = [
+            { id: 'price_drop', name: 'Price Drop Pop', cat: 'Promo', sampleText: '$99 → $29', accent: '#ff5e3a', defaultY: 42,
+              miniHtml: `<span style="background:linear-gradient(135deg,#ff3b30,#ff9500);color:#fff;font-weight:900;font-size:11px;padding:4px 9px;border-radius:8px;border:1.5px solid #fff;animation:hfPop 1.6s ease-out infinite;">$99 → $29</span>`,
+              liveHtml: `<div style="background:linear-gradient(135deg,#ff3b30,#ff9500);color:#fff;font-weight:900;font-size:26px;padding:10px 22px;border-radius:14px;border:3px solid #fff;box-shadow:0 8px 28px rgba(255,59,48,0.55);animation:hfPop 1.8s ease-out infinite;">$99 → $29</div>` },
+            { id: 'discount_burst', name: '20% OFF Burst', cat: 'Promo', sampleText: '20% OFF TODAY', accent: '#facc15', defaultY: 36,
+              miniHtml: `<span style="background:#facc15;color:#111;font-weight:900;font-size:10.5px;padding:4px 10px;border-radius:999px;box-shadow:0 0 12px rgba(250,204,21,0.7);animation:hfPop 1.5s ease-out infinite;">20% OFF</span>`,
+              liveHtml: `<div style="background:#facc15;color:#111;font-weight:900;font-size:24px;padding:10px 24px;border-radius:999px;box-shadow:0 0 28px rgba(250,204,21,0.85);animation:hfPop 1.6s ease-out infinite;">💥 20% OFF TODAY</div>` },
+            { id: 'coin_rain', name: 'Gold Coin Pop', cat: 'Promo', sampleText: '🪙 CASHBACK +15%', accent: '#f59e0b', defaultY: 48,
+              miniHtml: `<span style="background:rgba(245,158,11,0.92);color:#1a1200;font-weight:900;font-size:10px;padding:4px 9px;border-radius:999px;animation:hfBounceCoin 1.7s ease-out infinite;">🪙 +15%</span>`,
+              liveHtml: `<div style="background:rgba(245,158,11,0.95);color:#1a1200;font-weight:900;font-size:22px;padding:10px 22px;border-radius:999px;box-shadow:0 6px 24px rgba(245,158,11,0.6);animation:hfBounceCoin 1.7s ease-out infinite;">🪙 CASHBACK +15%</div>` },
+            { id: 'sale_stamp', name: 'Sale Stamp Slam', cat: 'Promo', sampleText: 'LIMITED SALE', accent: '#ef4444', defaultY: 45,
+              miniHtml: `<span style="border:2px solid #ef4444;color:#ef4444;background:rgba(239,68,68,0.16);font-weight:900;font-size:10px;padding:3px 7px;letter-spacing:1px;animation:hfSlam 1.6s ease-out infinite;">LIMITED SALE</span>`,
+              liveHtml: `<div style="border:4px solid #ef4444;color:#ef4444;background:rgba(239,68,68,0.18);font-weight:900;font-size:26px;padding:8px 20px;letter-spacing:2px;animation:hfSlam 1.7s ease-out infinite;">LIMITED SALE</div>` },
+            { id: 'kinetic_hook', name: 'Kinetic Hook Title', cat: 'Titles', sampleText: 'WAIT FOR IT ⚡', accent: '#00dae4', defaultY: 40,
+              miniHtml: `<span style="color:#00dae4;font-weight:900;font-size:11px;text-shadow:0 0 10px rgba(0,218,228,0.8);animation:hfPop 1.4s ease-out infinite;">WAIT FOR IT ⚡</span>`,
+              liveHtml: `<div style="color:#00dae4;font-weight:900;font-size:28px;text-shadow:0 0 20px rgba(0,218,228,0.9),0 3px 8px rgba(0,0,0,0.85);animation:hfPop 1.5s ease-out infinite;">WAIT FOR IT ⚡</div>` },
+            { id: 'lower_third', name: 'Lower Third Banner', cat: 'Titles', sampleText: 'Alex · Creative Director', accent: '#00dae4', defaultY: 78,
+              miniHtml: `<span style="background:rgba(12,15,22,0.9);border-left:3px solid #00dae4;color:#fff;font-weight:700;font-size:9.5px;padding:4px 8px;animation:hfSlideIn 1.7s ease-out infinite;">Alex · Director</span>`,
+              liveHtml: `<div style="background:rgba(12,15,22,0.88);border-left:6px solid #00dae4;color:#fff;font-weight:800;font-size:20px;padding:10px 20px;box-shadow:0 6px 20px rgba(0,0,0,0.5);animation:hfSlideIn 1.8s ease-out infinite;">Alex · Creative Director</div>` },
+            { id: 'neon_callout', name: 'Neon Glow Callout', cat: 'Titles', sampleText: '✨ PRO TIP', accent: '#00dae4', defaultY: 32,
+              miniHtml: `<span style="border:1.5px solid #00dae4;color:#fff;background:rgba(0,20,28,0.7);font-weight:800;font-size:10px;padding:4px 8px;border-radius:7px;animation:hfPulseGlow 1.6s ease-in-out infinite;">✨ PRO TIP</span>`,
+              liveHtml: `<div style="border:2.5px solid #00dae4;color:#fff;background:rgba(0,20,28,0.72);font-weight:800;font-size:22px;padding:9px 20px;border-radius:12px;animation:hfPulseGlow 1.6s ease-in-out infinite;">✨ PRO TIP</div>` },
+            { id: 'subscribe_pill', name: 'Subscribe Pill', cat: 'Social', sampleText: '🔔 FOLLOW FOR PART 2', accent: '#ef4444', defaultY: 80,
+              miniHtml: `<span style="background:#ef4444;color:#fff;font-weight:800;font-size:9.5px;padding:4px 9px;border-radius:999px;animation:hfPop 1.6s ease-out infinite;">🔔 FOLLOW</span>`,
+              liveHtml: `<div style="background:#ef4444;color:#fff;font-weight:800;font-size:20px;padding:9px 22px;border-radius:999px;box-shadow:0 6px 20px rgba(239,68,68,0.55);animation:hfPop 1.6s ease-out infinite;">🔔 FOLLOW FOR PART 2</div>` },
+            { id: 'countdown_badge', name: 'Countdown Badge', cat: 'Promo', sampleText: '⏱ 00:03 · HURRY', accent: '#f43f5e', defaultY: 22,
+              miniHtml: `<span style="background:rgba(15,23,42,0.9);border:1.5px solid #f43f5e;color:#fda4af;font-weight:800;font-size:9.5px;padding:3px 7px;border-radius:6px;animation:hfPulseGlow 1.4s ease-in-out infinite;">⏱ 00:03</span>`,
+              liveHtml: `<div style="background:rgba(15,23,42,0.88);border:2.5px solid #f43f5e;color:#fda4af;font-weight:800;font-size:21px;padding:8px 18px;border-radius:10px;animation:hfPulseGlow 1.4s ease-in-out infinite;">⏱ 00:03 · HURRY</div>` },
+            { id: 'highlight_box', name: 'Speech Highlight Box', cat: 'Social', sampleText: 'KEY TAKEAWAY', accent: '#fde047', defaultY: 72,
+              miniHtml: `<span style="background:#fde047;color:#111;font-weight:900;font-size:10px;padding:3px 8px;animation:hfSweep 1.6s ease-out infinite;">KEY TAKEAWAY</span>`,
+              liveHtml: `<div style="background:#fde047;color:#111;font-weight:900;font-size:24px;padding:8px 18px;box-shadow:0 4px 16px rgba(0,0,0,0.4);animation:hfSweep 1.6s ease-out infinite;">KEY TAKEAWAY</div>` },
+          ];
+          window._hfCatFilter = 'All';
+          window._hfActivePreviewId = null;
+          window.closeHyperFramePreview = () => {
+            window._hfActivePreviewId = null;
+            const ov = document.getElementById('hfLivePreview');
+            if (ov) { ov.classList.add('hidden'); ov.innerHTML = ''; }
+            if (state.subTab === 'hf') renderLeft();
+          };
+          window.syncHyperFrameOverlayPos = () => {
+            const ov = document.getElementById('hfLivePreview');
+            const stage = document.getElementById('playerStage');
+            if (!ov || ov.classList.contains('hidden') || !stage || !canvas) return;
+            const sr = stage.getBoundingClientRect(), cr = canvas.getBoundingClientRect();
+            ov.style.left = `${cr.left - sr.left}px`;
+            ov.style.top = `${cr.top - sr.top}px`;
+            ov.style.width = `${cr.width}px`;
+            ov.style.height = `${cr.height}px`;
+          };
+          window.previewHyperFrameOnV1 = (tpl) => {
+            // Ensure V1 canvas is visible underneath (never a black media preview!)
+            if (typeof closeMonitorMediaPreview === 'function') closeMonitorMediaPreview();
+            renderFrame();
+            window._hfActivePreviewId = tpl.id;
+            const ov = document.getElementById('hfLivePreview');
+            if (!ov) return;
+            ov.classList.remove('hidden');
+            window.syncHyperFrameOverlayPos();
+            ov.innerHTML = `
+              <div style="position:absolute;left:50%;top:${tpl.defaultY || 45}%;transform:translate(-50%,-50%);pointer-events:none;">
+                ${tpl.liveHtml}
+              </div>
+              <div class="hf-live-bar">
+                <span style="color:var(--teal);font-weight:700;">⚡ ${tpl.name}</span>
+                <span style="color:var(--text-dim);font-size:9.5px;">Live on V1</span>
+                <button id="hfOvAdd" class="btn-export" style="height:20px;padding:0 8px;font-size:10px;">+ Add to T1</button>
+                <button id="hfOvClose" class="btn-ui" style="height:20px;padding:0 6px;font-size:10px;">✕</button>
+              </div>
+            `;
+            ov.querySelector('#hfOvAdd').onclick = () => {
+              addClip({ type: 'text', name: `HF: ${tpl.name}`, text: tpl.sampleText, fontSize: 44, color: tpl.accent, y: tpl.defaultY || 45, duration: 3, hfTemplate: tpl.id }, 'T1', state.playhead);
+              window.closeHyperFramePreview();
+              renderAll();
+              toast(`Added HyperFrame "${tpl.name}" → T1`);
+            };
+            ov.querySelector('#hfOvClose').onclick = () => window.closeHyperFramePreview();
+          };
+        }
+        const cats = ['All', 'Promo', 'Titles', 'Social'];
+        const list = window.HF_MOTION_SAMPLES.filter((x) => window._hfCatFilter === 'All' || x.cat === window._hfCatFilter);
+        aa.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <span style="font-size:11.5px;font-weight:700;color:var(--teal);">⚡ HyperFrames Motion Samples</span>
+            <button id="hfPop" class="btn-ui" style="height:21px;padding:0 7px;font-size:10px;" title="View HyperFrames HTML Composition">&lt;/&gt; HTML</button>
+          </div>
+          <div style="font-size:10px;color:var(--text-dim);">Click any card to preview live ON TOP of your V1 video (transparent, no black screen). Click + or drag to timeline.</div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            ${cats.map((c) => `<button class="btn-ui hf-cat" data-cat="${c}" style="height:22px;padding:0 8px;font-size:10px;${window._hfCatFilter === c ? 'border-color:var(--teal);color:var(--teal);' : ''}">${c}</button>`).join('')}
+            ${window._hfActivePreviewId ? `<button id="hfStopPrev" class="btn-ui" style="height:22px;padding:0 8px;font-size:10px;color:#f87171;border-color:rgba(248,113,113,0.45);margin-left:auto;">✕ Hide Preview</button>` : ''}
+          </div>
+          <div class="grid-2" id="hfGalleryGrid" style="gap:7px;">
+            ${list.map((tpl) => `
+              <div class="hf-card ${window._hfActivePreviewId === tpl.id ? 'active' : ''}" draggable="true" data-hfid="${tpl.id}">
+                <div class="hf-stage-mini">${tpl.miniHtml}</div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+                  <div style="min-width:0;">
+                    <div style="font-size:10.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${tpl.name}</div>
+                    <div style="font-size:9px;color:var(--text-dim);">${tpl.cat} · Live FX</div>
+                  </div>
+                  <button class="btn-export hf-add-btn" data-hfid="${tpl.id}" style="height:22px;width:22px;padding:0;font-size:13px;flex-shrink:0;" title="Add to Timeline">+</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
         aa.querySelector('#hfPop').onclick = () => { document.getElementById('hfTitle').textContent = '⚡ EditQuik — HyperFrames HTML'; document.getElementById('hfPre').textContent = buildHyperframesHtml(); document.getElementById('hfModal').classList.remove('hidden'); };
+        const stopBtn = aa.querySelector('#hfStopPrev');
+        if (stopBtn) stopBtn.onclick = () => window.closeHyperFramePreview();
+        aa.querySelectorAll('.hf-cat').forEach((b) => { b.onclick = () => { window._hfCatFilter = b.dataset.cat; renderLeft(); }; });
+        aa.querySelectorAll('.hf-card').forEach((card) => {
+          const tpl = window.HF_MOTION_SAMPLES.find((x) => x.id === card.dataset.hfid);
+          if (!tpl) return;
+          const makeItem = () => ({ type: 'text', name: `HF: ${tpl.name}`, text: tpl.sampleText, fontSize: 44, color: tpl.accent, y: tpl.defaultY || 45, duration: 3, hfTemplate: tpl.id });
+          card.ondragstart = (e) => e.dataTransfer.setData('application/json', JSON.stringify(makeItem()));
+          card.onclick = (e) => {
+            if (e.target.closest('.hf-add-btn')) return;
+            window.previewHyperFrameOnV1(tpl);
+            renderLeft();
+          };
+          const addBtn = card.querySelector('.hf-add-btn');
+          if (addBtn) addBtn.onclick = (e) => {
+            e.stopPropagation();
+            addClip(makeItem(), 'T1', state.playhead);
+            window.closeHyperFramePreview();
+            renderAll();
+            toast(`Added HyperFrame "${tpl.name}" → T1`);
+          };
+        });
       } else if (state.subTab === 'tr') {
         aa.innerHTML = `<div style="font-size:11px;color:var(--text-sec);">FFmpeg xfade & GL Transitions</div><div class="grid-2">${[['none','None'],['dissolve','Dissolve'],['zoom','Zoom In'],['slide','Slide Left'],['wipeleft','Wipe Right'],['circleopen','Circle Reveal'],['white','Flash White']].map(([id,lbl])=>`<button class="btn-ui" data-tr="${id}">${lbl}</button>`).join('')}</div>`;
         aa.querySelectorAll('[data-tr]').forEach((b)=>b.onclick=()=>{
@@ -4646,6 +5229,170 @@
       [...state.refMedia, ...cloud].forEach((r) => { if (!map.has(r.name)) map.set(r.name, r); });
       return Array.from(map.values());
     }
+    // Reference Style Sheet Store & Analyzer (Pacing, Transitions, Animations/HyperFrames, Audio/SFX Rules)
+    const EQ_STYLESHEET_KEY = 'editquik_style_sheets_v1';
+    function loadStyleSheets() { try { return JSON.parse(localStorage.getItem(EQ_STYLESHEET_KEY) || '{}'); } catch { return {}; } }
+    function saveStyleSheet(refName, sheet) {
+      const all = loadStyleSheets();
+      all[refName] = { ...sheet, refName, updatedAt: new Date().toISOString() };
+      localStorage.setItem(EQ_STYLESHEET_KEY, JSON.stringify(all));
+      return all[refName];
+    }
+    function getStyleSheetForRef(refName) {
+      if (!refName) return null;
+      return loadStyleSheets()[refName] || null;
+    }
+    async function saveStyleSheetToDrive(refName, sheet) {
+      if (!gdState.token && typeof ensureValidDriveToken === 'function') await ensureValidDriveToken();
+      if (!gdState.token) { toast('Connect Google Drive in Settings to sync Style Sheet to cloud'); return false; }
+      try {
+        const refFolderId = await getEditQuikSubfolderId('editquik_ref');
+        const fname = `${String(refName || 'Default').replace(/\.[^.]+$/, '')}.style.json`;
+        const meta = { name: fname, parents: [refFolderId], mimeType: 'application/json' };
+        const form = new FormData();
+        form.append('metadata', new Blob([JSON.stringify(meta)], { type: 'application/json' }));
+        form.append('file', new Blob([JSON.stringify(sheet, null, 2)], { type: 'application/json' }));
+        const r = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+          method: 'POST', headers: { Authorization: `Bearer ${gdState.token}` }, body: form,
+        });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        toast(`☁ Saved Style Sheet "${fname}" to Google Drive Reference folder`);
+        return true;
+      } catch (e) {
+        toast(`Cloud save failed: ${e?.message || 'error'}`);
+        return false;
+      }
+    }
+    async function analyzeReferenceStyleSheet(refItem) {
+      const refName = refItem?.name || state.activeRef || 'Default_Reels_Style.mp4';
+      const [profile, beatInfo] = await Promise.all([
+        analyzeReferenceVideo(refItem),
+        analyzeAudioBeats(refItem?.url),
+      ]);
+      const cutDurs = beatInfo.beats.length >= 3
+        ? beatInfo.beats.slice(0, 8).map((bt, i, arr) => Number((i === 0 ? Math.max(0.8, bt) : Math.max(0.55, bt - arr[i - 1])).toFixed(2)))
+        : (profile.cuts || [1.6, 1.4, 1.8, 1.5]);
+      const avgShot = Number((cutDurs.reduce((a, b) => a + b, 0) / Math.max(1, cutDurs.length)).toFixed(2));
+      const bpm = beatInfo.bpm || Math.round(60 / Math.max(0.4, avgShot));
+      const transList = profile.transitions?.length ? profile.transitions : ['zoom', 'slide', 'dissolve', 'wipeleft'];
+      const sheet = {
+        version: '1.0',
+        refName,
+        ratio: profile.ratio || state.ratio || '9:16',
+        pacing: {
+          avgShotSec: avgShot,
+          bpm,
+          cutDurations: cutDurs,
+          zoomPunchEveryN: avgShot < 1.5 ? 2 : 3,
+          zoomScalePct: avgShot < 1.5 ? 110 : 106,
+        },
+        transitions: {
+          primary: transList[0] || 'zoom',
+          secondary: transList[1] || 'slide',
+          durationSec: avgShot < 1.3 ? 0.35 : 0.55,
+          list: transList,
+        },
+        animations: {
+          captionTemplate: '07 Stroke Shadow',
+          titleStyle: 'kinetic_hook',
+          hfKeywordTriggers: [
+            { keywords: ['price', '$', 'RM', '元', '块', '价格'], hfTemplate: 'price_drop', sfx: 'ding' },
+            { keywords: ['off', '%', '折扣', '优惠', 'sale'], hfTemplate: 'discount_burst', sfx: 'pop' },
+            { keywords: ['follow', 'subscribe', '关注', '点赞'], hfTemplate: 'subscribe_pill', sfx: 'whoosh' },
+          ],
+        },
+        audio: {
+          bgmQuery: bpm >= 115 ? 'energetic electronic promo' : 'upbeat vlog ambient',
+          bgmDuckVol: 0.26,
+          sfxOnCut: avgShot < 1.6 ? 'whoosh' : 'pop',
+          voiceoverVoice: ttsUiState?.voice || 'zh-CN-XiaoxiaoNeural',
+        },
+        color: {
+          brightness: profile.brightness ?? 104,
+          contrast: profile.contrast ?? 112,
+          saturation: profile.saturation ?? 118,
+          temp: profile.temp ?? 4,
+        },
+      };
+      return saveStyleSheet(refName, sheet);
+    }
+
+    function renderStyleSheetCard(container, refItem, opts = {}) {
+      if (!container) return;
+      const refName = refItem?.name || state.activeRef || 'Default_Reels_Style.mp4';
+      const sheet = getStyleSheetForRef(refName);
+      if (!sheet) {
+        container.innerHTML = `
+          <div style="padding:8px 10px;border-radius:7px;background:rgba(0,218,228,0.06);border:1px dashed rgba(0,218,228,0.4);display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div style="font-size:10.5px;color:var(--text-sec);line-height:1.35;">
+              <strong style="color:var(--teal);">📋 Reference Style Sheet</strong><br/>
+              Analyze <strong>${refName}</strong> to extract Transition, Animation & Audio rules for AI editing.
+            </div>
+            <button id="ssAnalyzeBtn" class="btn-export" style="height:26px;padding:0 10px;font-size:10.5px;flex-shrink:0;">⚡ Analyze</button>
+          </div>
+        `;
+        container.querySelector('#ssAnalyzeBtn').onclick = async () => {
+          const btn = container.querySelector('#ssAnalyzeBtn');
+          btn.disabled = true; btn.textContent = '⏳ Analyzing...';
+          await analyzeReferenceStyleSheet(refItem);
+          toast(`Extracted Style Sheet rules from "${refName}"`);
+          renderStyleSheetCard(container, refItem, opts);
+        };
+        return;
+      }
+
+      const trigStr = (sheet.animations?.hfKeywordTriggers || []).map((t) => `${t.keywords.slice(0, 2).join('/')} → ${t.hfTemplate}`).join(' · ');
+      container.innerHTML = `
+        <div style="padding:8px 10px;border-radius:7px;background:#0e1418;border:1px solid rgba(0,218,228,0.45);display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <span style="font-size:11px;font-weight:700;color:var(--teal);">📋 Style Sheet Rules · ${refName}</span>
+            <div style="display:flex;gap:4px;">
+              <button id="ssReAnalyze" class="btn-ui" style="height:20px;padding:0 6px;font-size:9.5px;" title="Re-analyze reference video">⚡ Re-Scan</button>
+              <button id="ssEditToggle" class="btn-ui" style="height:20px;padding:0 6px;font-size:9.5px;">✏️ Edit</button>
+              <button id="ssCloudSave" class="btn-ui" style="height:20px;padding:0 6px;font-size:9.5px;color:#60a5fa;" title="Save .style.json to Google Drive">☁ Save</button>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;font-size:10px;color:#d4d4d8;">
+            <div>⏱ <strong>Pacing:</strong> ${sheet.pacing?.avgShotSec || 1.5}s/cut · ${sheet.pacing?.bpm || 110} BPM</div>
+            <div>🔀 <strong>Transitions:</strong> ${(sheet.transitions?.list || ['zoom']).slice(0, 3).join(', ')}</div>
+            <div>✨ <strong>Anim/HF:</strong> ${sheet.animations?.titleStyle || 'kinetic_hook'} · ${sheet.animations?.captionTemplate || 'Stroke'}</div>
+            <div>🔊 <strong>Audio:</strong> SFX ${sheet.audio?.sfxOnCut || 'whoosh'} · Duck ${Math.round((sheet.audio?.bgmDuckVol || 0.26) * 100)}%</div>
+          </div>
+          ${trigStr ? `<div style="font-size:9.5px;color:var(--text-dim);">⚡ Triggers: ${trigStr}</div>` : ''}
+          <div id="ssJsonWrap" class="hidden" style="display:flex;flex-direction:column;gap:5px;margin-top:2px;">
+            <textarea id="ssJsonEd" rows="7" style="width:100%;background:#090b0f;color:#a7f3d0;border:1px solid var(--border);border-radius:6px;padding:6px;font-family:monospace;font-size:10px;outline:none;">${JSON.stringify(sheet, null, 2)}</textarea>
+            <div style="display:flex;justify-content:flex-end;gap:6px;">
+              <button id="ssJsonSave" class="btn-export" style="height:24px;padding:0 10px;font-size:10px;">✓ Save Rules</button>
+            </div>
+          </div>
+          ${opts.showAiBtn ? `<button id="ssOpenAi" class="btn-export" style="height:26px;font-size:10.5px;width:100%;">✨ Edit with AI Pilot using this Style Sheet →</button>` : ''}
+        </div>
+      `;
+      container.querySelector('#ssReAnalyze').onclick = async () => {
+        await analyzeReferenceStyleSheet(refItem);
+        toast(`Re-analyzed Style Sheet for "${refName}"`);
+        renderStyleSheetCard(container, refItem, opts);
+      };
+      container.querySelector('#ssEditToggle').onclick = () => {
+        container.querySelector('#ssJsonWrap').classList.toggle('hidden');
+      };
+      container.querySelector('#ssJsonSave').onclick = () => {
+        try {
+          const parsed = JSON.parse(container.querySelector('#ssJsonEd').value);
+          saveStyleSheet(refName, parsed);
+          toast('Saved updated Style Sheet rules');
+          renderStyleSheetCard(container, refItem, opts);
+        } catch (e) { toast(`Invalid JSON: ${e.message}`); }
+      };
+      container.querySelector('#ssCloudSave').onclick = () => saveStyleSheetToDrive(refName, sheet);
+      const aiBtn = container.querySelector('#ssOpenAi');
+      if (aiBtn) aiBtn.onclick = () => {
+        state.activeRef = refName;
+        document.getElementById('aiModal').classList.remove('hidden');
+        renderAiRefModal();
+      };
+    }
+
     async function renderAiRefModal() {
       const box = document.getElementById('aiRefList');
       if (!box) return;
@@ -4663,6 +5410,8 @@
         box.appendChild(d);
       });
       document.getElementById('aiSelRefInfo').textContent = `Active Ref: ${state.activeRef || 'Default Style'}`;
+      const activeRefObj = refs.find((r) => r.name === state.activeRef) || refs[0] || null;
+      renderStyleSheetCard(document.getElementById('aiStyleSheetBox'), activeRefObj, { showAiBtn: false });
 
       // Also load Reference videos directly from Google Drive EditQuik/Reference folder
       if (gdState.user?.email && (!gdState.token || !gdState.tokenExp || Date.now() >= gdState.tokenExp) && typeof ensureValidDriveToken === 'function') {
@@ -4994,26 +5743,45 @@ Return STRICT JSON ONLY (EditGraph v4):
       const prov = aiProvEl?.value || 'local', apiKey = aiKeyEl?.value.trim() || '';
       const userPrompt = (document.getElementById('aiPr')?.value || '').trim();
 
-      msg.textContent = `Inspecting Reference "${refName}" (Frames + Audio Beats)...`;
+      msg.textContent = `Inspecting Reference "${refName}" (Style Sheet + Audio Beats)...`;
       const [profile, beatInfo] = await Promise.all([analyzeReferenceVideo(refItem), analyzeAudioBeats(refItem?.url)]);
+      let styleSheet = typeof getStyleSheetForRef === 'function' ? getStyleSheetForRef(refName) : null;
+      if (!styleSheet && typeof analyzeReferenceStyleSheet === 'function') {
+        styleSheet = await analyzeReferenceStyleSheet(refItem);
+      }
       let aiPlan = null;
       if (apiKey && prov !== 'local') {
-        msg.textContent = `Preparing EditGraph v4 via ${prov.toUpperCase()} (Full Video + Beats)...`;
-        try { aiPlan = await callAiDirector(prov, apiKey, refItem, profile, state.inputMedia, userPrompt, beatInfo); }
+        msg.textContent = `Preparing EditGraph v4 via ${prov.toUpperCase()} (Style Sheet + Beats)...`;
+        const ssPrompt = styleSheet
+          ? `${userPrompt ? userPrompt + '\n' : ''}Follow Reference Style Sheet Rules: avgShot=${styleSheet.pacing?.avgShotSec}s, transitions=${(styleSheet.transitions?.list || []).join(',')}, caption=${styleSheet.animations?.captionTemplate}, sfx=${styleSheet.audio?.sfxOnCut}, bgm=${styleSheet.audio?.bgmQuery}.`
+          : userPrompt;
+        try { aiPlan = await callAiDirector(prov, apiKey, refItem, profile, state.inputMedia, ssPrompt, beatInfo); }
         catch (err) { toast(`AI API fallback to Local Analyzer (${err.message || 'error'})`); }
       }
 
+      const ssTrans = styleSheet?.transitions?.list?.length ? styleSheet.transitions.list : profile.transitions;
+      const ssEveryN = Math.max(1, Number(styleSheet?.pacing?.zoomPunchEveryN || 2));
+      const ssZoomPct = Number(styleSheet?.pacing?.zoomScalePct || 109);
       let cuts = aiPlan?.cuts?.length ? aiPlan.cuts : null;
       if (!cuts) {
-        const durs = beatInfo.beats.length >= 3
-          ? beatInfo.beats.slice(0, 8).map((bt, i, arr) => Number((i === 0 ? Math.max(0.8, bt) : Math.max(0.6, bt - arr[i - 1])).toFixed(2)))
-          : profile.cuts;
+        const durs = styleSheet?.pacing?.cutDurations?.length
+          ? styleSheet.pacing.cutDurations
+          : (beatInfo.beats.length >= 3
+            ? beatInfo.beats.slice(0, 8).map((bt, i, arr) => Number((i === 0 ? Math.max(0.8, bt) : Math.max(0.6, bt - arr[i - 1])).toFixed(2)))
+            : profile.cuts);
         let sc = 0;
         cuts = durs.map((d, idx) => {
           const src = state.inputMedia[idx % state.inputMedia.length];
           const maxD = Math.max(1.5, src.duration || 8);
           if (sc + d > maxD) sc = (idx * 0.8) % Math.max(0.4, maxD - d);
-          const item = { clipIdx: idx % state.inputMedia.length, srcStart: Number(sc.toFixed(2)), duration: d, scale: idx % 2 === 1 ? 109 : 100, transition: idx === 0 ? 'none' : profile.transitions[idx % profile.transitions.length], caption: '' };
+          const item = {
+            clipIdx: idx % state.inputMedia.length,
+            srcStart: Number(sc.toFixed(2)),
+            duration: Number(d) || 1.5,
+            scale: idx % ssEveryN === 1 ? ssZoomPct : 100,
+            transition: idx === 0 ? 'none' : ssTrans[idx % ssTrans.length],
+            caption: '',
+          };
           sc += d + 0.3;
           return item;
         });
@@ -5021,11 +5789,12 @@ Return STRICT JSON ONLY (EditGraph v4):
 
       const plan = {
         version: '4.0',
-        engine: aiPlan ? `${prov.toUpperCase()} Video+Audio` : (beatInfo.beats.length >= 3 ? 'Local Beat+Frame' : 'Local Frame'),
-        ratio: aiPlan?.ratio || profile.ratio || '9:16',
-        bgmQuery: aiPlan?.bgmQuery || 'upbeat ambient',
-        color: aiPlan?.color || { brightness: profile.brightness, contrast: profile.contrast, saturation: profile.saturation, temp: profile.temp },
+        engine: aiPlan ? `${prov.toUpperCase()} + StyleSheet` : (styleSheet ? 'StyleSheet + Beats' : 'Local Frame'),
+        ratio: aiPlan?.ratio || styleSheet?.ratio || profile.ratio || '9:16',
+        bgmQuery: aiPlan?.bgmQuery || styleSheet?.audio?.bgmQuery || 'upbeat ambient',
+        color: aiPlan?.color || styleSheet?.color || { brightness: profile.brightness, contrast: profile.contrast, saturation: profile.saturation, temp: profile.temp },
         hookText: aiPlan?.hookText || '',
+        styleSheet,
         cuts,
       };
       b.classList.add('hidden');
@@ -7361,7 +8130,7 @@ Return STRICT JSON ONLY (EditGraph v4):
         ['🎙 Record', () => openMobRecordSheet()],
         ['📂 Extract', () => { const c = ensureSelectedClip(); if (c) { addClip({ type:'audio', name:`Extracted_${c.name}`, url:c.url, duration:c.duration }, 'A1', c.startTime); renderAll(); toast('Extracted audio to A1'); } }],
         ['📥 Import', () => { state.subTab = 'aud_import'; openMobLeft('audio'); }],
-        ['🗣 Text to Audio', () => { const txt = prompt('Enter text for Voiceover TTS:', 'Welcome to EditQuik!'); if (txt && window.speechSynthesis) { window.speechSynthesis.speak(new SpeechSynthesisUtterance(txt)); toast('Playing TTS preview'); } }],
+        ['🗣 Text to Audio', () => { state.topTab = 'text'; state.subTab = 'txt_tts'; renderLeft(); if (typeof openMobSheet === 'function') openMobSheet('text'); else toast('Opened Text to Speech (Edge TTS)'); }],
       ];
 
       const mainTools = [

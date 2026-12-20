@@ -4120,7 +4120,12 @@
             : `<span style="font-size:22px;">${(f.mimeType || '').startsWith('audio/') ? '🎵' : '🎬'}</span>`;
         const actBtn = isDir ? '' : (target === 'ref' ? `<button class="m-add" title="Use as Reference">✓</button>` : `<button class="m-add" title="Add to Timeline">+</button>`);
         const chkBadge = isDir ? '' : `<span class="gd-chk" title="Click to unselect" style="display:none;position:absolute;top:4px;left:4px;background:var(--teal);color:#000;font-size:9px;font-weight:800;padding:2px 5px;border-radius:3px;cursor:pointer;z-index:8;">✓</span>`;
-        d.innerHTML = `<div class="m-thumb">${thumb}<div class="m-scrub-line"></div>${chkBadge}${actBtn}</div><div class="m-foot">${f.name}</div>`;
+        const refGenBadge = (target === 'ref' && !isDir)
+          ? ((typeof getStyleSheetForRef === 'function' && getStyleSheetForRef(f.name))
+            ? `<span class="ref-gen-badge" title="已生成字幕 & Style Sheet" style="position:absolute;top:4px;right:4px;width:18px;height:18px;border-radius:50%;background:#22c55e;color:#052e16;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;z-index:9;box-shadow:0 1px 4px rgba(0,0,0,0.5);">✓</span>`
+            : `<span class="ref-gen-badge" title="未生成字幕 & Style Sheet" style="position:absolute;top:4px;right:4px;width:18px;height:18px;border-radius:50%;background:rgba(113,113,122,0.9);color:#e4e4e7;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:9;box-shadow:0 1px 4px rgba(0,0,0,0.5);">○</span>`)
+          : '';
+        d.innerHTML = `<div class="m-thumb">${thumb}<div class="m-scrub-line"></div>${chkBadge}${refGenBadge}${actBtn}</div><div class="m-foot">${f.name}</div>`;
         const gdChk = d.querySelector('.gd-chk');
         if (gdChk) {
           gdChk.onclick = (ev) => {
@@ -4154,6 +4159,11 @@
           }
           selSet.clear(); selSet.add(f.id); lastSelIdx = idx;
           syncDriveCardSel();
+          if (target === 'ref') {
+            state.activeRef = f.name;
+            window._selectedDriveRefFile = f;
+            if (typeof window.refreshRefGenBar === 'function') window.refreshRefGenBar({ name: f.name, driveFile: f });
+          }
           const reqId = (window._previewReqSeq = (window._previewReqSeq || 0) + 1);
           window._activePreviewKey = f.id;
           if (typeof showMonitorPreviewLoading === 'function') showMonitorPreviewLoading(f.name, f.id);
@@ -4305,7 +4315,7 @@
         }
       } else if (state.subTab === 'ref') {
         const isDrive = !!inlineDriveMode.ref;
-        aa.innerHTML = `<div class="asset-top-row"><label class="btn-ui" style="color:var(--teal);">+ Upload<input id="rUp" type="file" accept="video/*,image/*" hidden/></label><button id="btnGdRef" class="btn-ui ${isDrive?'active':''}" style="font-size:10.5px;color:#60a5fa;${isDrive?'border-color:var(--teal);background:rgba(0,218,228,0.12);':''}">☁ Google Drive</button></div><div id="refStyleSheetWrap" style="margin-bottom:8px;"></div><div id="refBody"></div>`;
+        aa.innerHTML = `<div class="asset-top-row"><label class="btn-ui" style="color:var(--teal);">+ Upload<input id="rUp" type="file" accept="video/*,image/*" hidden/></label><button id="btnGdRef" class="btn-ui ${isDrive?'active':''}" style="font-size:10.5px;color:#60a5fa;${isDrive?'border-color:var(--teal);background:rgba(0,218,228,0.12);':''}">☁ Google Drive</button></div><div id="refStyleSheetWrap" style="margin-bottom:8px;"></div><div id="refBody" style="flex:1;min-height:100px;"></div><div id="refGenBar" style="position:sticky;bottom:0;margin-top:8px;padding:7px 8px;background:rgba(15,17,22,0.95);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:space-between;gap:6px;z-index:12;backdrop-filter:blur(6px);"></div>`;
         aa.querySelector('#rUp').onchange = (e) => { inlineDriveMode.ref = false; handleFiles(e.target.files, 'ref'); };
         aa.querySelector('#btnGdRef').onclick = () => { inlineDriveMode.ref = !inlineDriveMode.ref; renderLeft(); };
         const allRefsForSS = getAllRefs();
@@ -4313,17 +4323,84 @@
         if (typeof renderStyleSheetCard === 'function') {
           renderStyleSheetCard(aa.querySelector('#refStyleSheetWrap'), activeRefItem, { showAiBtn: true });
         }
+
+        window.refreshRefGenBar = (overrideRef = null) => {
+          const bar = aa.querySelector('#refGenBar');
+          if (!bar) return;
+          const refsNow = getAllRefs();
+          const curSelId = (state.selectedRefIds || [])[0];
+          const targetRef = overrideRef
+            || refsNow.find((r) => (r.id || r.name) === curSelId)
+            || refsNow.find((r) => r.name === state.activeRef)
+            || refsNow[0]
+            || null;
+          if (!targetRef) {
+            bar.innerHTML = `<span style="font-size:10px;color:var(--text-dim);">Upload or select a Reference video to generate Captions & Style Sheet</span>`;
+            return;
+          }
+          const rName = targetRef.name;
+          const sheet = typeof getStyleSheetForRef === 'function' ? getStyleSheetForRef(rName) : null;
+          const hasGen = !!sheet;
+          const capCount = sheet?.captions?.length || 0;
+          bar.innerHTML = `
+            <div style="display:flex;align-items:center;gap:5px;min-width:0;flex:1;">
+              <span style="width:16px;height:16px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;background:${hasGen ? '#22c55e' : 'rgba(113,113,122,0.85)'};color:${hasGen ? '#052e16' : '#e4e4e7'};">${hasGen ? '✓' : '○'}</span>
+              <span style="font-size:10px;color:#e4e4e7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${rName}">${rName}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+              ${hasGen ? `<button id="refDropCapsBtn" draggable="true" class="btn-ui" style="height:26px;padding:0 8px;font-size:10px;color:var(--teal);border-color:rgba(0,218,228,0.5);" title="点击或直接拖到下方 Timeline 加入字幕">+ 字幕 (${capCount})</button>` : ''}
+              <button id="refGenNowBtn" class="btn-export" style="height:26px;padding:0 10px;font-size:10.5px;">${hasGen ? '↻ 重新生成字幕' : '✨ Generate 字幕'}</button>
+            </div>
+          `;
+          const dropBtn = bar.querySelector('#refDropCapsBtn');
+          if (dropBtn && sheet?.captions?.length) {
+            const makeCapItems = () => sheet.captions.map((cp, i) => ({
+              type: 'text',
+              name: `Ref Cap ${i + 1}`,
+              text: cp.text,
+              duration: cp.duration || 1.8,
+              fontSize: 38,
+              color: '#00dae4',
+              y: 76,
+              textTemplate: sheet.animations?.captionTemplate || '07 Stroke Shadow',
+            }));
+            dropBtn.onclick = () => {
+              let t0 = state.playhead;
+              makeCapItems().forEach((ci) => { addClip(ci, 'T1', t0); t0 += ci.duration; });
+              renderAll();
+              toast(`Added ${sheet.captions.length} generated captions from "${rName}" → T1`);
+            };
+            dropBtn.ondragstart = (ev) => {
+              ev.dataTransfer.setData('application/json', JSON.stringify({ multi: makeCapItems() }));
+            };
+          }
+          bar.querySelector('#refGenNowBtn').onclick = async () => {
+            const btn = bar.querySelector('#refGenNowBtn');
+            btn.disabled = true; btn.textContent = '⏳ 生成中...';
+            let resolvedRef = targetRef;
+            if (targetRef.driveFile && !targetRef.url) {
+              resolvedRef = await fetchDriveMediaItem(targetRef.driveFile);
+              if (!state.refMedia.some((x) => x.id === resolvedRef.id)) state.refMedia.unshift(resolvedRef);
+            }
+            state.activeRef = resolvedRef.name;
+            await analyzeReferenceStyleSheet(resolvedRef);
+            toast(`✓ 已为 "${resolvedRef.name}" 生成字幕 & Style Sheet`);
+            renderLeft();
+          };
+        };
+
         const body = aa.querySelector('#refBody');
         if (isDrive) {
           renderInlineDriveInPanel(body, 'ref');
         } else {
-          body.innerHTML = `<div style="font-size:10px;color:var(--text-dim);margin-bottom:6px;">Drag box or Ctrl+Click multi-select · Double-click to set Active Reference</div><div id="g3" class="grid-3"></div>`;
+          body.innerHTML = `<div style="font-size:10px;color:var(--text-dim);margin-bottom:6px;">右上角：<span style="color:#a1a1aa;">○ 未生成字幕</span> · <span style="color:#22c55e;">✓ 已生成</span> · 点击选中后按右下角 <strong>Generate 字幕</strong></div><div id="g3" class="grid-3"></div>`;
           const g = body.querySelector('#g3');
           state.selectedRefIds = state.selectedRefIds || [];
           const allRefs = getAllRefs();
           allRefs.forEach((it, idx) => {
             const rid = it.id || it.name;
             const isSel = state.selectedRefIds.includes(rid);
+            const hasGen = typeof getStyleSheetForRef === 'function' && !!getStyleSheetForRef(it.name);
             const d = document.createElement('div'); d.className = 'm-card'; d.draggable = true;
             d.dataset.rid = rid;
             d.dataset.pkey = rid;
@@ -4352,6 +4429,7 @@
                 if (seekMonitorMediaPreview(ratio)) return;
               }
               state.selectedRefIds = [rid]; state._lastRefIdx = idx;
+              state.activeRef = it.name;
               if (typeof previewMediaOnMonitor === 'function') previewMediaOnMonitor(it, rid);
               renderLeft();
             };
@@ -4360,8 +4438,11 @@
               e.dataTransfer.setData('application/json', JSON.stringify(selList.length > 1 ? { multi: selList } : it));
             };
             d.ondblclick = () => { state.activeRef = it.name; toast(`Active Reference: ${it.name}`); renderLeft(); };
-            const th = it.type==='video'?`<video src="${it.url}" muted></video>`:`<img src="${it.url}"/>`;
-            d.innerHTML = `<div class="m-thumb">${th}<div class="m-scrub-line"></div>${isSel?'<span class="m-sel-chk" title="Click to unselect" style="position:absolute;top:4px;left:4px;background:var(--teal);color:#000;font-size:9px;font-weight:800;padding:2px 5px;border-radius:3px;cursor:pointer;z-index:8;">✓</span>':''}<button class="m-add" title="Save Reference to Cloud" style="right:28px;background:#3b82f6;color:#fff;font-size:10px;">☁</button><button class="m-add" title="Use Reference">✓</button></div><div class="m-foot">${it.cloud?'☁ ':''}${it.name}</div>`;
+            const th = it.type==='video'?`<video src="${it.url}" muted draggable="false"></video>`:`<img src="${it.url}" draggable="false"/>`;
+            const genBadge = hasGen
+              ? `<span class="ref-gen-badge" title="已生成字幕 & Style Sheet" style="position:absolute;top:4px;right:4px;width:18px;height:18px;border-radius:50%;background:#22c55e;color:#052e16;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;z-index:9;box-shadow:0 1px 4px rgba(0,0,0,0.5);">✓</span>`
+              : `<span class="ref-gen-badge" title="未生成字幕 & Style Sheet" style="position:absolute;top:4px;right:4px;width:18px;height:18px;border-radius:50%;background:rgba(113,113,122,0.9);color:#e4e4e7;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:9;box-shadow:0 1px 4px rgba(0,0,0,0.5);">○</span>`;
+            d.innerHTML = `<div class="m-thumb">${th}<div class="m-scrub-line"></div>${isSel?'<span class="m-sel-chk" title="Click to unselect" style="position:absolute;top:4px;left:4px;background:var(--teal);color:#000;font-size:9px;font-weight:800;padding:2px 5px;border-radius:3px;cursor:pointer;z-index:8;">✓</span>':''}${genBadge}<button class="m-add" title="Save Reference to Cloud" style="right:28px;background:#3b82f6;color:#fff;font-size:10px;">☁</button><button class="m-add" title="Use Reference">✓</button></div><div class="m-foot">${it.cloud?'☁ ':''}${it.name}</div>`;
             const rChk = d.querySelector('.m-sel-chk');
             if (rChk) rChk.onclick = (ev) => { ev.stopPropagation(); state.selectedRefIds = state.selectedRefIds.filter((x) => x !== rid); renderLeft(); };
             const [cBtn, uBtn] = d.querySelectorAll('.m-add');
@@ -4370,6 +4451,7 @@
             g.appendChild(d);
           });
         }
+        window.refreshRefGenBar();
       } else if (state.subTab === 'aud_import') {
         const isDrive = !!inlineDriveMode.aud;
         aa.innerHTML = `<div class="asset-top-row"><label class="btn-ui" style="color:var(--teal);">+ Import Audio<input id="audUp" type="file" multiple accept="audio/*" hidden/></label><button id="btnGdAud" class="btn-ui ${isDrive?'active':''}" style="font-size:10.5px;color:#60a5fa;${isDrive?'border-color:var(--teal);background:rgba(0,218,228,0.12);':''}">☁ Google Drive</button></div><div id="audImpBody"></div>`;
@@ -5432,10 +5514,18 @@
       const avgShot = Number((cutDurs.reduce((a, b) => a + b, 0) / Math.max(1, cutDurs.length)).toFixed(2));
       const bpm = beatInfo.bpm || Math.round(60 / Math.max(0.4, avgShot));
       const transList = profile.transitions?.length ? profile.transitions : ['zoom', 'slide', 'dissolve', 'wipeleft'];
+      const capTemplates = ['开场爆点 Hook！', '核心卖点展示', '细节对比体验', '限时优惠推荐', '马上收藏关注！'];
+      let capT = 0;
+      const captions = cutDurs.slice(0, 6).map((d, i) => {
+        const seg = { start: Number(capT.toFixed(2)), duration: Number(Math.max(1.0, d).toFixed(2)), text: capTemplates[i % capTemplates.length] };
+        capT += seg.duration;
+        return seg;
+      });
       const sheet = {
         version: '1.0',
         refName,
         ratio: profile.ratio || state.ratio || '9:16',
+        captions,
         pacing: {
           avgShotSec: avgShot,
           bpm,

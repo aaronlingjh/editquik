@@ -2079,10 +2079,17 @@
           if (totalBlur > 0) flt += ` blur(${totalBlur.toFixed(1)}px)`;
           if (c.effectInvert) flt += ' invert(100%)';
           if (c.effectGlitch) flt += ` hue-rotate(${Math.round(Math.sin(t * 24) * 90)}deg) contrast(140%)`;
-          if (c.filterPreset === 'vivid') flt += ' contrast(112%) saturate(135%)';
-          else if (c.filterPreset === 'warm') flt += ' sepia(25%) saturate(130%)';
-          else if (c.filterPreset === 'cool') flt += ' hue-rotate(18deg) saturate(115%)';
-          else if (c.filterPreset === 'grayscale') flt += ' grayscale(100%)';
+          const fpObj = (typeof window.EQ_FILTERS !== 'undefined' && c.filterPreset && c.filterPreset !== 'none')
+            ? window.EQ_FILTERS.find((x) => x.id === c.filterPreset) : null;
+          const fAmt = Math.max(0, Math.min(1, (c.filterStrength ?? 100) / 100));
+          if (fpObj && fAmt > 0.01) {
+            if (fpObj.br) flt += ` brightness(${(100 + fpObj.br * fAmt).toFixed(1)}%)`;
+            if (fpObj.ct) flt += ` contrast(${(100 + fpObj.ct * fAmt).toFixed(1)}%)`;
+            if (fpObj.sat) flt += ` saturate(${Math.max(0, 100 + fpObj.sat * fAmt).toFixed(1)}%)`;
+            if (fpObj.sep) flt += ` sepia(${(fpObj.sep * fAmt).toFixed(1)}%)`;
+            if (fpObj.hue) flt += ` hue-rotate(${(fpObj.hue * fAmt).toFixed(1)}deg)`;
+            if (fpObj.gray) flt += ` grayscale(${(fpObj.gray * fAmt).toFixed(1)}%)`;
+          }
           ctx.filter = flt;
           ctx.translate(cx, cy); ctx.rotate(((kf.rotate + extraRot) * Math.PI) / 180); ctx.scale(c.mirror ? -1 : 1, 1);
 
@@ -2112,6 +2119,25 @@
             ctx.drawImage(el, -dw/2, -dh/2, dw, dh);
           }
           ctx.restore();
+
+          // Filter Preset Color-Grade Tint & Vignette Overlay
+          if (fpObj && fAmt > 0.01) {
+            if (fpObj.tint) {
+              ctx.save();
+              ctx.globalCompositeOperation = fpObj.blend || 'soft-light';
+              ctx.fillStyle = `rgba(${fpObj.tint[0]},${fpObj.tint[1]},${fpObj.tint[2]},${(fpObj.tint[3] * fAmt).toFixed(3)})`;
+              ctx.fillRect(0, 0, w, h);
+              ctx.restore();
+            }
+            if (fpObj.vig) {
+              ctx.save();
+              const fvg = ctx.createRadialGradient(w/2, h/2, w*0.22, w/2, h/2, w*0.78);
+              fvg.addColorStop(0, 'rgba(0,0,0,0)');
+              fvg.addColorStop(1, `rgba(0,0,0,${(fpObj.vig * fAmt).toFixed(2)})`);
+              ctx.fillStyle = fvg; ctx.fillRect(0, 0, w, h);
+              ctx.restore();
+            }
+          }
 
           // Color Temp / Tint / Fade overlays
           if (Math.abs(adj.temp || 0) > 1) {
@@ -2255,7 +2281,15 @@
       document.getElementById('tcNow').textContent = fmtTC(state.playhead);
       document.getElementById('tcEnd').textContent = fmtTC(total);
       const ph = document.getElementById('playhead');
-      if (ph) ph.style.left = `${V1_OFFSET + state.playhead * state.pxPerSec}px`;
+      const phX = V1_OFFSET + state.playhead * state.pxPerSec;
+      if (ph) ph.style.left = `${phX}px`;
+      if (state.isPlaying && typeof tlScroll !== 'undefined' && tlScroll && !window._isTrimmingClip) {
+        const viewL = tlScroll.scrollLeft;
+        const viewW = tlScroll.clientWidth;
+        if (viewW > 120 && (phX > viewL + viewW * 0.82 || phX < viewL + 32)) {
+          tlScroll.scrollLeft = Math.max(0, phX - viewW * 0.22);
+        }
+      }
       renderTransformOverlay();
     }
 
@@ -3366,8 +3400,60 @@
       effects: [['fx_trend','Video: Trending'],['fx_classic','Video: Classic'],['fx_magic','Magic cutout'],['fx_party','Video: Party']],
       transitions: [['tr','Transitions (xfade)']],
       captions: [['whisp','Auto captions (Whisper)']],
-      filters: [['flt','Filters']],
+      filters: [
+        ['flt_all','All Filters (32)'],
+        ['flt_trend','Trending'],
+        ['flt_cine','Cinematic'],
+        ['flt_life','Life & Vlog'],
+        ['flt_food','Food'],
+        ['flt_retro','Vintage & Film'],
+        ['flt_bw','B&W / Mono'],
+        ['flt_night','Night & Moody'],
+      ],
     };
+
+    window.EQ_FILTERS = [
+      { id: 'none', name: 'Original', cat: 'all', sw: 'linear-gradient(135deg,#334155,#64748b)' },
+      // Trending
+      { id: 'vivid', name: 'Vivid Pop', cat: 'trend', br: 4, ct: 14, sat: 38, sw: 'linear-gradient(135deg,#ff5f6d,#ffc371)' },
+      { id: 'clear', name: 'Clear HD', cat: 'trend', br: 6, ct: 16, sat: 14, sw: 'linear-gradient(135deg,#38bdf8,#e0f2fe)' },
+      { id: 'fresh', name: 'Fresh Morning', cat: 'trend', br: 8, ct: 6, sat: 18, tint: [180,240,255,0.12], sw: 'linear-gradient(135deg,#6ee7b7,#93c5fd)' },
+      { id: 'clean', name: 'Clean Bright', cat: 'trend', br: 12, ct: 4, sat: -6, tint: [255,255,255,0.08], sw: 'linear-gradient(135deg,#f8fafc,#cbd5e1)' },
+      { id: 'gloss', name: 'Glossy Pro', cat: 'trend', br: 5, ct: 20, sat: 24, vig: 0.16, sw: 'linear-gradient(135deg,#c084fc,#38bdf8)' },
+      // Cinematic
+      { id: 'teal_orange', name: 'Teal & Orange', cat: 'cine', ct: 18, sat: 22, hue: -6, tint: [0,150,175,0.22], blend: 'soft-light', vig: 0.28, sw: 'linear-gradient(135deg,#0891b2,#f97316)' },
+      { id: 'oppenheimer', name: 'Amber Cinema', cat: 'cine', br: -4, ct: 22, sat: 12, sep: 24, tint: [255,140,40,0.24], vig: 0.35, sw: 'linear-gradient(135deg,#b45309,#f59e0b)' },
+      { id: 'dune', name: 'Desert Gold', cat: 'cine', br: 2, ct: 14, sat: 16, sep: 32, tint: [234,179,8,0.22], vig: 0.25, sw: 'linear-gradient(135deg,#d97706,#fde68a)' },
+      { id: 'cyberpunk', name: 'Cyber Neon', cat: 'cine', ct: 24, sat: 48, hue: -22, tint: [217,70,239,0.24], blend: 'overlay', vig: 0.32, sw: 'linear-gradient(135deg,#d946ef,#06b6d4)' },
+      { id: 'blade', name: 'Neo Tokyo', cat: 'cine', br: -6, ct: 20, sat: 30, hue: 14, tint: [14,165,233,0.24], vig: 0.35, sw: 'linear-gradient(135deg,#0284c7,#7c3aed)' },
+      { id: 'blockbuster', name: 'Movie LUT', cat: 'cine', br: -3, ct: 24, sat: -8, tint: [30,64,175,0.18], vig: 0.32, sw: 'linear-gradient(135deg,#1e3a8a,#475569)' },
+      // Life & Vlog
+      { id: 'warm', name: 'Warm Sun', cat: 'life', br: 4, ct: 6, sat: 26, sep: 22, tint: [255,165,60,0.14], sw: 'linear-gradient(135deg,#fb923c,#fde047)' },
+      { id: 'cool', name: 'Cool Breeze', cat: 'life', br: 2, ct: 6, sat: 14, hue: 18, tint: [56,189,248,0.16], sw: 'linear-gradient(135deg,#38bdf8,#818cf8)' },
+      { id: 'paris', name: 'Paris Soft', cat: 'life', br: 8, ct: -6, sat: -10, sep: 10, tint: [244,180,200,0.16], sw: 'linear-gradient(135deg,#fbcfe8,#fed7aa)' },
+      { id: 'tokyo', name: 'Tokyo Air', cat: 'life', br: 6, ct: 4, sat: -12, hue: 10, tint: [165,243,252,0.18], sw: 'linear-gradient(135deg,#a5f3fc,#e2e8f0)' },
+      { id: 'seoul', name: 'Seoul Milk', cat: 'life', br: 10, ct: -8, sat: -8, tint: [255,245,235,0.16], sw: 'linear-gradient(135deg,#fef3c7,#f1f5f9)' },
+      { id: 'golden_hour', name: 'Golden Hour', cat: 'life', br: 6, ct: 10, sat: 32, sep: 28, tint: [251,146,60,0.24], vig: 0.18, sw: 'linear-gradient(135deg,#f97316,#facc15)' },
+      // Food
+      { id: 'tasty', name: 'Tasty Boost', cat: 'food', br: 6, ct: 14, sat: 42, sep: 8, sw: 'linear-gradient(135deg,#ef4444,#f59e0b)' },
+      { id: 'cafe', name: 'Warm Cafe', cat: 'food', br: 2, ct: 10, sat: 16, sep: 26, tint: [180,120,60,0.18], vig: 0.22, sw: 'linear-gradient(135deg,#92400e,#d97706)' },
+      { id: 'matcha', name: 'Fresh Matcha', cat: 'food', br: 5, ct: 8, sat: 20, hue: 8, tint: [74,222,128,0.16], sw: 'linear-gradient(135deg,#16a34a,#bef264)' },
+      { id: 'bakery', name: 'Golden Bakery', cat: 'food', br: 8, ct: 8, sat: 28, sep: 20, tint: [253,186,116,0.2], sw: 'linear-gradient(135deg,#ea580c,#fde68a)' },
+      // Vintage & Film
+      { id: 'kodak', name: 'Kodak Portra', cat: 'retro', br: 4, ct: 8, sat: 12, sep: 22, tint: [245,200,140,0.16], vig: 0.2, sw: 'linear-gradient(135deg,#d97706,#fef08a)' },
+      { id: 'fuji', name: 'Fuji Velvia', cat: 'retro', br: 2, ct: 16, sat: 30, hue: -8, tint: [16,185,129,0.14], vig: 0.22, sw: 'linear-gradient(135deg,#059669,#38bdf8)' },
+      { id: 'vhs', name: '90s VHS', cat: 'retro', br: -4, ct: 14, sat: 22, hue: -14, sep: 16, tint: [168,85,247,0.2], vig: 0.38, sw: 'linear-gradient(135deg,#9333ea,#f43f5e)' },
+      { id: 'polaroid', name: 'Polaroid Fade', cat: 'retro', br: 6, ct: -12, sat: -14, sep: 26, tint: [254,240,138,0.14], vig: 0.24, sw: 'linear-gradient(135deg,#ca8a04,#cbd5e1)' },
+      { id: 'sepia_film', name: 'Old Film', cat: 'retro', br: -4, ct: 12, sat: -25, sep: 62, vig: 0.42, sw: 'linear-gradient(135deg,#78350f,#a16207)' },
+      // B&W / Mono
+      { id: 'grayscale', name: 'Classic B&W', cat: 'bw', gray: 100, ct: 10, sw: 'linear-gradient(135deg,#18181b,#a1a1aa)' },
+      { id: 'noir', name: 'Film Noir', cat: 'bw', gray: 100, br: -10, ct: 42, vig: 0.52, sw: 'linear-gradient(135deg,#09090b,#52525b)' },
+      { id: 'high_contrast_bw', name: 'Street Mono', cat: 'bw', gray: 100, br: 4, ct: 34, vig: 0.28, sw: 'linear-gradient(135deg,#27272a,#f4f4f5)' },
+      // Night & Moody
+      { id: 'moody_dark', name: 'Moody Dark', cat: 'night', br: -14, ct: 22, sat: -18, tint: [15,23,42,0.28], vig: 0.45, sw: 'linear-gradient(135deg,#0f172a,#334155)' },
+      { id: 'midnight', name: 'Midnight Blue', cat: 'night', br: -10, ct: 18, sat: 12, hue: 24, tint: [30,64,175,0.28], vig: 0.4, sw: 'linear-gradient(135deg,#1e3a8a,#0f172a)' },
+      { id: 'emerald', name: 'Emerald Shadow', cat: 'night', br: -8, ct: 18, sat: 8, tint: [6,95,70,0.28], vig: 0.38, sw: 'linear-gradient(135deg,#065f46,#0f172a)' },
+    ];
 
     // Edge TTS Neural Voice Catalog (23 voices across Mandarin, Cantonese, Malay, English)
     const EDGE_TTS_VOICES = [
@@ -4643,12 +4729,83 @@
           renderFrame(); renderInspector(); toast(`Effect applied: ${v}${sels.length>1?` (${sels.length} clips)`:''}`);
         });
       } else {
-        aa.innerHTML = `<div class="grid-2">${['none','vivid','warm','cool','grayscale'].map((f)=>`<button class="btn-ui" data-f="${f}">${f.toUpperCase()}</button>`).join('')}</div>`;
-        aa.querySelectorAll('[data-f]').forEach((b)=>b.onclick=()=>{
-          const sels = getSelectedClips();
-          if (sels.length) { sels.forEach((c)=>{ c.filterPreset=b.dataset.f; }); renderFrame(); toast(`Filter: ${b.dataset.f}${sels.length>1?` (${sels.length} clips)`:''}`); }
-          else { state.clips.forEach((x)=>{ if(x.track==='V1') x.filterPreset=b.dataset.f; }); renderFrame(); }
-        });
+        const catKey = (state.subTab || 'flt_all').replace(/^flt_/, '');
+        const sels = getSelectedClips().filter((x) => x.type !== 'audio' && x.type !== 'text');
+        const activeClip = sels[0] || state.clips.find((x) => x.track === 'V1') || null;
+        const curPreset = activeClip?.filterPreset || 'none';
+        const curStrength = activeClip?.filterStrength ?? 100;
+        window._fltSearchQ = window._fltSearchQ || '';
+
+        const renderFilterCards = (qStr = '') => {
+          const ql = qStr.trim().toLowerCase();
+          const items = (window.EQ_FILTERS || []).filter((f) => {
+            if (f.id === 'none') return !ql || 'original none clear'.includes(ql);
+            const catOk = catKey === 'all' || catKey === '' || f.cat === catKey;
+            const qOk = !ql || f.name.toLowerCase().includes(ql) || f.id.toLowerCase().includes(ql) || f.cat.toLowerCase().includes(ql);
+            return catOk && qOk;
+          });
+          const grid = aa.querySelector('#fltGrid');
+          if (!grid) return;
+          grid.innerHTML = items.map((f) => {
+            const isAct = curPreset === f.id;
+            return `<div class="hf-card ${isAct ? 'active' : ''}" data-f="${f.id}" style="padding:5px;gap:4px;">
+              <div style="height:44px;border-radius:5px;background:${f.sw};position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:flex-end;padding:3px;">
+                ${isAct ? '<span style="background:var(--teal);color:#000;font-size:9px;font-weight:800;padding:1px 5px;border-radius:3px;">✓ ON</span>' : ''}
+              </div>
+              <div style="font-size:10px;font-weight:600;color:${isAct ? 'var(--teal)' : '#e4e4e7'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;">${f.name}</div>
+            </div>`;
+          }).join('');
+          grid.querySelectorAll('[data-f]').forEach((card) => {
+            card.onclick = () => {
+              const fid = card.dataset.f;
+              const fObj = window.EQ_FILTERS.find((x) => x.id === fid);
+              pushH();
+              const targets = getSelectedClips().filter((x) => x.type !== 'audio' && x.type !== 'text');
+              const strVal = Number(aa.querySelector('#fltStr')?.value ?? 100);
+              if (targets.length) {
+                targets.forEach((c) => { c.filterPreset = fid; c.filterStrength = strVal; });
+                toast(`Filter: ${fObj?.name || fid} (${targets.length} clip${targets.length > 1 ? 's' : ''})`);
+              } else {
+                state.clips.forEach((x) => { if (x.track === 'V1') { x.filterPreset = fid; x.filterStrength = strVal; } });
+                toast(`Filter: ${fObj?.name || fid} (All V1)`);
+              }
+              renderFrame();
+              renderLeft();
+            };
+          });
+        };
+
+        aa.innerHTML = `
+          <div style="display:flex;gap:5px;align-items:center;">
+            <input id="fltSearch" class="s-in" style="flex:1;height:26px;" placeholder="Search 32 filters (e.g. Kodak, Teal, Food)..." value="${window._fltSearchQ}"/>
+            <button id="fltAllV1" class="btn-ui" style="height:26px;padding:0 8px;font-size:10px;white-space:nowrap;" title="Apply current filter to all V1 clips">All V1</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.03);padding:5px 8px;border-radius:6px;border:1px solid var(--border);">
+            <span style="font-size:10px;color:var(--text-sec);white-space:nowrap;">Strength</span>
+            <input id="fltStr" type="range" min="0" max="100" step="1" value="${curStrength}" style="flex:1;"/>
+            <strong id="fltStrVal" style="font-size:10.5px;color:var(--teal);min-width:30px;text-align:right;">${curStrength}%</strong>
+          </div>
+          <div id="fltGrid" class="grid-3" style="gap:6px;"></div>
+        `;
+        const sIn = aa.querySelector('#fltSearch');
+        sIn.oninput = (e) => { window._fltSearchQ = e.target.value; renderFilterCards(window._fltSearchQ); };
+        sIn.onkeydown = (e) => { if (e.key === 'Enter') renderFilterCards(sIn.value); };
+        aa.querySelector('#fltStr').oninput = (e) => {
+          const val = Number(e.target.value);
+          aa.querySelector('#fltStrVal').textContent = `${val}%`;
+          const targets = getSelectedClips().filter((x) => x.type !== 'audio' && x.type !== 'text');
+          if (targets.length) targets.forEach((c) => { c.filterStrength = val; });
+          else state.clips.forEach((x) => { if (x.track === 'V1') x.filterStrength = val; });
+          renderFrame();
+        };
+        aa.querySelector('#fltAllV1').onclick = () => {
+          const strVal = Number(aa.querySelector('#fltStr')?.value ?? 100);
+          pushH();
+          state.clips.forEach((x) => { if (x.track === 'V1') { x.filterPreset = curPreset; x.filterStrength = strVal; } });
+          renderFrame();
+          toast(`Applied "${curPreset}" (${strVal}%) to all V1 clips`);
+        };
+        renderFilterCards(window._fltSearchQ);
       }
     }
 

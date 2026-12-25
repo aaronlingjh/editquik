@@ -255,6 +255,37 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
+  if (req.url === '/api/earshot/make' && req.method === 'POST') {
+    let body = '';
+    req.on('data', (c) => { body += c; if (body.length > 50000) req.destroy(); });
+    req.on('end', async () => {
+      let tmpFile = '';
+      try {
+        const payload = JSON.parse(body || '{}');
+        const prompt = String(payload.prompt || '').trim();
+        if (!prompt) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: 'Prompt is required' }));
+          return;
+        }
+        tmpFile = path.join(os.tmpdir(), `editquik_earshot_${crypto.randomUUID()}.wav`);
+        await execFileAsync('earshot', ['make', prompt.slice(0, 300), '-o', tmpFile], { timeout: 45000 });
+        const wav = await fs.promises.readFile(tmpFile);
+        res.writeHead(200, {
+          'Content-Type': 'audio/wav',
+          'Content-Length': String(wav.length),
+          'Cache-Control': 'no-store',
+        });
+        res.end(wav);
+      } catch (e) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: e?.message || 'Earshot synthesis failed' }));
+      } finally {
+        if (tmpFile) fs.promises.unlink(tmpFile).catch(() => {});
+      }
+    });
+    return;
+  }
   if (req.url === '/api/state' && req.method === 'POST') {
     let body = '';
     req.on('data', (c) => { body += c; });

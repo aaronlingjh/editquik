@@ -4229,7 +4229,15 @@
       if (state.topTab === 'audio') {
         const favCats = [['fav_music','Music'],['fav_sfx','Sound effects']];
         const musicCats = [['m_trend','Trending'],['m_vlog','Vlog'],['m_mkt','Marketing'],['m_cute','Cute'],['m_dream','Dreamy'],['m_travel','Travel'],['m_fit','Fitness'],['m_party','Party']];
-        const sfxCats = [['sfx_trend','Trending SFX'],['sfx_whoosh','Whoosh & Swoosh'],['sfx_boom','Impact & Boom'],['sfx_ui','UI & Pop']];
+        const sfxCats = [
+          ['sfx_kit','✨ SFX Kit (320 CC0)'],
+          ['sfx_earshot','🎧 Earshot AI SFX'],
+          ['sfx_realsfx','🎯 RealSFX Auto-Place'],
+          ['sfx_trend','Trending SFX'],
+          ['sfx_whoosh','Whoosh & Swoosh'],
+          ['sfx_boom','Impact & Boom'],
+          ['sfx_ui','UI & Pop'],
+        ];
         const validAudioTabs = ['aud_import', 'aud_tts', ...favCats.map(x=>x[0]), ...musicCats.map(x=>x[0]), ...sfxCats.map(x=>x[0])];
         if (!validAudioTabs.includes(state.subTab)) state.subTab = 'm_trend';
 
@@ -4594,6 +4602,293 @@
         aa.querySelector('#ovGo').onclick = go;
         aa.querySelector('#ovQ').onkeydown = (e) => { if (e.key === 'Enter') go(); };
         go();
+      } else if (state.subTab === 'sfx_kit' || state.subTab === 'sfx_earshot' || state.subTab === 'sfx_realsfx') {
+        const SFX_KIT_CDN = 'https://cdn.jsdelivr.net/gh/wyzowl/sfx-kit@main/';
+        if (!window.loadSfxKitCatalog) {
+          window.loadSfxKitCatalog = async () => {
+            if (window._sfxKitCache) return window._sfxKitCache;
+            const urls = [SFX_KIT_CDN + 'sounds.json', 'https://raw.githubusercontent.com/wyzowl/sfx-kit/main/sounds.json'];
+            for (const u of urls) {
+              try {
+                const data = await fetch(u).then((r) => (r.ok ? r.json() : null));
+                if (data && Array.isArray(data.sounds) && data.sounds.length) {
+                  const base = u.replace(/sounds\.json$/, '');
+                  window._sfxKitCache = {
+                    categories: Object.keys(data.categories || {}),
+                    sounds: data.sounds.map((s) => ({
+                      id: s.id,
+                      name: s.name || s.id,
+                      category: s.category || 'misc',
+                      url: base + s.file,
+                      duration: Math.max(0.15, Number(s.duration || 0.4)),
+                      syncAt: Number(s.sync?.at || 0),
+                      underVoDb: Number(s.under_voiceover_db ?? -4),
+                      tier: s.level?.tier || '',
+                      tags: s.tags || [],
+                      useFor: s.use_for || [],
+                      desc: s.description || '',
+                    })),
+                  };
+                  return window._sfxKitCache;
+                }
+              } catch (_) {}
+            }
+            return { categories: [], sounds: [] };
+          };
+          window.matchSfxKitByQuery = (sounds, query, limit = 6) => {
+            const toks = String(query || '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+            if (!toks.length) return sounds.slice(0, limit);
+            return sounds
+              .map((s) => {
+                const hay = `${s.name} ${s.category} ${s.desc} ${s.tags.join(' ')} ${s.useFor.join(' ')}`.toLowerCase();
+                let sc = 0;
+                toks.forEach((tk) => { if (hay.includes(tk)) sc += (s.category.includes(tk) || s.name.toLowerCase().includes(tk)) ? 3 : 1; });
+                return { s, sc };
+              })
+              .filter((x) => x.sc > 0)
+              .sort((a, b) => b.sc - a.sc)
+              .slice(0, limit)
+              .map((x) => x.s);
+          };
+        }
+
+        if (state.subTab === 'sfx_kit') {
+          window._sfxKitQ = window._sfxKitQ || '';
+          window._sfxKitCat = window._sfxKitCat || 'all';
+          aa.innerHTML = `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <span style="font-size:11.5px;font-weight:700;color:var(--teal);">✨ SFX Kit · 320 CC0 Studio WAVs</span>
+              <span style="font-size:9.5px;color:#34d399;background:rgba(52,211,153,0.12);padding:2px 6px;border-radius:4px;">48kHz CC0</span>
+            </div>
+            <div style="display:flex;gap:5px;">
+              <input id="skQ" class="s-in" style="flex:1;height:26px;" placeholder="Search 320 SFX (whoosh, pop, click, boom)..." value="${window._sfxKitQ}"/>
+              <select id="skCat" class="mini-sel" style="height:26px;max-width:110px;"><option value="all">All (28)</option></select>
+            </div>
+            <div id="skList" style="display:flex;flex-direction:column;gap:5px;">
+              <div class="eq-search-loader"><div class="eq-search-head"><span class="eq-spinner"></span><span>Loading 320 CC0 SFX Kit...</span></div><div class="eq-skel eq-skel-row"></div><div class="eq-skel eq-skel-row"></div></div>
+            </div>
+          `;
+          (async () => {
+            const catData = await window.loadSfxKitCatalog();
+            if (state.subTab !== 'sfx_kit') return;
+            const catSel = aa.querySelector('#skCat');
+            const listEl = aa.querySelector('#skList');
+            if (!catSel || !listEl) return;
+            catSel.innerHTML = `<option value="all">All (${catData.sounds.length})</option>` + catData.categories.map((c) => `<option value="${c}" ${window._sfxKitCat === c ? 'selected' : ''}>${c.replace(/-/g, ' ')}</option>`).join('');
+            const renderSkRows = () => {
+              const q = (aa.querySelector('#skQ')?.value || '').trim().toLowerCase();
+              const c = catSel.value;
+              window._sfxKitQ = q; window._sfxKitCat = c;
+              const filtered = catData.sounds.filter((s) => {
+                const catOk = c === 'all' || s.category === c;
+                if (!catOk) return false;
+                if (!q) return true;
+                return `${s.name} ${s.category} ${s.tags.join(' ')} ${s.useFor.join(' ')}`.toLowerCase().includes(q);
+              }).slice(0, 60);
+              listEl.innerHTML = '';
+              if (!filtered.length) {
+                listEl.innerHTML = `<div style="padding:14px;text-align:center;color:var(--text-dim);font-size:11px;">No SFX Kit sounds matched "${q}".</div>`;
+                return;
+              }
+              filtered.forEach((s) => {
+                const it = { id: `sfxkit_${s.id}`, name: s.name, url: s.url, type: 'audio', duration: s.duration, syncAt: s.syncAt, underVoDb: s.underVoDb };
+                const fav = isFavorited('sfx', it.id);
+                const row = document.createElement('div'); row.className = 'sfx-row'; row.draggable = true;
+                row.ondragstart = (e) => e.dataTransfer.setData('application/json', JSON.stringify(it));
+                row.ondblclick = () => { addClip(it, 'A2', Math.max(0, state.playhead - s.syncAt)); toast(`Added "${s.name}" synced to playhead`); };
+                row.innerHTML = `
+                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;">
+                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;">🔊 ${s.name}</span>
+                    <span style="font-size:9px;color:var(--text-dim);">${s.category} · ${s.duration.toFixed(2)}s · sync ${s.syncAt.toFixed(2)}s</span>
+                  </div>
+                  <div style="display:flex;gap:4px;flex-shrink:0;">
+                    <button class="btn-ui p-btn">▶</button>
+                    <button class="btn-ui fav-btn" style="color:${fav?'#facc15':'var(--text-dim)'};padding:0 6px;" title="Favorite">${fav?'★':'☆'}</button>
+                    <button class="btn-export a-btn" style="height:24px;padding:0 8px;" title="Add synced to playhead (A2)">+</button>
+                  </div>`;
+                row.querySelector('.p-btn').onclick = (e) => { e.stopPropagation(); togglePreviewAudio(s.url, e.currentTarget); };
+                row.querySelector('.fav-btn').onclick = (e) => {
+                  e.stopPropagation();
+                  const on = toggleFavorite('sfx', it);
+                  e.currentTarget.textContent = on ? '★' : '☆';
+                  e.currentTarget.style.color = on ? '#facc15' : 'var(--text-dim)';
+                };
+                row.querySelector('.a-btn').onclick = () => {
+                  const placeT = Math.max(0, Number((state.playhead - s.syncAt).toFixed(3)));
+                  addClip(it, 'A2', placeT);
+                  renderAll();
+                  toast(`Added "${s.name}" → A2 (synced @ ${state.playhead.toFixed(2)}s)`);
+                };
+                listEl.appendChild(row);
+              });
+            };
+            catSel.onchange = renderSkRows;
+            aa.querySelector('#skQ').oninput = renderSkRows;
+            aa.querySelector('#skQ').onkeydown = (e) => { if (e.key === 'Enter') renderSkRows(); };
+            renderSkRows();
+          })();
+        } else if (state.subTab === 'sfx_earshot') {
+          window._earshotPrompt = window._earshotPrompt || 'a soft crisp glass pop';
+          const presets = ['soft glass pop', 'fast crisp whoosh', 'cinematic bass boom', 'three wooden knocks, 2 seconds', 'digital glitch blip', 'coin chime reward'];
+          aa.innerHTML = `
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span style="font-size:11.5px;font-weight:700;color:var(--teal);">🎧 Earshot AI SFX Forge</span>
+                <span style="font-size:9.5px;color:var(--text-dim);">CPU-only · MIT</span>
+              </div>
+              <div style="font-size:10px;color:var(--text-dim);">Describe any sound in plain English — Earshot renders a custom WAV (or matches closest SFX Kit CC0 WAV when offline).</div>
+              <textarea id="esPrompt" rows="2" style="width:100%;background:var(--bg-elev);border:1px solid var(--border);border-radius:6px;color:#fff;padding:7px;font-size:11.5px;resize:none;outline:none;" placeholder="e.g. a soft crisp whoosh transition, 0.5 seconds...">${window._earshotPrompt}</textarea>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                ${presets.map((p) => `<button class="btn-ui es-chip" data-p="${p}" style="height:21px;padding:0 7px;font-size:9.5px;">${p}</button>`).join('')}
+              </div>
+              <button id="esGenBtn" class="btn-export" style="height:30px;width:100%;">⚡ Generate Sound with Earshot</button>
+              <div id="esStatus" style="font-size:10px;color:var(--text-dim);"></div>
+              <div id="esResults" style="display:flex;flex-direction:column;gap:5px;"></div>
+            </div>
+          `;
+          const pEl = aa.querySelector('#esPrompt');
+          const stEl = aa.querySelector('#esStatus');
+          const resEl = aa.querySelector('#esResults');
+          pEl.oninput = () => { window._earshotPrompt = pEl.value; };
+          aa.querySelectorAll('.es-chip').forEach((b) => { b.onclick = () => { pEl.value = b.dataset.p; window._earshotPrompt = b.dataset.p; }; });
+          const runEarshot = async () => {
+            const prompt = pEl.value.trim();
+            if (!prompt) return toast('Describe a sound effect first');
+            const btn = aa.querySelector('#esGenBtn');
+            btn.disabled = true; btn.textContent = '⏳ Synthesizing...';
+            stEl.textContent = `Calling Earshot engine for "${prompt}"...`;
+            const base = (ttsUiState?.serverUrl || '').replace(/\/+$/, '');
+            let renderedUrl = null, renderedDur = 1.2;
+            try {
+              const ctrl = new AbortController();
+              const tid = setTimeout(() => ctrl.abort(), 25000);
+              const resp = await fetch(`${base}/api/earshot/make`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ prompt }), signal: ctrl.signal,
+              });
+              clearTimeout(tid);
+              if (resp.ok && (resp.headers.get('content-type') || '').includes('audio')) {
+                const blob = await resp.blob();
+                renderedUrl = URL.createObjectURL(blob);
+                renderedDur = await getAudioDurationFromUrl(renderedUrl);
+              }
+            } catch (_) {}
+
+            resEl.innerHTML = '';
+            if (renderedUrl) {
+              stEl.textContent = `✓ Earshot rendered custom WAV (${renderedDur.toFixed(2)}s)`;
+              const it = { id: uid(), name: `🎧 Earshot: ${prompt.slice(0, 24)}`, url: renderedUrl, type: 'audio', duration: renderedDur };
+              const row = document.createElement('div'); row.className = 'sfx-row'; row.draggable = true;
+              row.ondragstart = (e) => e.dataTransfer.setData('application/json', JSON.stringify(it));
+              row.innerHTML = `<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">✨ ${it.name} (${renderedDur.toFixed(2)}s)</span><div style="display:flex;gap:4px;"><button class="btn-ui p-btn">▶</button><button class="btn-export a-btn" style="height:24px;padding:0 8px;">+ A2</button></div>`;
+              row.querySelector('.p-btn').onclick = (e) => { e.stopPropagation(); togglePreviewAudio(it.url, e.currentTarget); };
+              row.querySelector('.a-btn').onclick = () => { state.inputMedia.unshift(it); addClip(it, 'A2', state.playhead); renderAll(); toast(`Added "${it.name}" → A2`); };
+              resEl.appendChild(row);
+              togglePreviewAudio(it.url, row.querySelector('.p-btn'));
+            } else {
+              // Smart fallback on pure static GitHub Pages: match closest studio WAVs from SFX Kit (320 CC0)
+              const catData = await window.loadSfxKitCatalog();
+              const matches = window.matchSfxKitByQuery(catData.sounds, prompt, 6);
+              stEl.textContent = `Static mode: matched ${matches.length} studio CC0 WAV(s) from SFX Kit (connect local server :3789 for live Earshot synthesis)`;
+              matches.forEach((s) => {
+                const it = { id: `es_sk_${s.id}`, name: s.name, url: s.url, type: 'audio', duration: s.duration, syncAt: s.syncAt };
+                const row = document.createElement('div'); row.className = 'sfx-row'; row.draggable = true;
+                row.ondragstart = (e) => e.dataTransfer.setData('application/json', JSON.stringify(it));
+                row.innerHTML = `<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🔊 ${s.name} <span style="font-size:9px;color:var(--text-dim);">(${s.duration.toFixed(2)}s)</span></span><div style="display:flex;gap:4px;"><button class="btn-ui p-btn">▶</button><button class="btn-export a-btn" style="height:24px;padding:0 8px;">+ A2</button></div>`;
+                row.querySelector('.p-btn').onclick = (e) => { e.stopPropagation(); togglePreviewAudio(s.url, e.currentTarget); };
+                row.querySelector('.a-btn').onclick = () => { addClip(it, 'A2', Math.max(0, state.playhead - s.syncAt)); renderAll(); toast(`Added "${s.name}" → A2`); };
+                resEl.appendChild(row);
+              });
+            }
+            btn.disabled = false; btn.textContent = '⚡ Generate Sound with Earshot';
+          };
+          aa.querySelector('#esGenBtn').onclick = runEarshot;
+          pEl.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); runEarshot(); } };
+        } else if (state.subTab === 'sfx_realsfx') {
+          const vCuts = state.clips.filter((c) => c.track === 'V1' && !c.disabled).sort((a, b) => a.startTime - b.startTime);
+          const tClips = state.clips.filter((c) => (c.track === 'T1' || c.track === 'T2') && !c.disabled).sort((a, b) => a.startTime - b.startTime);
+          const voClips = state.clips.filter((c) => c.track === 'A1' && !c.disabled);
+          const cutEvents = vCuts.slice(1).map((c, idx) => ({
+            time: c.startTime,
+            kind: 'cut',
+            label: `Cut #${idx + 1} (${c.transition && c.transition !== 'none' ? c.transition : 'hard cut'}) @ ${c.startTime.toFixed(2)}s`,
+            query: c.transition === 'zoom' ? 'zoom whoosh' : c.transition === 'slide' || c.transition === 'wipeleft' ? 'swipe swish' : c.transition === 'white' ? 'flash impact' : 'whoosh fast',
+          }));
+          const motionEvents = tClips.map((c) => ({
+            time: c.startTime,
+            kind: 'motion',
+            label: `${c.hfTemplate ? '⚡ ' + c.hfTemplate : 'Text'}: "${(c.text || c.name).slice(0, 14)}" @ ${c.startTime.toFixed(2)}s`,
+            query: c.hfTemplate === 'sale_stamp' ? 'impact heavy slam' : c.hfTemplate === 'price_drop' || c.hfTemplate === 'coin_rain' ? 'pop chime notification' : c.hfTemplate === 'lower_third' ? 'swipe soft' : 'pop light',
+          }));
+          const allEvents = [...cutEvents, ...motionEvents].sort((a, b) => a.time - b.time);
+
+          aa.innerHTML = `
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span style="font-size:11.5px;font-weight:700;color:var(--teal);">🎯 RealSFX Frame-Accurate Placer</span>
+                <span style="font-size:9.5px;color:#34d399;">${allEvents.length} moments</span>
+              </div>
+              <div style="font-size:10px;color:var(--text-dim);line-height:1.4;">
+                Scans V1 cuts & T1/T2 animations, aligns each SFX Kit WAV using exact <code>eventTime − sync.at</code>, and automatically ducks volume under A1 voiceover (${voClips.length} voiceover clip${voClips.length===1?'':'s'} detected).
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button id="rsAutoPlaceBtn" class="btn-export" style="flex:1;height:30px;">🎯 Auto-Place ${allEvents.length} SFX → A2</button>
+                <button id="rsClearBtn" class="btn-ui" style="height:30px;padding:0 9px;color:#f87171;" title="Remove auto-placed RealSFX clips on A2">🗑 Clear</button>
+              </div>
+              <div id="rsStatus" style="font-size:10px;color:var(--text-sec);"></div>
+              <div style="display:flex;flex-direction:column;gap:4px;max-height:220px;overflow-y:auto;">
+                ${allEvents.length ? allEvents.map((ev) => {
+                  const underVo = voClips.some((v) => ev.time >= v.startTime && ev.time <= v.startTime + v.duration);
+                  return `<div class="sfx-row" style="padding:5px 7px;font-size:10px;">
+                    <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${ev.kind === 'cut' ? '✂️' : '✨'} ${ev.label}</span>
+                    <span style="font-size:9px;color:${underVo ? '#facc15' : 'var(--teal)'};">${underVo ? '🔇 VO Duck' : 'Exact Sync'}</span>
+                  </div>`;
+                }).join('') : `<div style="padding:16px;text-align:center;color:var(--text-dim);font-size:11px;border:1px dashed var(--border);border-radius:8px;">Add 2+ clips to V1 or text/HyperFrames to T1, then click Auto-Place!</div>`}
+              </div>
+            </div>
+          `;
+          aa.querySelector('#rsClearBtn').onclick = () => {
+            const before = state.clips.length;
+            state.clips = state.clips.filter((c) => !c.isRealSfx);
+            renderAll();
+            toast(`Cleared ${before - state.clips.length} RealSFX clip(s) from A2`);
+          };
+          aa.querySelector('#rsAutoPlaceBtn').onclick = async () => {
+            if (!allEvents.length) return toast('Add video cuts on V1 or text/HyperFrames on T1 first');
+            const btn = aa.querySelector('#rsAutoPlaceBtn');
+            const st = aa.querySelector('#rsStatus');
+            btn.disabled = true; btn.textContent = '⏳ Aligning SFX...';
+            const catData = await window.loadSfxKitCatalog();
+            pushH();
+            let placed = 0;
+            allEvents.forEach((ev, idx) => {
+              const matches = window.matchSfxKitByQuery(catData.sounds, ev.query, 4);
+              const pick = matches[idx % Math.max(1, matches.length)];
+              const underVo = voClips.some((v) => ev.time >= v.startTime && ev.time <= v.startTime + v.duration);
+              if (pick) {
+                const startT = Math.max(0, Number((ev.time - pick.syncAt).toFixed(3)));
+                const vol = underVo ? Math.max(22, Math.round(78 * Math.pow(10, (pick.underVoDb || -6) / 20))) : 78;
+                addClip({
+                  type: 'audio',
+                  name: `🎯 ${pick.name}`,
+                  url: pick.url,
+                  duration: pick.duration,
+                  volume: vol,
+                  isRealSfx: true,
+                }, 'A2', startT);
+                placed++;
+              } else {
+                const w = makeSynthWav(ev.kind === 'cut' ? 'whoosh' : 'pop');
+                addClip({ type: 'audio', name: `🎯 ${ev.kind === 'cut' ? 'Whoosh' : 'Pop'}`, url: w.url, duration: w.duration, volume: underVo ? 42 : 74, isRealSfx: true }, 'A2', Math.max(0, ev.time - 0.1));
+                placed++;
+              }
+            });
+            renderAll();
+            btn.disabled = false; btn.textContent = `🎯 Auto-Place ${allEvents.length} SFX → A2`;
+            st.textContent = `✓ Placed ${placed} frame-accurate SFX on A2 (with automatic voiceover ducking)`;
+            toast(`RealSFX placed ${placed} synced sound effects on A2!`);
+          };
+        }
       } else if (state.subTab.startsWith('sfx_')) {
         const sfxList = SFX_BY_CAT[state.subTab] || SFX_BY_CAT.sfx_trend;
         const qDef = state.subTab === 'sfx_whoosh' ? 'whoosh' : state.subTab === 'sfx_boom' ? 'boom impact' : state.subTab === 'sfx_ui' ? 'click pop' : 'swoosh';
@@ -5997,10 +6292,21 @@ Return STRICT JSON ONLY (EditGraph v4):
       const aud = (audRes.results||[])[0];
       if (aud) addClip({ id:aud.id, name:aud.title||'Reference BGM (Ducked)', url:aud.url, type:'audio', duration:cursor, volume:26 }, 'A1', 0);
       const whoosh = makeSynthWav('whoosh'), ding = makeSynthWav('ding');
+      let skSounds = [];
+      try {
+        if (typeof window.loadSfxKitCatalog === 'function') skSounds = (await window.loadSfxKitCatalog()).sounds || [];
+      } catch (_) {}
+      const skWhoosh = skSounds.find((s) => s.id === 'whoosh-fast-hard') || skSounds.find((s) => s.category === 'whooshes');
+      const skDing = skSounds.find((s) => s.category === 'notifications' || s.category === 'pops');
       let sfxT = 0;
       plan.cuts.forEach((seg, idx) => {
-        if (idx > 0 && idx % 2 === 1) addClip({ type:'audio', name:'Whoosh Cut', url:whoosh.url, duration:whoosh.duration, volume:72 }, 'A2', Math.max(0, sfxT - 0.18));
-        else if (idx === 0) addClip({ type:'audio', name:'Hook Ding', url:ding.url, duration:ding.duration, volume:65 }, 'A2', 0.05);
+        if (idx > 0 && idx % 2 === 1) {
+          if (skWhoosh) addClip({ type:'audio', name:`🎯 ${skWhoosh.name}`, url:skWhoosh.url, duration:skWhoosh.duration, volume:74, isRealSfx:true }, 'A2', Math.max(0, Number((sfxT - skWhoosh.syncAt).toFixed(3))));
+          else addClip({ type:'audio', name:'Whoosh Cut', url:whoosh.url, duration:whoosh.duration, volume:72 }, 'A2', Math.max(0, sfxT - 0.18));
+        } else if (idx === 0) {
+          if (skDing) addClip({ type:'audio', name:`🎯 ${skDing.name}`, url:skDing.url, duration:skDing.duration, volume:68, isRealSfx:true }, 'A2', Math.max(0, Number((0.05 - skDing.syncAt).toFixed(3))));
+          else addClip({ type:'audio', name:'Hook Ding', url:ding.url, duration:ding.duration, volume:65 }, 'A2', 0.05);
+        }
         sfxT += Number(seg.duration || 1.5);
       });
       aiVersionCount++;

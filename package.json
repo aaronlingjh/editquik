@@ -5,9 +5,18 @@
   "type": "module",
   "main": "mcp-server.mjs",
   "scripts": {
-    "mcp": "node mcp-server.mjs"
+    "mcp": "node mcp-server.mjs",
+    "remotion:studio": "remotion studio remotion/index.js",
+    "remotion:render": "remotion render remotion/index.js",
+    "remotion:compositions": "remotion compositions remotion/index.js"
   },
   "engines": {
     "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.551",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.551"
   }
 }

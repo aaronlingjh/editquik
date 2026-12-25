@@ -54,12 +54,20 @@ const bridge = {
   planSeq: 0,
 };
 
+const REMOTION_COMPOSITIONS = [
+  { id: 'KineticHook', label: 'Kinetic Hook Title', fps: 30, durationInFrames: 90, width: 1080, height: 1920, defaultProps: { title: 'STOP SCROLLING', subtitle: 'Watch this in 3 seconds', accentColor: '#00dae4', textColor: '#ffffff', bgColor: 'transparent' } },
+  { id: 'LowerThird', label: 'Lower Third Bar', fps: 30, durationInFrames: 120, width: 1080, height: 1920, defaultProps: { name: 'EditQuik Studio', role: 'AI Video Director', accentColor: '#00dae4', bgColor: 'transparent' } },
+  { id: 'PriceDrop', label: 'Price Drop Promo', fps: 30, durationInFrames: 90, width: 1080, height: 1920, defaultProps: { oldPrice: '$99', newPrice: '$29', badge: 'LIMITED OFFER', accentColor: '#f59e0b', bgColor: 'transparent' } },
+  { id: 'WordCaptions', label: 'Word Bounce Captions', fps: 30, durationInFrames: 120, width: 1080, height: 1920, defaultProps: { words: ['Create', 'viral', 'motion', 'graphics', 'fast'], accentColor: '#00dae4', textColor: '#ffffff', bgColor: 'transparent' } },
+];
+
 const EDITQUIK_MODULES = {
   text_motion: ['01 Split Flap', '02 Glitch', '03 Typewriter', '04 Pop In', '05 Neon', '06 Stroke Draw', '07 3D Flip', '11 Bounce', '16 Slam'],
   caption_templates: ['01 Word Bounce', '02 Keyword Color', '03 Karaoke', '04 Pop Zoom', '07 Stroke Shadow', '08 Sticker Box'],
   transitions: ['none', 'dissolve', 'zoom', 'slide', 'wipeleft', 'circleopen', 'white'],
   sfx: ['whoosh', 'ding', 'pop', 'boom'],
   ffmpeg_filters: ['boxblur', 'gblur', 'glitch', 'negate', 'chromakey', 'vignette', 'vivid'],
+  remotion_compositions: REMOTION_COMPOSITIONS.map((c) => c.id),
 };
 
 const TOOLS = [
@@ -133,6 +141,20 @@ const TOOLS = [
       required: ['inputPath', 'outputName'],
     },
   },
+  {
+    name: 'editquik_render_remotion',
+    description: 'Render a Remotion motion-graphics composition (KineticHook, LowerThird, PriceDrop, WordCaptions) into the output/ folder.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        compositionId: { type: 'string', enum: ['KineticHook', 'LowerThird', 'PriceDrop', 'WordCaptions'] },
+        outputName: { type: 'string', description: 'Output filename (without extension)' },
+        props: { type: 'object', description: 'JSON input props for the Remotion composition' },
+        transparent: { type: 'boolean', description: 'Render transparent WebM (vp8) overlay for compositing on video' },
+      },
+      required: ['compositionId', 'outputName'],
+    },
+  },
 ];
 
 function auditPlan(plan) {
@@ -150,6 +172,28 @@ function auditPlan(plan) {
     total += c.duration;
   });
   return { auditedPlan: p, totalDuration: Number(total.toFixed(2)), shotCount: p.cuts.length, fixes };
+}
+
+async function renderRemotionComposition({ compositionId, outputName, props = {}, transparent = false }) {
+  const validIds = new Set(REMOTION_COMPOSITIONS.map((c) => c.id));
+  if (!validIds.has(compositionId)) {
+    throw new Error(`Unknown Remotion compositionId: ${compositionId}`);
+  }
+  const safeBase = String(outputName || compositionId).replace(/[^A-Za-z0-9_-]/g, '_');
+  const ext = transparent ? 'webm' : 'mp4';
+  const outDir = path.join(ROOT_DIR, 'output');
+  fs.mkdirSync(outDir, { recursive: true });
+  const outFile = path.join(outDir, `${safeBase}.${ext}`);
+  const remotionBin = path.join(ROOT_DIR, 'node_modules', '.bin', 'remotion');
+  const entry = path.join(ROOT_DIR, 'remotion', 'index.js');
+  const cliArgs = ['render', entry, compositionId, outFile, `--props=${JSON.stringify(props || {})}`];
+  if (transparent) {
+    cliArgs.push('--codec=vp8', '--image-format=png', '--pixel-format=yuva420p');
+  } else {
+    cliArgs.push('--codec=h264');
+  }
+  await execFileAsync(remotionBin, cliArgs, { cwd: ROOT_DIR, timeout: 180000 });
+  return { outFile, compositionId, transparent };
 }
 
 async function handleToolCall(name, args = {}) {
@@ -195,6 +239,14 @@ async function handleToolCall(name, args = {}) {
       return { isError: true, content: [{ type: 'text', text: `ffmpeg failed: ${e.message}` }] };
     }
   }
+  if (name === 'editquik_render_remotion') {
+    try {
+      const res = await renderRemotionComposition(args);
+      return { content: [{ type: 'text', text: `Rendered Remotion "${res.compositionId}": ${res.outFile}` }] };
+    } catch (e) {
+      return { isError: true, content: [{ type: 'text', text: `Remotion render failed: ${e.message}` }] };
+    }
+  }
   return { isError: true, content: [{ type: 'text', text: `Unknown tool: ${name}` }] };
 }
 
@@ -207,7 +259,28 @@ const server = http.createServer((req, res) => {
 
   if (req.url === '/api/health') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ ok: true, server: 'editquik-mcp', planSeq: bridge.planSeq, tts: true }));
+    res.end(JSON.stringify({ ok: true, server: 'editquik-mcp', planSeq: bridge.planSeq, tts: true, remotion: true }));
+    return;
+  }
+  if (req.url === '/api/remotion/compositions' && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ ok: true, compositions: REMOTION_COMPOSITIONS }));
+    return;
+  }
+  if (req.url === '/api/remotion/render' && req.method === 'POST') {
+    let body = '';
+    req.on('data', (c) => { body += c; if (body.length > 200000) req.destroy(); });
+    req.on('end', async () => {
+      try {
+        const payload = JSON.parse(body || '{}');
+        const result = await renderRemotionComposition(payload);
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: true, ...result }));
+      } catch (e) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: e?.message || 'Remotion render failed' }));
+      }
+    });
     return;
   }
   if (req.url === '/api/tts/voices' && req.method === 'GET') {

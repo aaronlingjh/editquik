@@ -59,6 +59,7 @@
     #homeChatSide.rail-collapsed .home-user { width: 42px; height: 42px; padding: 0; justify-content: center; border-radius: 50%; border-color: transparent; background: transparent; }
     #homeChatSide.rail-collapsed #homeLogoBtn { justify-content: center; padding: 4px 0 !important; }
     #homeChatSide.rail-collapsed #btnToggleHomeRail { display: none !important; }
+    #homeChatSide.rail-collapsed .rail-collapsed-only { display: flex !important; }
     #homeChatSide:not(.rail-collapsed) .rail-spacer { display: none !important; }
     .rail-btn {
       width: 100%; height: 38px; padding: 0 11px; border: none; background: transparent; color: #d4d4d8;
@@ -225,19 +226,56 @@
     }
     .ag-ctx-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
     .chat-list-item {
-      display: flex; align-items: center; gap: 6px; padding: 7px 8px; border-radius: 8px;
-      cursor: pointer; color: #d4d4d8; font-size: 12px; transition: background 0.12s; position: relative;
+      display: flex; align-items: center; gap: 6px; padding: 7px 8px; border-radius: 9px;
+      cursor: pointer; color: #d4d4d8; font-size: 12.5px; transition: background 0.12s; position: relative;
+      min-height: 32px;
     }
-    .chat-list-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
-    .chat-list-item.active { background: rgba(0,218,228,0.12); color: #fff; font-weight: 600; }
+    .chat-list-item:hover { background: rgba(255,255,255,0.07); color: #fff; }
+    .chat-list-item.active { background: rgba(255,255,255,0.1); color: #fff; font-weight: 500; }
+    .chat-date { font-size: 11px; color: #71717a; margin-left: auto; flex-shrink: 0; padding-left: 6px; font-variant-numeric: tabular-nums; }
     .chat-list-acts { display: none; align-items: center; gap: 2px; margin-left: auto; flex-shrink: 0; }
-    .chat-list-item:hover .chat-list-acts, .chat-list-item.active .chat-list-acts { display: flex; }
+    .chat-list-item:hover .chat-date, .chat-list-item.menu-open .chat-date { display: none; }
+    .chat-list-item:hover .chat-list-acts, .chat-list-item.menu-open .chat-list-acts { display: flex; }
     .chat-act-ico {
-      width: 22px; height: 22px; border: none; background: transparent; color: #a1a1aa;
-      border-radius: 5px; cursor: pointer; font-size: 11px; display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; border: none; background: transparent; color: #a1a1aa;
+      border-radius: 50%; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      transition: background 0.12s, color 0.12s;
     }
-    .chat-act-ico:hover { background: rgba(255,255,255,0.12); color: #fff; }
-    .chat-sec-lbl { font-size: 10px; font-weight: 700; color: #71717a; text-transform: uppercase; letter-spacing: 0.05em; padding: 6px 8px 3px; }
+    .chat-act-ico:hover { background: rgba(255,255,255,0.14); color: #fff; }
+    .chat-sec-hdr {
+      display: flex; align-items: center; justify-content: space-between; padding: 10px 8px 4px;
+    }
+    .chat-sec-lbl { font-size: 10px; font-weight: 700; color: #71717a; text-transform: uppercase; letter-spacing: 0.05em; }
+    .chat-sec-add {
+      width: 20px; height: 20px; border: none; background: transparent; color: #a1a1aa;
+      border-radius: 5px; cursor: pointer; font-size: 14px; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .chat-sec-add:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .series-children {
+      display: flex; flex-direction: column; gap: 1px; margin-left: 12px; padding-left: 8px;
+      border-left: 1px solid rgba(255,255,255,0.08); margin-bottom: 4px;
+    }
+    .chat-pop-menu {
+      position: fixed; z-index: 600; min-width: 196px; background: #18191f;
+      border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 6px;
+      box-shadow: 0 18px 46px rgba(0,0,0,0.78); display: flex; flex-direction: column; gap: 2px;
+    }
+    .chat-pop-menu.hidden { display: none !important; }
+    .chat-pop-item {
+      height: 33px; padding: 0 10px; border: none; background: transparent; color: #e4e4e7;
+      border-radius: 8px; font-size: 12.5px; cursor: pointer; display: flex; align-items: center;
+      justify-content: space-between; gap: 10px; width: 100%; text-align: left;
+    }
+    .chat-pop-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .chat-pop-item.danger { color: #f87171; }
+    .chat-pop-item.danger:hover { background: rgba(239,68,68,0.14); color: #fca5a5; }
+    .chat-pop-l { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+    .chat-pop-sep { height: 1px; background: rgba(255,255,255,0.08); margin: 4px 6px; }
+    html[data-theme="light"] .chat-pop-menu { background: #ffffff; border-color: rgba(15,23,42,0.14); box-shadow: 0 14px 36px rgba(15,23,42,0.16); }
+    html[data-theme="light"] .chat-pop-item { color: #1f2937; }
+    html[data-theme="light"] .chat-pop-item:hover { background: rgba(15,23,42,0.06); color: #111827; }
+    html[data-theme="light"] .chat-pop-sep { background: rgba(15,23,42,0.09); }
+    html[data-theme="light"] .series-children { border-left-color: rgba(15,23,42,0.12); }
 
     /* 2. UPPER WORKSPACE */
     .upper-ws { flex: 1; display: flex; min-height: 160px; background: #08080a; min-width: 0; }
@@ -897,15 +935,19 @@
         </button>
       </div>
 
+      <!-- Search chats ABOVE New Chat (Expanded: sleek input | Collapsed: search icon) -->
+      <div class="rail-expanded-only" style="position:relative;width:100%;flex-shrink:0;">
+        <svg style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--text-dim);pointer-events:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="homeChatSearch" class="cc-inp" style="height:34px;font-size:12px;border-radius:9px;padding:0 10px 0 30px;background:#12141a;width:100%;" placeholder="Search chats..."/>
+      </div>
+      <button id="railSearchBtn" type="button" class="rail-btn rail-collapsed-only" title="Search Chats" style="display:none;">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+
       <!-- Gemini-Style Minimal Main Navigation Rail -->
       <button id="btnNewHomeChat" type="button" class="rail-btn rail-primary" title="New Chat">
         <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
         <span class="rail-lbl">New Chat</span>
-      </button>
-
-      <button id="railSearchBtn" type="button" class="rail-btn" title="Search Chats">
-        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <span class="rail-lbl">Search</span>
       </button>
 
       <button id="railProjectsBtn" type="button" class="rail-btn hnav-btn" data-hnav="projects" title="Projects">
@@ -923,9 +965,8 @@
         <span class="rail-lbl" data-i18n="trash">Trash</span>
       </button>
 
-      <!-- Expanded Search + Full-Height Pinned / Recent / Archived Chats -->
-      <input id="homeChatSearch" class="cc-inp rail-expanded-only" style="height:30px;font-size:11.5px;border-radius:8px;padding:0 10px;background:#12141a;margin-top:4px;flex-shrink:0;" placeholder="Search chats..."/>
-      <div id="homeChatList" class="rail-expanded-only" style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px;padding-right:2px;width:100%;"></div>
+      <!-- Full-Height Pinned / Series Projects / Recent / Archived Chats -->
+      <div id="homeChatList" class="rail-expanded-only" style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px;padding-right:2px;width:100%;margin-top:4px;"></div>
 
       <!-- Spacer ONLY when rail is collapsed -->
       <div style="flex:1;" class="rail-spacer"></div>
@@ -941,18 +982,7 @@
             </div>
             <span class="rail-lbl" style="font-size:10px;color:var(--text-dim);">▴</span>
           </div>
-          <div id="profileDropdown" class="hidden" style="position:absolute;bottom:calc(100% + 8px);left:0;min-width:216px;z-index:260;background:#181a20;border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:8px;box-shadow:0 14px 36px rgba(0,0,0,0.65);display:flex;flex-direction:column;gap:3px;">
-            <div style="font-size:10px;font-weight:700;color:var(--text-dim);padding:2px 6px;">THEME</div>
-            <div class="theme-seg" style="margin-bottom:4px;">
-              <button type="button" class="theme-opt" data-theme-set="system" style="height:26px;font-size:10.5px;">System</button>
-              <button type="button" class="theme-opt" data-theme-set="light" style="height:26px;font-size:10.5px;">Light</button>
-              <button type="button" class="theme-opt" data-theme-set="dark" style="height:26px;font-size:10.5px;">Dark</button>
-            </div>
-            <div style="height:1px;background:var(--border);margin:2px 4px;"></div>
-            <button id="ddConnectAi" class="hnav-btn" style="height:32px;font-size:12px;justify-content:space-between;">
-              <span style="display:inline-flex;align-items:center;gap:8px;"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg><span id="ddConnectAiLabel">Connect AI</span></span>
-              <span id="ddAiDot" style="width:7px;height:7px;border-radius:50%;background:#f59e0b;"></span>
-            </button>
+          <div id="profileDropdown" class="hidden" style="position:absolute;bottom:calc(100% + 8px);left:0;min-width:190px;z-index:260;background:#181a20;border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:6px;box-shadow:0 14px 36px rgba(0,0,0,0.65);display:flex;flex-direction:column;gap:2px;">
             <button id="ddSettings" class="hnav-btn" style="height:32px;font-size:12px;"><svg class="ico-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button>
             <button id="ddSwitchAcc" class="hnav-btn" style="height:32px;font-size:12px;"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/></svg><span>Switch account</span></button>
             <div style="height:1px;background:var(--border);margin:2px 4px;"></div>
@@ -979,8 +1009,7 @@
             <img id="mobHomeAvatar" style="width:26px;height:26px;border-radius:50%;object-fit:cover;background:#1e293b;" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%2318222a'/%3E%3Ccircle cx='20' cy='15' r='6' fill='%2300dae4'/%3E%3Cpath d='M9 34c2-6 7-9 11-9s9 3 11 9' fill='%2300dae4'/%3E%3C/svg%3E"/>
             <span style="font-size:10px;color:var(--text-sec);">▾</span>
           </button>
-          <div id="mobProfileDropdown" class="hidden" style="position:absolute;top:calc(100% + 6px);right:0;width:190px;z-index:220;background:#181a20;border:1px solid rgba(255,255,255,0.14);border-radius:11px;padding:6px;box-shadow:0 16px 40px rgba(0,0,0,0.75);display:flex;flex-direction:column;gap:2px;">
-            <button id="mddConnectAi" class="hnav-btn" style="height:34px;font-size:12.5px;"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg><span>Connect AI</span></button>
+          <div id="mobProfileDropdown" class="hidden" style="position:absolute;top:calc(100% + 6px);right:0;width:185px;z-index:220;background:#181a20;border:1px solid rgba(255,255,255,0.14);border-radius:11px;padding:6px;box-shadow:0 16px 40px rgba(0,0,0,0.75);display:flex;flex-direction:column;gap:2px;">
             <button id="mddSettings" class="hnav-btn" style="height:34px;font-size:12.5px;"><svg class="ico-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span data-i18n="settings">Settings</span></button>
             <button id="mddSwitchAcc" class="hnav-btn" style="height:34px;font-size:12.5px;"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/></svg><span data-i18n="switch_account">Switch account</span></button>
             <div style="height:1px;background:var(--border);margin:3px 4px;"></div>
@@ -999,8 +1028,8 @@
       <!-- MAIN ANTIGRAVITY-STYLE CHAT VIEW -->
       <div id="homeChatMainView" style="flex:1;min-height:0;display:flex;flex-direction:column;background:#0b0c10;">
         <div style="height:48px;padding:0 20px;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0;">
-          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-            <span id="hcActiveTitle" style="font-size:13.5px;font-weight:700;color:#f4f4f6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">New Video Chat</span>
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+            <input id="hcActiveTitle" type="text" value="New Video Chat" title="Click to rename" style="font-size:13.5px;font-weight:700;color:#f4f4f6;background:transparent;border:1px solid transparent;border-radius:6px;padding:3px 7px;min-width:100px;max-width:340px;width:auto;outline:none;transition:border-color 0.12s,background 0.12s;" onmouseenter="this.style.borderColor='var(--border)'" onmouseleave="if(document.activeElement!==this)this.style.borderColor='transparent'" onfocus="this.style.borderColor='var(--teal)';this.style.background='var(--bg-card)';this.select();" onblur="this.style.borderColor='transparent';this.style.background='transparent';"/>
             <span id="hcActiveMeta" style="font-size:10.5px;color:var(--text-dim);white-space:nowrap;"></span>
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
@@ -1021,8 +1050,6 @@
               <div class="ag-ctx-hdr">Add Context</div>
               <button type="button" class="ag-ctx-item" id="hcCtxFiles"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Files</span></button>
               <button type="button" class="ag-ctx-item" id="hcCtxRef"><svg class="ico-svg" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg><span>Reference Video</span></button>
-              <button type="button" class="ag-ctx-item" id="hcCtxActions"><svg class="ico-svg" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>Animation Skills</span></button>
-              <button type="button" class="ag-ctx-item" id="hcCtxDrive"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg><span>Drive</span></button>
             </div>
             <input id="hcFileIn" type="file" multiple accept="video/*,image/*,audio/*" hidden/>
             <input id="hcRefIn" type="file" accept="video/*,image/*" hidden/>
@@ -1116,8 +1143,9 @@
         </div>
       </div>
     </main>
-    <!-- Homepage Marquee Drag-Select Box & Floating Bulk Action Bar -->
+    <!-- Homepage Marquee Drag-Select Box, Floating Chat Menu & Floating Bulk Action Bar -->
     <div id="homeMarqueeBox" class="hidden" style="position:fixed;border:1px solid rgba(255,255,255,0.45);background:rgba(255,255,255,0.08);pointer-events:none;z-index:220;border-radius:3px;"></div>
+    <div id="chatRowMenu" class="chat-pop-menu hidden"></div>
     <div id="homeBulkFloatBar" class="hidden" style="position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#f4f4f6;color:#111318;border-radius:12px;padding:7px 12px;display:inline-flex;align-items:center;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,0.65);z-index:240;font-size:12.5px;font-weight:600;">
       <span style="display:inline-flex;align-items:center;gap:7px;">
         <span style="width:16px;height:16px;border-radius:50%;background:var(--teal);color:#000;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;">✓</span>
@@ -1196,8 +1224,6 @@
             <div class="ag-ctx-hdr">Add Context</div>
             <button type="button" class="ag-ctx-item" id="pcCtxFiles"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Files</span></button>
             <button type="button" class="ag-ctx-item" id="pcCtxRef"><svg class="ico-svg" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg><span>Reference Video</span></button>
-            <button type="button" class="ag-ctx-item" id="pcCtxActions"><svg class="ico-svg" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>Animation Skills</span></button>
-            <button type="button" class="ag-ctx-item" id="pcCtxDrive"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg><span>Drive</span></button>
           </div>
           <input id="projChatMediaUp" type="file" multiple accept="video/*,image/*,audio/*" hidden/>
           <input id="projChatRefUp" type="file" accept="video/*,image/*" hidden/>
@@ -11741,46 +11767,200 @@ Valid "visual" values: "orbit_cards", "bar_chart", "voxel_dog", "cinema_hero". V
         try { localStorage.setItem(hcKey(id), JSON.stringify(arr.slice(-60))); } catch (_) {}
       }
 
-      function createNewHomeChat() {
-        const id = 'proj_' + Date.now();
-        const projs = loadProjectsList();
-        const fresh = { id, name: 'New Video Chat', ratio: localStorage.getItem('editquik_def_ratio') || '9:16', duration: 0, clipCount: 0, updatedAt: Date.now(), pinned: false, archived: false };
-        projs.unshift(fresh);
-        saveProjectsList(projs);
-        activeHomeChatId = id;
-        currentProjId = id;
-        localStorage.setItem('editquik_cur_proj_v1', id);
+      // Series Project Folders (1 Series Folder = multiple Episode Chats)
+      const SERIES_KEY = 'editquik_series_v1';
+      const rowMenuEl = document.getElementById('chatRowMenu');
+      let openMenuRowEl = null;
+
+      function loadSeriesList() {
+        try { return JSON.parse(localStorage.getItem(SERIES_KEY) || '[]'); } catch (_) { return []; }
+      }
+      function saveSeriesList(arr) {
+        try { localStorage.setItem(SERIES_KEY, JSON.stringify(arr)); } catch (_) {}
+      }
+      function formatRelTime(ts) {
+        const d = Math.max(0, Date.now() - (Number(ts) || Date.now()));
+        const m = Math.floor(d / 60000);
+        if (m < 1) return 'now';
+        if (m < 60) return `${m}m`;
+        const h = Math.floor(m / 60);
+        if (h < 24) return `${h}h`;
+        const days = Math.floor(h / 24);
+        if (days < 14) return `${days}d`;
+        const wks = Math.floor(days / 7);
+        if (wks < 8) return `${wks}w`;
+        return `${Math.floor(days / 30)}mo`;
+      }
+      function closeRowMenu() {
+        if (rowMenuEl) rowMenuEl.classList.add('hidden');
+        if (openMenuRowEl) { openMenuRowEl.classList.remove('menu-open'); openMenuRowEl = null; }
+      }
+      document.addEventListener('click', (e) => {
+        if (rowMenuEl && !rowMenuEl.classList.contains('hidden') && !e.target.closest('#chatRowMenu') && !e.target.closest('.act-more')) {
+          closeRowMenu();
+        }
+      });
+
+      function createSeriesFolder() {
+        const name = prompt('New Project (Series Folder) name:', 'My Video Series');
+        if (!name || !name.trim()) return null;
+        const series = loadSeriesList();
+        const folder = { id: 'series_' + Date.now(), name: name.trim(), expanded: true, createdAt: Date.now() };
+        series.unshift(folder);
+        saveSeriesList(series);
+        renderHomeChatList();
+        toast(`✓ Created project folder "${folder.name}"`);
+        return folder;
+      }
+
+      let isDraftChat = false;
+      let draftSeriesId = '';
+
+      function deriveChatTitle(rawText) {
+        const clean = String(rawText || '')
+          .replace(/^(帮我|请|我想|我要|给我|麻烦)?(做|生成|写|剪|制作|create|make|generate)?(一个|一段|一条|个|a|an)?(关于|about)?/i, '')
+          .replace(/[\r\n]+/g, ' ')
+          .trim();
+        return (clean || rawText || 'Untitled Chat').slice(0, 28);
+      }
+
+      function createNewHomeChat(seriesId = '') {
+        isDraftChat = true;
+        draftSeriesId = typeof seriesId === 'string' ? seriesId : '';
         setHomeNav('chat');
         renderHomeChatList();
         renderActiveHomeChat();
         side.classList.remove('mob-open');
-        inpEl?.focus();
+        if (inpEl) { inpEl.value = ''; inpEl.focus(); }
+      }
+
+      function openChatRowMenu(p, anchorBtn, rowEl) {
+        if (!rowMenuEl) return;
+        closeRowMenu();
+        openMenuRowEl = rowEl;
+        rowEl.classList.add('menu-open');
+        const seriesList = loadSeriesList();
+        const icoPen = '<svg class="ico-svg" style="width:14px;height:14px;" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+        const icoPin = '<svg class="ico-svg" style="width:14px;height:14px;" viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>';
+        const icoFld = '<svg class="ico-svg" style="width:14px;height:14px;" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
+        const icoArc = '<svg class="ico-svg" style="width:14px;height:14px;" viewBox="0 0 24 24"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>';
+        const icoDel = '<svg class="ico-svg" style="width:14px;height:14px;" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
+
+        const renderMainMenu = () => {
+          rowMenuEl.innerHTML = `
+            <button type="button" class="chat-pop-item" data-act="rename"><span class="chat-pop-l">${icoPen}<span>Rename</span></span></button>
+            <button type="button" class="chat-pop-item" data-act="pin"><span class="chat-pop-l">${icoPin}<span>${p.pinned ? 'Unpin' : 'Pin'}</span></span></button>
+            <button type="button" class="chat-pop-item" data-act="move"><span class="chat-pop-l">${icoFld}<span>Move to Project</span></span><span style="opacity:0.5;">›</span></button>
+            <div class="chat-pop-sep"></div>
+            <button type="button" class="chat-pop-item" data-act="archive"><span class="chat-pop-l">${icoArc}<span>${p.archived ? 'Unarchive' : 'Archive'}</span></span></button>
+            <button type="button" class="chat-pop-item danger" data-act="delete"><span class="chat-pop-l">${icoDel}<span>Delete</span></span></button>
+          `;
+          rowMenuEl.querySelector('[data-act="rename"]').onclick = () => {
+            closeRowMenu();
+            if (p.id === activeHomeChatId && titleEl) {
+              titleEl.focus(); titleEl.select();
+            } else {
+              const nn = prompt('Rename chat:', p.name || '');
+              if (nn && nn.trim()) {
+                const list = loadProjectsList();
+                const t = list.find((x) => x.id === p.id);
+                if (t) { t.name = nn.trim(); t.updatedAt = Date.now(); saveProjectsList(list); renderHomeChatList(); if (p.id === activeHomeChatId) renderActiveHomeChat(); }
+              }
+            }
+          };
+          rowMenuEl.querySelector('[data-act="pin"]').onclick = () => {
+            closeRowMenu();
+            const list = loadProjectsList();
+            const t = list.find((x) => x.id === p.id);
+            if (t) { t.pinned = !t.pinned; if (t.pinned) t.archived = false; saveProjectsList(list); renderHomeChatList(); }
+          };
+          rowMenuEl.querySelector('[data-act="move"]').onclick = (ev) => {
+            ev.stopPropagation();
+            const optsHtml = seriesList.map((s) => `<button type="button" class="chat-pop-item" data-sid="${s.id}"><span class="chat-pop-l">${icoFld}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${s.name.replace(/</g, '&lt;')}</span></span>${p.seriesId === s.id ? '<span style="color:var(--teal);">✓</span>' : ''}</button>`).join('');
+            rowMenuEl.innerHTML = `
+              <button type="button" class="chat-pop-item" data-back="1" style="font-size:11.5px;color:var(--text-sec);"><span>‹ Back</span></button>
+              <div class="chat-pop-sep"></div>
+              ${optsHtml}
+              ${p.seriesId ? `<button type="button" class="chat-pop-item" data-sid=""><span>Remove from Project</span></button>` : ''}
+              <div class="chat-pop-sep"></div>
+              <button type="button" class="chat-pop-item" data-new-series="1" style="color:var(--teal);"><span>+ New Project Folder</span></button>
+            `;
+            rowMenuEl.querySelector('[data-back]').onclick = (e2) => { e2.stopPropagation(); renderMainMenu(); };
+            rowMenuEl.querySelectorAll('[data-sid]').forEach((b) => {
+              b.onclick = () => {
+                const sid = b.getAttribute('data-sid') || '';
+                const list = loadProjectsList();
+                const t = list.find((x) => x.id === p.id);
+                if (t) { t.seriesId = sid; saveProjectsList(list); }
+                if (sid) {
+                  const sl = loadSeriesList(); const sf = sl.find((x) => x.id === sid);
+                  if (sf) { sf.expanded = true; saveSeriesList(sl); }
+                }
+                closeRowMenu(); renderHomeChatList();
+                toast(sid ? '✓ Moved to Project folder' : 'Removed from Project folder');
+              };
+            });
+            rowMenuEl.querySelector('[data-new-series]').onclick = () => {
+              closeRowMenu();
+              const f = createSeriesFolder();
+              if (f) {
+                const list = loadProjectsList();
+                const t = list.find((x) => x.id === p.id);
+                if (t) { t.seriesId = f.id; saveProjectsList(list); renderHomeChatList(); }
+              }
+            };
+          };
+          rowMenuEl.querySelector('[data-act="archive"]').onclick = () => {
+            closeRowMenu();
+            const list = loadProjectsList();
+            const t = list.find((x) => x.id === p.id);
+            if (t) { t.archived = !t.archived; if (t.archived) t.pinned = false; saveProjectsList(list); renderHomeChatList(); toast(t.archived ? 'Archived' : 'Unarchived'); }
+          };
+          rowMenuEl.querySelector('[data-act="delete"]').onclick = () => {
+            closeRowMenu();
+            const list = loadProjectsList();
+            const t = list.find((x) => x.id === p.id);
+            if (t) { t.trashed = true; t.trashedAt = Date.now(); saveProjectsList(list); ensureActiveHomeChat(); renderHomeChatList(); renderActiveHomeChat(); toast('Moved to Trash'); }
+          };
+        };
+
+        renderMainMenu();
+        rowMenuEl.classList.remove('hidden');
+        const r = anchorBtn.getBoundingClientRect();
+        const menuW = 204, menuH = 210;
+        const left = Math.min(window.innerWidth - menuW - 10, r.right + 6);
+        const top = Math.min(window.innerHeight - menuH - 12, Math.max(8, r.top - 4));
+        rowMenuEl.style.left = `${left}px`;
+        rowMenuEl.style.top = `${top}px`;
       }
 
       function renderHomeChatList() {
         const q = (searchEl?.value || '').trim().toLowerCase();
         const all = loadProjectsList().filter((p) => !p.trashed && (!q || (p.name || '').toLowerCase().includes(q)));
+        const seriesList = loadSeriesList();
+        const seriesIds = new Set(seriesList.map((s) => s.id));
         const pinned = all.filter((p) => p.pinned && !p.archived);
-        const recent = all.filter((p) => !p.pinned && !p.archived);
+        const standaloneRecent = all.filter((p) => !p.pinned && !p.archived && (!p.seriesId || !seriesIds.has(p.seriesId)));
         const archived = all.filter((p) => p.archived);
 
         listEl.innerHTML = '';
-        const icoChat = '<svg style="width:13px;height:13px;flex-shrink:0;opacity:0.65;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
-        const icoPin = '<svg style="width:12px;height:12px;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>';
-        const icoArc = '<svg style="width:12px;height:12px;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>';
-        const icoDel = '<svg style="width:12px;height:12px;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
+        const icoArc = '<svg style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 9v6m0 0l-2.5-2.5M12 15l2.5-2.5"/></svg>';
+        const icoDots = '<svg style="width:14px;height:14px;" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>';
+        const icoFolder = '<svg style="width:14px;height:14px;flex-shrink:0;opacity:0.75;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
+
         const makeRow = (p) => {
           const row = document.createElement('div');
-          row.className = `chat-list-item${p.id === activeHomeChatId ? ' active' : ''}`;
-          row.innerHTML = `${p.pinned ? icoPin : icoChat}
+          row.className = `chat-list-item${!isDraftChat && p.id === activeHomeChatId ? ' active' : ''}`;
+          row.innerHTML = `
             <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${(p.name || 'Untitled').replace(/</g, '&lt;')}</span>
+            <span class="chat-date">${formatRelTime(p.updatedAt)}</span>
             <span class="chat-list-acts">
-              <button type="button" class="chat-act-ico act-pin" title="${p.pinned ? 'Unpin' : 'Pin'}">${icoPin}</button>
               <button type="button" class="chat-act-ico act-arc" title="${p.archived ? 'Unarchive' : 'Archive'}">${icoArc}</button>
-              <button type="button" class="chat-act-ico act-del" title="Move to Trash">${icoDel}</button>
+              <button type="button" class="chat-act-ico act-more" title="More options">${icoDots}</button>
             </span>`;
           row.onclick = (e) => {
             if (e.target.closest('.chat-act-ico')) return;
+            isDraftChat = false;
             activeHomeChatId = p.id;
             currentProjId = p.id;
             localStorage.setItem('editquik_cur_proj_v1', p.id);
@@ -11789,42 +11969,102 @@ Valid "visual" values: "orbit_cards", "bar_chart", "voxel_dog", "cinema_hero". V
             renderActiveHomeChat();
             side.classList.remove('mob-open');
           };
-          row.querySelector('.act-pin').onclick = (e) => {
-            e.stopPropagation();
-            const list = loadProjectsList();
-            const t = list.find((x) => x.id === p.id);
-            if (t) { t.pinned = !t.pinned; if (t.pinned) t.archived = false; saveProjectsList(list); renderHomeChatList(); }
-          };
           row.querySelector('.act-arc').onclick = (e) => {
             e.stopPropagation();
             const list = loadProjectsList();
             const t = list.find((x) => x.id === p.id);
-            if (t) { t.archived = !t.archived; if (t.archived) t.pinned = false; saveProjectsList(list); renderHomeChatList(); toast(t.archived ? '已归档对话' : '已取消归档'); }
+            if (t) { t.archived = !t.archived; if (t.archived) t.pinned = false; saveProjectsList(list); renderHomeChatList(); toast(t.archived ? 'Archived' : 'Unarchived'); }
           };
-          row.querySelector('.act-del').onclick = (e) => {
+          row.querySelector('.act-more').onclick = (e) => {
             e.stopPropagation();
-            const list = loadProjectsList();
-            const t = list.find((x) => x.id === p.id);
-            if (t) { t.trashed = true; t.trashedAt = Date.now(); saveProjectsList(list); ensureActiveHomeChat(); renderHomeChatList(); renderActiveHomeChat(); toast('已移至 Trash'); }
+            openChatRowMenu(p, e.currentTarget, row);
           };
           return row;
         };
 
+        // 1. PROJECTS (Series Folders) Section
+        const projHdr = document.createElement('div');
+        projHdr.className = 'chat-sec-hdr';
+        projHdr.innerHTML = `<span class="chat-sec-lbl">Projects</span><button type="button" class="chat-sec-add" title="New Project Folder">+</button>`;
+        projHdr.querySelector('.chat-sec-add').onclick = (e) => { e.stopPropagation(); createSeriesFolder(); };
+        listEl.appendChild(projHdr);
+
+        seriesList.forEach((sf) => {
+          const children = all.filter((p) => !p.archived && p.seriesId === sf.id);
+          const fRow = document.createElement('div');
+          fRow.className = 'chat-list-item';
+          fRow.innerHTML = `
+            <span style="font-size:10px;opacity:0.55;width:10px;text-align:center;">${sf.expanded ? '▾' : '▸'}</span>
+            ${icoFolder}
+            <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;">${sf.name.replace(/</g, '&lt;')}</span>
+            <span class="chat-date">${children.length}</span>
+            <span class="chat-list-acts">
+              <button type="button" class="chat-act-ico act-fadd" title="New Episode Chat in ${sf.name.replace(/"/g, '&quot;')}">+</button>
+              <button type="button" class="chat-act-ico act-fren" title="Rename Folder">✎</button>
+              <button type="button" class="chat-act-ico act-fdel" title="Delete Folder">✕</button>
+            </span>`;
+          fRow.onclick = (e) => {
+            if (e.target.closest('.chat-act-ico')) return;
+            const sl = loadSeriesList();
+            const target = sl.find((x) => x.id === sf.id);
+            if (target) { target.expanded = !target.expanded; saveSeriesList(sl); renderHomeChatList(); }
+          };
+          fRow.querySelector('.act-fadd').onclick = (e) => { e.stopPropagation(); createNewHomeChat(sf.id); };
+          fRow.querySelector('.act-fren').onclick = (e) => {
+            e.stopPropagation();
+            const nn = prompt('Rename Project folder:', sf.name);
+            if (nn && nn.trim()) {
+              const sl = loadSeriesList(); const t = sl.find((x) => x.id === sf.id);
+              if (t) { t.name = nn.trim(); saveSeriesList(sl); renderHomeChatList(); }
+            }
+          };
+          fRow.querySelector('.act-fdel').onclick = (e) => {
+            e.stopPropagation();
+            const sl = loadSeriesList().filter((x) => x.id !== sf.id);
+            saveSeriesList(sl);
+            const pl = loadProjectsList();
+            pl.forEach((x) => { if (x.seriesId === sf.id) x.seriesId = ''; });
+            saveProjectsList(pl);
+            renderHomeChatList();
+            toast('Folder removed (chats kept in Recent)');
+          };
+          listEl.appendChild(fRow);
+
+          if (sf.expanded) {
+            const box = document.createElement('div');
+            box.className = 'series-children';
+            if (children.length) {
+              children.forEach((c) => box.appendChild(makeRow(c)));
+            } else {
+              const empty = document.createElement('div');
+              empty.style.cssText = 'font-size:11px;color:var(--text-dim);padding:4px 8px;';
+              empty.textContent = 'No episodes yet — click +';
+              box.appendChild(empty);
+            }
+            listEl.appendChild(box);
+          }
+        });
+
+        // 2. Pinned Chats
         if (pinned.length) {
-          const h = document.createElement('div'); h.className = 'chat-sec-lbl'; h.textContent = 'Pinned';
+          const h = document.createElement('div'); h.className = 'chat-sec-hdr'; h.innerHTML = '<span class="chat-sec-lbl">Pinned</span>';
           listEl.appendChild(h);
           pinned.forEach((p) => listEl.appendChild(makeRow(p)));
         }
-        if (recent.length) {
-          const h = document.createElement('div'); h.className = 'chat-sec-lbl'; h.textContent = 'Recent Chats';
+
+        // 3. Recent Chats
+        if (standaloneRecent.length) {
+          const h = document.createElement('div'); h.className = 'chat-sec-hdr'; h.innerHTML = '<span class="chat-sec-lbl">Recent</span>';
           listEl.appendChild(h);
-          recent.forEach((p) => listEl.appendChild(makeRow(p)));
+          standaloneRecent.forEach((p) => listEl.appendChild(makeRow(p)));
         }
+
+        // 4. Collapsible Archived Chats
         if (archived.length) {
           const h = document.createElement('div');
-          h.className = 'chat-sec-lbl';
+          h.className = 'chat-sec-hdr';
           h.style.cursor = 'pointer';
-          h.textContent = `${showArchived ? '▾' : '▸'} Archived (${archived.length})`;
+          h.innerHTML = `<span class="chat-sec-lbl">${showArchived ? '▾' : '▸'} Archived (${archived.length})</span>`;
           h.onclick = () => { showArchived = !showArchived; renderHomeChatList(); };
           listEl.appendChild(h);
           if (showArchived) archived.forEach((p) => listEl.appendChild(makeRow(p)));
@@ -11920,10 +12160,23 @@ Valid "visual" values: "orbit_cards", "bar_chart", "voxel_dog", "cinema_hero". V
       }
 
       function renderActiveHomeChat() {
-        const proj = ensureActiveHomeChat();
-        if (titleEl) titleEl.textContent = proj.name || 'New Video Chat';
-        if (metaEl) metaEl.textContent = `${proj.ratio || '9:16'} · ${proj.clipCount || 0} clips`;
-        const msgs = loadHomeChatMsgs(proj.id);
+        let proj = null;
+        let msgs = [];
+        if (isDraftChat) {
+          const sf = draftSeriesId ? loadSeriesList().find((s) => s.id === draftSeriesId) : null;
+          if (titleEl) { titleEl.value = 'New Chat'; titleEl.disabled = true; }
+          if (metaEl) metaEl.textContent = sf ? `in ${sf.name}` : 'Start typing to create chat';
+          msgs = [{
+            role: 'ai',
+            text: '你好！告诉我你想做什么视频或动画（主题、时长、横屏/竖屏），按 Enter 发送后我会自动生成对话标题，并先和你确认大纲与规格，再开始生成动画！',
+          }];
+        } else {
+          proj = ensureActiveHomeChat();
+          if (titleEl) { titleEl.value = proj.name || 'New Chat'; titleEl.disabled = false; }
+          const sf = proj.seriesId ? loadSeriesList().find((s) => s.id === proj.seriesId) : null;
+          if (metaEl) metaEl.textContent = `${sf ? sf.name + ' · ' : ''}${proj.ratio || '9:16'} · ${proj.clipCount || 0} clips`;
+          msgs = loadHomeChatMsgs(proj.id);
+        }
         msgsEl.innerHTML = '';
 
         msgs.forEach((m, idx) => {
@@ -12032,17 +12285,47 @@ Valid "visual" values: "orbit_cards", "bar_chart", "voxel_dog", "cinema_hero". V
       async function sendHomeChat() {
         const text = (inpEl?.value || '').trim();
         if (!text && !stagedFiles.length) return;
-        const proj = ensureActiveHomeChat();
+        let proj = null;
+        let wasDraft = false;
+        if (isDraftChat) {
+          wasDraft = true;
+          const id = 'proj_' + Date.now();
+          const projs = loadProjectsList();
+          const autoTitle = deriveChatTitle(text || (stagedFiles[0]?.name || 'New Chat'));
+          proj = {
+            id,
+            name: autoTitle,
+            ratio: localStorage.getItem('editquik_def_ratio') || '9:16',
+            duration: 0,
+            clipCount: 0,
+            updatedAt: Date.now(),
+            pinned: false,
+            archived: false,
+            seriesId: draftSeriesId || '',
+          };
+          projs.unshift(proj);
+          saveProjectsList(projs);
+          activeHomeChatId = id;
+          currentProjId = id;
+          localStorage.setItem('editquik_cur_proj_v1', id);
+          isDraftChat = false;
+          draftSeriesId = '';
+        } else {
+          proj = ensureActiveHomeChat();
+          const list = loadProjectsList();
+          const t = list.find((x) => x.id === proj.id);
+          if (t) {
+            t.updatedAt = Date.now();
+            if ((!t.name || t.name === 'New Video Chat' || t.name === 'New Chat') && text) {
+              t.name = deriveChatTitle(text);
+            }
+            saveProjectsList(list);
+          }
+        }
+
         const msgs = loadHomeChatMsgs(proj.id);
         const attNote = stagedFiles.length ? `\n[附件：${stagedFiles.map((f) => f.name).join(', ')}]` : '';
         msgs.push({ role: 'user', text: (text || '上传了素材') + attNote });
-
-        // Rename Untitled chat automatically from first user message
-        if (!proj.name || proj.name === 'New Video Chat') {
-          const list = loadProjectsList();
-          const t = list.find((x) => x.id === proj.id);
-          if (t && text) { t.name = text.slice(0, 24); t.updatedAt = Date.now(); saveProjectsList(list); }
-        }
         saveHomeChatMsgs(proj.id, msgs);
         if (inpEl) inpEl.value = '';
         stagedFiles = []; renderStagedTray();
@@ -12063,20 +12346,52 @@ Valid "visual" values: "orbit_cards", "bar_chart", "voxel_dog", "cinema_hero". V
         });
         typingEl.remove();
 
+        // If this was a brand new chat and AI proposed a crisp brief title, refine the chat title automatically
+        if (wasDraft && res.brief?.title) {
+          const list = loadProjectsList();
+          const t = list.find((x) => x.id === proj.id);
+          if (t) { t.name = String(res.brief.title).slice(0, 32); t.updatedAt = Date.now(); saveProjectsList(list); }
+        }
+
         const aiMsg = {
           role: 'ai',
           text: res.text,
           brief: res.brief || null,
-          badge: res.isReal ? `✦ ${res.providerLabel}` : '⚠️ Offline Template Mode (Click 🔑 Connect AI for Real LLM)',
+          badge: res.isReal ? `✦ ${res.providerLabel}` : 'Offline Template Mode (Configure API Key in Settings)',
         };
         msgs.push(aiMsg);
         saveHomeChatMsgs(proj.id, msgs);
+        renderHomeChatList();
         renderActiveHomeChat();
 
         // In Turbo Auto mode, immediately generate!
         if (res.brief && modeSel?.value === 'turbo') {
           await executeConfirmedBrief(proj.id, res.brief, null);
         }
+      }
+
+      // Inline Rename on Chat Header Title (#hcActiveTitle)
+      if (titleEl) {
+        const commitInlineTitle = () => {
+          if (isDraftChat) return;
+          const nn = titleEl.value.trim();
+          const proj = ensureActiveHomeChat();
+          if (!nn) { titleEl.value = proj.name || 'New Chat'; return; }
+          if (nn === proj.name) return;
+          const list = loadProjectsList();
+          const t = list.find((x) => x.id === proj.id);
+          if (t) {
+            t.name = nn;
+            t.updatedAt = Date.now();
+            saveProjectsList(list);
+            const edTitle = document.getElementById('projTitle');
+            if (edTitle && currentProjId === proj.id) edTitle.value = nn;
+            renderHomeChatList();
+            toast(`✓ Renamed to "${nn}"`);
+          }
+        };
+        titleEl.onchange = commitInlineTitle;
+        titleEl.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); titleEl.blur(); } };
       }
 
       // Wire Home Composer events
@@ -12087,8 +12402,6 @@ Valid "visual" values: "orbit_cards", "bar_chart", "voxel_dog", "cinema_hero". V
         document.addEventListener('click', (e) => { if (!e.target.closest('#hcCtxMenu') && !e.target.closest('#hcPlusBtn')) ctxMenu.classList.add('hidden'); });
         document.getElementById('hcCtxFiles').onclick = () => { ctxMenu.classList.add('hidden'); fileIn?.click(); };
         document.getElementById('hcCtxRef').onclick = () => { ctxMenu.classList.add('hidden'); refIn?.click(); };
-        document.getElementById('hcCtxActions').onclick = () => { ctxMenu.classList.add('hidden'); document.getElementById('storyStudioModal')?.classList.remove('hidden'); };
-        document.getElementById('hcCtxDrive').onclick = () => { ctxMenu.classList.add('hidden'); setHomeNav('drive'); };
       }
       if (fileIn) fileIn.onchange = (e) => { stagedFiles.push(...Array.from(e.target.files || [])); e.target.value = ''; renderStagedTray(); };
       if (refIn) refIn.onchange = (e) => { stagedFiles.push(...Array.from(e.target.files || [])); e.target.value = ''; renderStagedTray(); toast('已添加参考视频到上下文'); };

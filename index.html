@@ -61,6 +61,24 @@
     #homeChatSide.rail-collapsed #btnToggleHomeRail { display: none !important; }
     #homeChatSide.rail-collapsed .rail-collapsed-only { display: flex !important; }
     #homeChatSide:not(.rail-collapsed) .rail-spacer { display: none !important; }
+    /* ANTIGRAVITY 3-PANE SPLIT MODE: Far-Left Chats Sidebar | Middle Chat | Right Video Editor */
+    body.ed-nav-open #screenHome {
+      display: flex !important; background: transparent !important; pointer-events: none; z-index: 150;
+    }
+    body.ed-nav-open #screenHome .home-main,
+    body.ed-nav-open #homeBulkFloatBar { display: none !important; }
+    body.ed-nav-open #homeChatSide {
+      pointer-events: auto; width: 265px !important; height: 100dvh; box-shadow: 4px 0 20px rgba(0,0,0,0.4);
+    }
+    body.ed-nav-open #homeChatSide.rail-collapsed { width: 265px !important; align-items: stretch; }
+    body.ed-nav-open #homeChatSide.rail-collapsed .rail-lbl,
+    body.ed-nav-open #homeChatSide.rail-collapsed .rail-expanded-only { display: flex !important; }
+    body.ed-nav-open #homeChatSide.rail-collapsed .rail-collapsed-only { display: none !important; }
+    body.ed-nav-open .win-bar,
+    body.ed-nav-open .studio-shell {
+      margin-left: 265px; width: calc(100% - 265px); transition: margin-left 0.16s ease, width 0.16s ease;
+    }
+    .win-bar, .studio-shell { transition: margin-left 0.16s ease, width 0.16s ease; }
     .rail-btn {
       width: 100%; height: 38px; padding: 0 11px; border: none; background: transparent; color: #d4d4d8;
       border-radius: 10px; cursor: pointer; display: flex; align-items: center; gap: 11px;
@@ -1171,12 +1189,15 @@
   <!-- SCREEN 3: EDITOR WORKSPACE -->
   <header class="win-bar">
     <div class="win-left">
-      <button id="btnBackHome" class="btn-ui" title="Back to Projects Home" style="height:26px;padding:0 8px;gap:4px;">
-        <svg class="ico-svg" style="width:13px;height:13px;" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
-        <span data-i18n="home">Home</span>
+      <button id="btnEdToggleNav" class="tbtn" title="Toggle Sidebar (Ctrl+B)" style="width:28px;height:28px;border-radius:7px;">
+        <svg class="ico-svg" style="width:16px;height:16px;" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
       </button>
-      <button id="btnToggleChatSidebar" class="tbtn" title="Close sidebar" style="width:28px;height:28px;border-radius:50%;">
-        <svg class="ico-svg" style="width:16px;height:16px;" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="9" y1="4" x2="9" y2="20"/><polyline points="15 9 12 12 15 15"/></svg>
+      <button id="btnBackHome" class="btn-ui" title="Close Editor (Back to Full Chat)" style="height:26px;padding:0 8px;gap:4px;">
+        <svg class="ico-svg" style="width:13px;height:13px;" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+        <span>Chat</span>
+      </button>
+      <button id="btnToggleChatSidebar" class="tbtn active" title="Toggle Chat Panel" style="width:28px;height:28px;border-radius:7px;">
+        <svg class="ico-svg" style="width:15px;height:15px;" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
       </button>
       <div id="eqBrandBtn" class="eq-brand" title="EditQuik Studio" style="cursor:pointer;"><span id="eqLogoSlot" style="display:inline-flex;align-items:center;"></span><span>EditQuik</span></div>
       <span id="envBadgeEditor" class="hidden" style="padding:1px 6px;border-radius:4px;background:rgba(245,158,11,0.18);color:#fbbf24;font-size:9px;font-weight:700;">STAGING A</span>
@@ -11964,6 +11985,11 @@ Valid "visual" values: "orbit_cards", "bar_chart", "voxel_dog", "cinema_hero". V
             activeHomeChatId = p.id;
             currentProjId = p.id;
             localStorage.setItem('editquik_cur_proj_v1', p.id);
+            if (document.body.classList.contains('ed-nav-open')) {
+              if (typeof openProjectById === 'function') openProjectById(p.id);
+              renderHomeChatList();
+              return;
+            }
             setHomeNav('chat');
             renderHomeChatList();
             renderActiveHomeChat();
@@ -12423,8 +12449,24 @@ Valid "visual" values: "orbit_cards", "bar_chart", "voxel_dog", "cinema_hero". V
         };
       }
 
-      // Wire Gemini Collapsible Rail Sidebar & Header Buttons
+      // Wire Gemini Collapsible Rail Sidebar & Antigravity 3-Pane Split Mode (Ctrl+B)
+      const btnEdToggleNav = document.getElementById('btnEdToggleNav');
+      const toggleEditorNavSidebar = () => {
+        const isOpen = document.body.classList.toggle('ed-nav-open');
+        if (btnEdToggleNav) btnEdToggleNav.classList.toggle('active', isOpen);
+        if (isOpen) {
+          side.classList.remove('rail-collapsed');
+          renderHomeChatList();
+        }
+        requestAnimationFrame(() => { renderTimeline(); renderMonitorRulers(); renderGuides(); });
+      };
+      if (btnEdToggleNav) btnEdToggleNav.onclick = toggleEditorNavSidebar;
+
       const toggleRail = () => {
+        if (document.body.classList.contains('ed-nav-open')) {
+          toggleEditorNavSidebar();
+          return;
+        }
         const isCol = side.classList.toggle('rail-collapsed');
         const btn = document.getElementById('btnToggleHomeRail');
         if (btn) btn.title = isCol ? 'Open sidebar' : 'Close sidebar';
@@ -12433,27 +12475,34 @@ Valid "visual" values: "orbit_cards", "bar_chart", "voxel_dog", "cinema_hero". V
       if (btnToggleRail) btnToggleRail.onclick = toggleRail;
       const homeLogoBtn = document.getElementById('homeLogoBtn');
       if (homeLogoBtn) homeLogoBtn.onclick = () => {
+        if (document.body.classList.contains('ed-nav-open')) { toggleEditorNavSidebar(); return; }
         if (side.classList.contains('rail-collapsed')) toggleRail();
         else setHomeNav('chat');
       };
       const btnNewHomeChat = document.getElementById('btnNewHomeChat');
-      if (btnNewHomeChat) btnNewHomeChat.onclick = createNewHomeChat;
+      if (btnNewHomeChat) btnNewHomeChat.onclick = () => {
+        if (document.body.classList.contains('ed-nav-open')) {
+          document.body.classList.remove('ed-nav-open');
+          if (btnEdToggleNav) btnEdToggleNav.classList.remove('active');
+          showAppScreen('home');
+        }
+        createNewHomeChat('');
+      };
       const btnMobNewChat = document.getElementById('btnMobNewChat');
-      if (btnMobNewChat) btnMobNewChat.onclick = createNewHomeChat;
+      if (btnMobNewChat) btnMobNewChat.onclick = () => createNewHomeChat('');
       const railSearchBtn = document.getElementById('railSearchBtn');
       if (railSearchBtn) railSearchBtn.onclick = () => {
         if (side.classList.contains('rail-collapsed')) toggleRail();
         setHomeNav('chat');
         setTimeout(() => searchEl?.focus(), 120);
       };
-      const railStudioBtn = document.getElementById('railStudioBtn');
-      if (railStudioBtn) railStudioBtn.onclick = () => document.getElementById('storyStudioModal')?.classList.remove('hidden');
-      const btnSideSettings = document.getElementById('btnSideSettings');
-      if (btnSideSettings) btnSideSettings.onclick = () => openSettingsModal('general');
-      const btnHcApiKey = document.getElementById('btnHcApiKey');
-      if (btnHcApiKey) btnHcApiKey.onclick = () => { openSettingsModal('general'); setTimeout(() => document.getElementById('stAiKey')?.focus(), 150); };
       const btnHcOpenEditor = document.getElementById('btnHcOpenEditor');
-      if (btnHcOpenEditor) btnHcOpenEditor.onclick = () => { const p = ensureActiveHomeChat(); if (typeof openProjectById === 'function') openProjectById(p.id); };
+      if (btnHcOpenEditor) btnHcOpenEditor.onclick = () => {
+        const p = ensureActiveHomeChat();
+        document.body.classList.remove('ed-nav-open');
+        if (btnEdToggleNav) btnEdToggleNav.classList.remove('active');
+        if (typeof openProjectById === 'function') openProjectById(p.id);
+      };
       const btnMobChatDrawer = document.getElementById('btnMobChatDrawer');
       if (btnMobChatDrawer) btnMobChatDrawer.onclick = (e) => { e.stopPropagation(); side.classList.toggle('mob-open'); };
       document.addEventListener('click', (e) => {
@@ -12461,9 +12510,45 @@ Valid "visual" values: "orbit_cards", "bar_chart", "voxel_dog", "cinema_hero". V
       });
       if (searchEl) searchEl.oninput = renderHomeChatList;
 
-      // Wire all .hnav-btn[data-hnav] on the new Gemini rail
+      // Global Ctrl+B / Cmd+B shortcut (Antigravity Toggle Sidebar)
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && (e.key === 'b' || e.key === 'B') && !e.altKey) {
+          const inEditor = document.getElementById('screenHome')?.classList.contains('hidden') && document.getElementById('screenLogin')?.classList.contains('hidden');
+          if (inEditor || document.body.classList.contains('ed-nav-open')) {
+            e.preventDefault();
+            toggleEditorNavSidebar();
+          } else if (!document.getElementById('screenHome')?.classList.contains('hidden')) {
+            e.preventDefault();
+            toggleRail();
+          }
+        }
+      });
+
+      // Hook showAppScreen so returning to Home clears 3-pane ed-nav-open and syncs active chat
+      if (typeof showAppScreen === 'function') {
+        const _origShowScr = showAppScreen;
+        showAppScreen = function (scr) {
+          if (scr !== 'editor') {
+            document.body.classList.remove('ed-nav-open');
+            if (btnEdToggleNav) btnEdToggleNav.classList.remove('active');
+          }
+          _origShowScr(scr);
+          if (scr === 'home') {
+            if (currentProjId) activeHomeChatId = currentProjId;
+            renderHomeChatList();
+            renderActiveHomeChat();
+          }
+        };
+      }
+
+      // Wire all .hnav-btn[data-hnav] on the Gemini rail
       document.querySelectorAll('#homeChatSide .hnav-btn[data-hnav]').forEach((b) => {
         b.onclick = () => {
+          if (document.body.classList.contains('ed-nav-open')) {
+            document.body.classList.remove('ed-nav-open');
+            if (btnEdToggleNav) btnEdToggleNav.classList.remove('active');
+            showAppScreen('home');
+          }
           setHomeNav(b.dataset.hnav);
           side.classList.remove('mob-open');
         };

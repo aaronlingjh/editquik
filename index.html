@@ -1240,6 +1240,9 @@
           <span id="projChatTitle" style="font-size:12px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Project Chat</span>
         </div>
         <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+          <button id="btnProjChatAiCfg" class="tbtn" style="width:24px;height:24px;border-radius:6px;" title="AI Model & Format Settings">
+            <svg class="ico-svg" style="width:13px;height:13px;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
           <button id="btnProjChatClear" class="btn-ui" style="height:22px;padding:0 7px;font-size:10px;" title="Clear chat">清空</button>
           <button id="btnProjChatHide" class="tbtn" style="width:26px;height:26px;border-radius:50%;" title="Close sidebar">
             <svg class="ico-svg" style="width:15px;height:15px;" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="9" y1="4" x2="9" y2="20"/><polyline points="15 9 12 12 15 15"/></svg>
@@ -1261,7 +1264,8 @@
           <div class="ag-bar">
             <div class="ag-bar-l">
               <button type="button" class="ag-plus-btn" id="pcPlusBtn" title="Add Context">+</button>
-              <select id="pcStyleSel" class="ag-pill-sel" style="font-size:11px;max-width:138px;" title="Animation Skill">
+              <select id="pcModelSel" class="ag-pill-sel" style="font-size:10.5px;max-width:118px;" title="Chat AI Model"></select>
+              <select id="pcStyleSel" class="ag-pill-sel" style="font-size:10.5px;max-width:124px;" title="Animation Skill">
                 <option value="reelfactory">Skill · ReelFactory 2D</option>
                 <option value="voxel3d">Skill · 3D Voxel</option>
                 <option value="blender3d">Skill · 3D Cinema</option>
@@ -1974,6 +1978,19 @@
             <div style="display:flex;gap:6px;">
               <input id="stAiKey" type="password" class="cc-inp" style="flex:1;height:30px;font-size:11.5px;" placeholder="Paste your Gemini / OpenAI / Claude API Key..."/>
               <button id="btnStSaveAiKey" type="button" class="btn-export" style="height:30px;padding:0 12px;font-size:11px;">Save & Test</button>
+            </div>
+            <div style="border-top:1px solid var(--border);padding-top:8px;margin-top:2px;display:flex;flex-direction:column;gap:6px;">
+              <label style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--text-sec);">AI Output Format & Workflow Preset (让 AI 固定按你的格式回复)
+                <select id="stAiFormatPreset" class="cc-inp" style="height:30px;font-size:11.5px;">
+                  <option value="viral_short">Viral Short / Reels (15–30s · 3秒强钩子 → 快节奏分镜 → 结尾CTA)</option>
+                  <option value="story_anim">Story / Explainer Animation (30–60s · 痛点 → 故事演绎 → 总结)</option>
+                  <option value="product_ad">Product Promo / Ad (15–20s · 痛点 → 产品卖点展示 → 优惠行动)</option>
+                  <option value="custom">Custom Format (使用下方自定义规则)</option>
+                </select>
+              </label>
+              <label style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--text-sec);">Director Format Rules / System Prompt (可自由修改，每次对话自动生效)
+                <textarea id="stAiCustomRules" class="cc-inp" rows="4" style="height:auto;padding:7px 9px;font-size:11px;line-height:1.45;resize:vertical;" placeholder="例如：每次先问我 2 个核心问题（受众、语气），然后固定按【片名 / 分辨率 / 时长 / 分镜脚本】格式输出大纲卡片，等我点确认再生成动画..."></textarea>
+              </label>
             </div>
             <div style="font-size:10.5px;color:var(--text-sec);line-height:1.4;">
               平时聊天自动用 <strong>Chat Model</strong>（省额度），需要生成大纲/脚本/执行时自动切换 <strong>Execute Model</strong>。Key 仅保存在本地浏览器，可免费申请 <a href="https://aistudio.google.com/apikey" target="_blank" style="color:var(--teal);text-decoration:none;">Google AI Studio Key ↗</a>。
@@ -11530,14 +11547,26 @@ Return STRICT JSON ONLY (EditGraph v4):
       });
       applyTheme();
 
-      // AI Engine Config: Separate Chat Model (Fast/Cheap) vs Execute Model (Strong/Pro)
+      // AI Engine Config: Separate Chat Model (Fast/Cheap) vs Execute Model (Strong/Pro) + Director Format Rules
       const provEl = document.getElementById('stAiProvider');
       const chatModEl = document.getElementById('stAiChatModel');
       const execModEl = document.getElementById('stAiExecModel');
       const hcModEl = document.getElementById('hcModelSel');
+      const pcModEl = document.getElementById('pcModelSel');
+      const fmtPresetEl = document.getElementById('stAiFormatPreset');
+      const customRulesEl = document.getElementById('stAiCustomRules');
       const keyEl = document.getElementById('stAiKey');
       const saveBtn = document.getElementById('btnStSaveAiKey');
       const badgeEl = document.getElementById('stAiStatusBadge');
+      const btnProjChatAiCfg = document.getElementById('btnProjChatAiCfg');
+      if (btnProjChatAiCfg) btnProjChatAiCfg.onclick = () => openSettingsModal('general');
+
+      const FORMAT_PRESETS = {
+        viral_short: '工作流格式要求：\n1. 回复精简清晰，不要写长篇废话。\n2. 如果信息不够，先用编号问最多 2 个问题（例如：目标受众、风格语气）。\n3. 一旦主题明确，必须按以下结构输出：片名、目标时长（15-30秒）、3秒强钩子开场、4-6个快节奏分镜（每镜3-5秒+配音台词+画面动作）、结尾CTA，并附带标准 JSON brief 卡片让我确认后再生成。',
+        story_anim: '工作流格式要求：\n1. 按故事片/科普动画结构策划（30-60秒）：痛点引入 → 视觉故事/数据对比 → 核心启发 → 行动号召。\n2. 每个分镜明确写出「画面构图 + 动画节奏 + 旁白口播」。\n3. 先给大纲卡片让我确认，确认后再执行生成。',
+        product_ad: '工作流格式要求：\n1. 按高转化产品广告结构策划（15-20秒）：3秒痛点钩子 → 产品核心卖点演示 → 对比/背书 → 限时优惠/行动号召。\n2. 旁白短句有力、适合 AI 配音，先输出大纲卡片确认再生成。',
+        custom: '',
+      };
 
       const MODEL_CATALOG = {
         gemini: [
@@ -11570,6 +11599,7 @@ Return STRICT JSON ONLY (EditGraph v4):
         fill(chatModEl, curChat, false);
         fill(execModEl, curExec, false);
         fill(hcModEl, curChat, true);
+        fill(pcModEl, curChat, true);
       }
 
       function getAiConfig() {
@@ -11578,7 +11608,9 @@ Return STRICT JSON ONLY (EditGraph v4):
         const chatModel = localStorage.getItem('editquik_ai_chat_model') || legacy || DEFAULT_CHAT_MODELS[provider] || 'gemini-2.5-flash-lite';
         const execModel = localStorage.getItem('editquik_ai_exec_model') || legacy || DEFAULT_EXEC_MODELS[provider] || 'gemini-2.5-flash';
         const apiKey = (localStorage.getItem('editquik_ai_key') || localStorage.getItem('eq_ai_key') || '').trim();
-        return { provider, chatModel, execModel, model: chatModel, apiKey };
+        const formatPreset = localStorage.getItem('editquik_ai_format_preset') || 'viral_short';
+        const customRules = localStorage.getItem('editquik_ai_custom_rules') || FORMAT_PRESETS[formatPreset] || FORMAT_PRESETS.viral_short;
+        return { provider, chatModel, execModel, model: chatModel, apiKey, formatPreset, customRules };
       }
       window.getEditQuikAiConfig = getAiConfig;
 
@@ -11587,6 +11619,8 @@ Return STRICT JSON ONLY (EditGraph v4):
         if (provEl) provEl.value = cfg.provider;
         populateModelSelects(cfg.provider, cfg.chatModel, cfg.execModel);
         if (keyEl) keyEl.value = cfg.apiKey;
+        if (fmtPresetEl) fmtPresetEl.value = cfg.formatPreset;
+        if (customRulesEl) customRulesEl.value = cfg.customRules;
         const labelMap = { gemini: 'Gemini', openai: 'OpenAI', anthropic: 'Claude' };
         if (badgeEl) {
           if (cfg.apiKey) {
@@ -11608,22 +11642,35 @@ Return STRICT JSON ONLY (EditGraph v4):
           populateModelSelects(p, DEFAULT_CHAT_MODELS[p], DEFAULT_EXEC_MODELS[p]);
         };
       }
-      if (chatModEl) {
-        chatModEl.onchange = () => {
-          localStorage.setItem('editquik_ai_chat_model', chatModEl.value);
-          if (hcModEl) hcModEl.value = chatModEl.value;
-        };
-      }
+      const syncChatModelValue = (val, showToast) => {
+        localStorage.setItem('editquik_ai_chat_model', val);
+        if (chatModEl) chatModEl.value = val;
+        if (hcModEl) hcModEl.value = val;
+        if (pcModEl) pcModEl.value = val;
+        if (showToast) toast(`Chat AI: ${val}`);
+      };
+      if (chatModEl) chatModEl.onchange = () => syncChatModelValue(chatModEl.value, false);
+      if (hcModEl) hcModEl.onchange = () => syncChatModelValue(hcModEl.value, true);
+      if (pcModEl) pcModEl.onchange = () => syncChatModelValue(pcModEl.value, true);
       if (execModEl) {
         execModEl.onchange = () => {
           localStorage.setItem('editquik_ai_exec_model', execModEl.value);
         };
       }
-      if (hcModEl) {
-        hcModEl.onchange = () => {
-          localStorage.setItem('editquik_ai_chat_model', hcModEl.value);
-          if (chatModEl) chatModEl.value = hcModEl.value;
-          toast(`Chat AI: ${hcModEl.value}`);
+      if (fmtPresetEl) {
+        fmtPresetEl.onchange = () => {
+          const v = fmtPresetEl.value;
+          localStorage.setItem('editquik_ai_format_preset', v);
+          if (v !== 'custom' && FORMAT_PRESETS[v] && customRulesEl) {
+            customRulesEl.value = FORMAT_PRESETS[v];
+            localStorage.setItem('editquik_ai_custom_rules', FORMAT_PRESETS[v]);
+          }
+          toast('✓ AI Output Format updated');
+        };
+      }
+      if (customRulesEl) {
+        customRulesEl.oninput = () => {
+          localStorage.setItem('editquik_ai_custom_rules', customRulesEl.value);
         };
       }
       if (saveBtn) {
@@ -11637,6 +11684,8 @@ Return STRICT JSON ONLY (EditGraph v4):
           localStorage.setItem('editquik_ai_exec_model', em);
           localStorage.setItem('editquik_ai_model', cm);
           localStorage.setItem('editquik_ai_key', k);
+          if (fmtPresetEl) localStorage.setItem('editquik_ai_format_preset', fmtPresetEl.value);
+          if (customRulesEl) localStorage.setItem('editquik_ai_custom_rules', customRulesEl.value);
           syncAiBadges();
           if (!k) { toast('已清除 API Key（切换为离线模板模式）'); return; }
           saveBtn.disabled = true; saveBtn.textContent = 'Testing...';
@@ -11658,7 +11707,7 @@ Return STRICT JSON ONLY (EditGraph v4):
     // REAL CONVERSATIONAL AI DIRECTOR ENGINE (Chat Model vs Execute Model)
     // =========================================================================
     window.callDirectorLLM = async function callDirectorLLM(history, opts = {}) {
-      const cfg = window.getEditQuikAiConfig ? window.getEditQuikAiConfig() : { provider: 'gemini', chatModel: 'gemini-2.5-flash-lite', execModel: 'gemini-2.5-flash', apiKey: '' };
+      const cfg = window.getEditQuikAiConfig ? window.getEditQuikAiConfig() : { provider: 'gemini', chatModel: 'gemini-2.5-flash-lite', execModel: 'gemini-2.5-flash', apiKey: '', customRules: '' };
       const style = opts.style || 'reelfactory';
       const mode = opts.mode || 'brief';
       const reqRatio = opts.ratio || '9:16';
@@ -11677,9 +11726,10 @@ Return STRICT JSON ONLY (EditGraph v4):
         ? 'You are a helpful assistant.'
         : `You are EditQuik AI Video & Animation Director. Speak naturally in the same language as the user (Chinese / English / Malay).
 User's selected canvas spec: aspect ratio ${reqRatio}, resolution ${reqRes}, animation skill "${style}".
-NEVER give robotic canned replies. Act like a real creative director collaborating with the user:
-1. If the user's video idea is vague or just a greeting, chat naturally and ask 2-3 short, helpful questions (e.g., target audience, duration in seconds, tone).
-2. When the user gives a topic or asks for an outline/script/video plan, write a brief friendly summary AND include ONE valid JSON code block (\`\`\`json ... \`\`\`) with this exact schema so EditQuik renders an interactive Confirm & Generate card:
+${cfg.customRules ? `\nUSER'S STRICT FORMAT & WORKFLOW RULES (ALWAYS FOLLOW):\n${cfg.customRules}\n` : ''}
+NEVER give robotic canned replies or long walls of unformatted text. Follow a clean structured format:
+1. If the user's video idea is vague or just a greeting, ask 2 concise numbered clarifying questions (e.g., 1. Target audience? 2. Tone/duration?).
+2. When the user gives a topic or asks for an outline/script/video plan, write a clean bullet summary AND include ONE valid JSON code block (\`\`\`json ... \`\`\`) with this exact schema so EditQuik renders an interactive Confirm & Generate card:
 {
   "type": "brief",
   "title": "Short catchy video title",

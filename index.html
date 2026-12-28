@@ -59,6 +59,7 @@
     #homeChatSide.rail-collapsed .home-user { width: 42px; height: 42px; padding: 0; justify-content: center; border-radius: 50%; border-color: transparent; background: transparent; }
     #homeChatSide.rail-collapsed #homeLogoBtn { justify-content: center; padding: 4px 0 !important; }
     #homeChatSide.rail-collapsed #btnToggleHomeRail { display: none !important; }
+    #homeChatSide:not(.rail-collapsed) .rail-spacer { display: none !important; }
     .rail-btn {
       width: 100%; height: 38px; padding: 0 11px; border: none; background: transparent; color: #d4d4d8;
       border-radius: 10px; cursor: pointer; display: flex; align-items: center; gap: 11px;
@@ -587,7 +588,7 @@
     }
     .editpilot-fab:hover { border-color: var(--teal); background: #2a3238; }
 
-    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: grid; place-items: center; z-index: 100; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: grid; place-items: center; z-index: 500; }
     .modal-card { width: 560px; max-width: 92vw; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .cc-inp { width: 100%; height: 28px; background: var(--bg-input); border: 1px solid var(--border); color: var(--text); padding: 0 8px; border-radius: 5px; font-size: 12px; }
@@ -896,7 +897,7 @@
         </button>
       </div>
 
-      <!-- Gemini-Style Vertical Main Navigation Rail -->
+      <!-- Gemini-Style Minimal Main Navigation Rail -->
       <button id="btnNewHomeChat" type="button" class="rail-btn rail-primary" title="New Chat">
         <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
         <span class="rail-lbl">New Chat</span>
@@ -907,14 +908,9 @@
         <span class="rail-lbl">Search</span>
       </button>
 
-      <button id="railProjectsBtn" type="button" class="rail-btn hnav-btn" data-hnav="projects" title="All Projects Grid">
+      <button id="railProjectsBtn" type="button" class="rail-btn hnav-btn" data-hnav="projects" title="Projects">
         <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
         <span class="rail-lbl" data-i18n="projects">Projects</span>
-      </button>
-
-      <button id="railStudioBtn" type="button" class="rail-btn" title="AI Story & Animation Studio">
-        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9.5 8.5l6 3.5-6 3.5v-7z"/></svg>
-        <span class="rail-lbl">AI Studio</span>
       </button>
 
       <button id="railDriveBtn" type="button" class="rail-btn hnav-btn" data-hnav="drive" title="Google Drive">
@@ -922,32 +918,22 @@
         <span class="rail-lbl" data-i18n="google_drive">Google Drive</span>
       </button>
 
-      <button id="railHistoryBtn" type="button" class="rail-btn hnav-btn active" data-hnav="chat" title="Chat History">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
-        <span class="rail-lbl">Chats</span>
-      </button>
-
       <button id="btnSideTrash" type="button" class="rail-btn hnav-btn" data-hnav="trash" title="Trash">
         <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
         <span class="rail-lbl" data-i18n="trash">Trash</span>
       </button>
 
-      <!-- Expanded Search + Pinned / History / Archived Chats -->
+      <!-- Expanded Search + Full-Height Pinned / Recent / Archived Chats -->
       <input id="homeChatSearch" class="cc-inp rail-expanded-only" style="height:30px;font-size:11.5px;border-radius:8px;padding:0 10px;background:#12141a;margin-top:4px;flex-shrink:0;" placeholder="Search chats..."/>
       <div id="homeChatList" class="rail-expanded-only" style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px;padding-right:2px;width:100%;"></div>
 
-      <!-- Spacer when rail is collapsed -->
+      <!-- Spacer ONLY when rail is collapsed -->
       <div style="flex:1;" class="rail-spacer"></div>
 
-      <!-- Bottom: Settings Gear + Circular Account Avatar (Gemini Style) -->
-      <div style="border-top:1px solid var(--border);padding-top:8px;display:flex;flex-direction:column;gap:6px;width:100%;align-items:center;">
-        <button id="btnSideSettings" type="button" class="rail-btn" title="Settings & Theme">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          <span class="rail-lbl" data-i18n="settings">Settings</span>
-        </button>
-
+      <!-- Bottom: Profile Picture Only (Contains Theme, Connect AI, Settings, Switch Account, Sign Out) -->
+      <div style="border-top:1px solid var(--border);padding-top:8px;display:flex;flex-direction:column;gap:4px;width:100%;align-items:center;">
         <div style="position:relative;width:100%;display:flex;justify-content:center;">
-          <div class="home-user" id="homeUserCard" title="Account Menu" style="width:100%;">
+          <div class="home-user" id="homeUserCard" title="Account & Settings" style="width:100%;">
             <img id="homeAvatar" style="width:32px;height:32px;border-radius:50%;background:#1e293b;object-fit:cover;flex-shrink:0;" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%2318222a'/%3E%3Ccircle cx='20' cy='15' r='6' fill='%2300dae4'/%3E%3Cpath d='M9 34c2-6 7-9 11-9s9 3 11 9' fill='%2300dae4'/%3E%3C/svg%3E"/>
             <div class="rail-lbl" style="min-width:0;flex:1;">
               <div id="homeUserName" style="font-size:11.5px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Local Studio</div>
@@ -955,14 +941,18 @@
             </div>
             <span class="rail-lbl" style="font-size:10px;color:var(--text-dim);">▴</span>
           </div>
-          <div id="profileDropdown" class="hidden" style="position:absolute;bottom:calc(100% + 8px);left:0;min-width:210px;z-index:260;background:#181a20;border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:8px;box-shadow:0 14px 36px rgba(0,0,0,0.65);display:flex;flex-direction:column;gap:4px;">
+          <div id="profileDropdown" class="hidden" style="position:absolute;bottom:calc(100% + 8px);left:0;min-width:216px;z-index:260;background:#181a20;border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:8px;box-shadow:0 14px 36px rgba(0,0,0,0.65);display:flex;flex-direction:column;gap:3px;">
             <div style="font-size:10px;font-weight:700;color:var(--text-dim);padding:2px 6px;">THEME</div>
             <div class="theme-seg" style="margin-bottom:4px;">
-              <button type="button" class="theme-opt" data-theme-set="system" style="height:26px;font-size:10.5px;">🖥 Auto</button>
-              <button type="button" class="theme-opt" data-theme-set="light" style="height:26px;font-size:10.5px;">☀ Light</button>
-              <button type="button" class="theme-opt" data-theme-set="dark" style="height:26px;font-size:10.5px;">🌙 Dark</button>
+              <button type="button" class="theme-opt" data-theme-set="system" style="height:26px;font-size:10.5px;">System</button>
+              <button type="button" class="theme-opt" data-theme-set="light" style="height:26px;font-size:10.5px;">Light</button>
+              <button type="button" class="theme-opt" data-theme-set="dark" style="height:26px;font-size:10.5px;">Dark</button>
             </div>
             <div style="height:1px;background:var(--border);margin:2px 4px;"></div>
+            <button id="ddConnectAi" class="hnav-btn" style="height:32px;font-size:12px;justify-content:space-between;">
+              <span style="display:inline-flex;align-items:center;gap:8px;"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg><span id="ddConnectAiLabel">Connect AI</span></span>
+              <span id="ddAiDot" style="width:7px;height:7px;border-radius:50%;background:#f59e0b;"></span>
+            </button>
             <button id="ddSettings" class="hnav-btn" style="height:32px;font-size:12px;"><svg class="ico-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button>
             <button id="ddSwitchAcc" class="hnav-btn" style="height:32px;font-size:12px;"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/></svg><span>Switch account</span></button>
             <div style="height:1px;background:var(--border);margin:2px 4px;"></div>
@@ -989,11 +979,12 @@
             <img id="mobHomeAvatar" style="width:26px;height:26px;border-radius:50%;object-fit:cover;background:#1e293b;" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%2318222a'/%3E%3Ccircle cx='20' cy='15' r='6' fill='%2300dae4'/%3E%3Cpath d='M9 34c2-6 7-9 11-9s9 3 11 9' fill='%2300dae4'/%3E%3C/svg%3E"/>
             <span style="font-size:10px;color:var(--text-sec);">▾</span>
           </button>
-          <div id="mobProfileDropdown" class="hidden" style="position:absolute;top:calc(100% + 6px);right:0;width:175px;z-index:220;background:#181a20;border:1px solid rgba(255,255,255,0.14);border-radius:11px;padding:6px;box-shadow:0 16px 40px rgba(0,0,0,0.75);display:flex;flex-direction:column;gap:2px;">
-            <button id="mddSettings" class="hnav-btn" style="height:34px;font-size:12.5px;">⚙ <span data-i18n="settings">Settings</span></button>
-            <button id="mddSwitchAcc" class="hnav-btn" style="height:34px;font-size:12.5px;">⇄ <span data-i18n="switch_account">Switch account</span></button>
+          <div id="mobProfileDropdown" class="hidden" style="position:absolute;top:calc(100% + 6px);right:0;width:190px;z-index:220;background:#181a20;border:1px solid rgba(255,255,255,0.14);border-radius:11px;padding:6px;box-shadow:0 16px 40px rgba(0,0,0,0.75);display:flex;flex-direction:column;gap:2px;">
+            <button id="mddConnectAi" class="hnav-btn" style="height:34px;font-size:12.5px;"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg><span>Connect AI</span></button>
+            <button id="mddSettings" class="hnav-btn" style="height:34px;font-size:12.5px;"><svg class="ico-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span data-i18n="settings">Settings</span></button>
+            <button id="mddSwitchAcc" class="hnav-btn" style="height:34px;font-size:12.5px;"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/></svg><span data-i18n="switch_account">Switch account</span></button>
             <div style="height:1px;background:var(--border);margin:3px 4px;"></div>
-            <button id="mddSignOut" class="hnav-btn" style="height:34px;font-size:12.5px;color:#f87171;">↪ <span data-i18n="sign_out">Sign out</span></button>
+            <button id="mddSignOut" class="hnav-btn" style="height:34px;font-size:12.5px;color:#f87171;"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span data-i18n="sign_out">Sign out</span></button>
           </div>
         </div>
       </div>
@@ -1012,9 +1003,11 @@
             <span id="hcActiveTitle" style="font-size:13.5px;font-weight:700;color:#f4f4f6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">New Video Chat</span>
             <span id="hcActiveMeta" style="font-size:10.5px;color:var(--text-dim);white-space:nowrap;"></span>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-            <button id="btnHcApiKey" type="button" class="btn-ui" style="height:28px;padding:0 10px;font-size:11px;" title="Configure Gemini / OpenAI / Claude API Key for real AI dialogue">🔑 AI Key</button>
-            <button id="btnHcOpenEditor" type="button" class="btn-export" style="height:28px;padding:0 12px;font-size:11.5px;">🎬 Open Editor →</button>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <button id="btnHcOpenEditor" type="button" class="btn-ui" style="height:28px;padding:0 10px;font-size:11.5px;gap:6px;" title="Open Split Editor Workspace">
+              <svg class="ico-svg" style="width:14px;height:14px;" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+              <span>Editor</span>
+            </button>
           </div>
         </div>
 
@@ -1026,10 +1019,10 @@
             <div class="ag-att-tray" id="hcAttTray"></div>
             <div class="ag-ctx-menu hidden" id="hcCtxMenu">
               <div class="ag-ctx-hdr">Add Context</div>
-              <button type="button" class="ag-ctx-item" id="hcCtxFiles"><span>📎</span><span>Files (Media)</span></button>
-              <button type="button" class="ag-ctx-item" id="hcCtxRef"><span>🎯</span><span>Reference Video</span></button>
-              <button type="button" class="ag-ctx-item" id="hcCtxActions"><span>⚡</span><span>Actions (AI Story)</span></button>
-              <button type="button" class="ag-ctx-item" id="hcCtxDrive"><span>☁</span><span>Drive</span></button>
+              <button type="button" class="ag-ctx-item" id="hcCtxFiles"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Files</span></button>
+              <button type="button" class="ag-ctx-item" id="hcCtxRef"><svg class="ico-svg" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg><span>Reference Video</span></button>
+              <button type="button" class="ag-ctx-item" id="hcCtxActions"><svg class="ico-svg" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>Animation Skills</span></button>
+              <button type="button" class="ag-ctx-item" id="hcCtxDrive"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg><span>Drive</span></button>
             </div>
             <input id="hcFileIn" type="file" multiple accept="video/*,image/*,audio/*" hidden/>
             <input id="hcRefIn" type="file" accept="video/*,image/*" hidden/>
@@ -1037,16 +1030,16 @@
             <div class="ag-bar">
               <div class="ag-bar-l">
                 <button type="button" class="ag-plus-btn" id="hcPlusBtn" title="Add Context">+</button>
-                <select id="hcStyleSel" class="ag-pill-sel" title="Animation Style">
-                  <option value="reelfactory">✦ ReelFactory 2D</option>
-                  <option value="voxel3d">🧊 3D Voxel Story</option>
-                  <option value="blender3d">🎥 3D Cinematic</option>
+                <select id="hcStyleSel" class="ag-pill-sel" title="Animation Skill">
+                  <option value="reelfactory">Skill · ReelFactory 2D</option>
+                  <option value="voxel3d">Skill · 3D Voxel Story</option>
+                  <option value="blender3d">Skill · 3D Cinematic</option>
                 </select>
               </div>
               <div class="ag-bar-r">
                 <select id="hcModeSel" class="ag-pill-sel" title="Workflow Mode">
-                  <option value="brief">📋 Outline First</option>
-                  <option value="turbo">⚡ Turbo Auto</option>
+                  <option value="brief">Outline First</option>
+                  <option value="turbo">Turbo Auto</option>
                 </select>
                 <button type="button" class="ag-voice-btn" id="hcVoiceBtn" title="Voice Input (Speak to AI)">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="8" y1="8" x2="8" y2="16"/><line x1="12" y1="5" x2="12" y2="19"/><line x1="16" y1="9" x2="16" y2="15"/></svg>
@@ -1201,10 +1194,10 @@
           <div class="ag-att-tray" id="pcAttTray"></div>
           <div class="ag-ctx-menu hidden" id="pcCtxMenu">
             <div class="ag-ctx-hdr">Add Context</div>
-            <button type="button" class="ag-ctx-item" id="pcCtxFiles"><span>📎</span><span>Files (Media)</span></button>
-            <button type="button" class="ag-ctx-item" id="pcCtxRef"><span>🎯</span><span>Reference Video</span></button>
-            <button type="button" class="ag-ctx-item" id="pcCtxActions"><span>⚡</span><span>Actions (Auto Edit)</span></button>
-            <button type="button" class="ag-ctx-item" id="pcCtxDrive"><span>☁</span><span>Drive</span></button>
+            <button type="button" class="ag-ctx-item" id="pcCtxFiles"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Files</span></button>
+            <button type="button" class="ag-ctx-item" id="pcCtxRef"><svg class="ico-svg" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg><span>Reference Video</span></button>
+            <button type="button" class="ag-ctx-item" id="pcCtxActions"><svg class="ico-svg" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>Animation Skills</span></button>
+            <button type="button" class="ag-ctx-item" id="pcCtxDrive"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg><span>Drive</span></button>
           </div>
           <input id="projChatMediaUp" type="file" multiple accept="video/*,image/*,audio/*" hidden/>
           <input id="projChatRefUp" type="file" accept="video/*,image/*" hidden/>
@@ -1212,10 +1205,10 @@
           <div class="ag-bar">
             <div class="ag-bar-l">
               <button type="button" class="ag-plus-btn" id="pcPlusBtn" title="Add Context">+</button>
-              <select id="pcStyleSel" class="ag-pill-sel" style="font-size:11px;max-width:128px;">
-                <option value="reelfactory">✦ ReelFactory 2D</option>
-                <option value="voxel3d">🧊 3D Voxel</option>
-                <option value="blender3d">🎥 3D Cinema</option>
+              <select id="pcStyleSel" class="ag-pill-sel" style="font-size:11px;max-width:138px;" title="Animation Skill">
+                <option value="reelfactory">Skill · ReelFactory 2D</option>
+                <option value="voxel3d">Skill · 3D Voxel</option>
+                <option value="blender3d">Skill · 3D Cinema</option>
               </select>
             </div>
             <div class="ag-bar-r">
@@ -10592,11 +10585,11 @@ Return STRICT JSON ONLY (EditGraph v4):
       }
     };
 
-    document.getElementById('btnHomeBulkDelete').onclick = async () => {
+    document.getElementById('btnHomeBulkDelete').onclick = async (e) => {
+      e.stopPropagation();
       if (homeNavMode === 'drive') {
         const ids = [...gdState.selectedIds];
         if (!ids.length) return;
-        if (!confirm(`Move ${ids.length} Google Drive file(s) to Trash?`)) return;
         toast(`Deleting ${ids.length} file(s) in Google Drive...`);
         let ok = 0;
         for (const fid of ids) {
@@ -10614,13 +10607,16 @@ Return STRICT JSON ONLY (EditGraph v4):
       } else if (homeNavMode === 'trash') {
         const ids = [...trashSelectedIds];
         if (!ids.length) return;
-        if (!confirm(`Permanently delete ${ids.length} project(s)?`)) return;
         const all = loadProjectsList().filter((p) => !trashSelectedIds.has(p.id));
-        ids.forEach((id) => localStorage.removeItem(PROJ_DATA_PREFIX + id));
+        ids.forEach((id) => {
+          localStorage.removeItem(PROJ_DATA_PREFIX + id);
+          localStorage.removeItem('editquik_chat_' + id);
+        });
         saveProjectsList(all);
         trashSelectedIds.clear();
         renderHomeProjects();
-        toast(`Permanently deleted ${ids.length} project(s)`);
+        updateHomeBulkFloatBar();
+        toast(`✓ Permanently deleted ${ids.length} project(s)`);
       } else {
         const ids = [...(window.homeProjSelectedIds || [])];
         if (!ids.length) return;
@@ -10630,17 +10626,18 @@ Return STRICT JSON ONLY (EditGraph v4):
         saveProjectsList(all);
         window.homeProjSelectedIds.clear();
         renderHomeProjects();
-        toast(`Moved ${ids.length} project(s) to Trash`);
+        updateHomeBulkFloatBar();
+        toast(`✓ Moved ${ids.length} project(s) to Trash`);
       }
     };
 
-    // Marquee drag-select on Homepage Main area (works for both Projects & Google Drive)
+    // Marquee drag-select on Homepage Main area (Projects / Trash / Google Drive only)
     (function setupHomeMarquee() {
       const homeMain = document.querySelector('#screenHome .home-main');
       const box = document.getElementById('homeMarqueeBox');
       if (!homeMain || !box) return;
       homeMain.addEventListener('mousedown', (e) => {
-        if (e.button !== 0) return;
+        if (e.button !== 0 || homeNavMode === 'chat') return;
         if (e.target.closest('button,input,select,a,.proj-act-btn,#homeBulkFloatBar,.home-top-bar,.home-hero')) return;
         const startX = e.clientX, startY = e.clientY;
         let dragging = false;
@@ -11509,12 +11506,21 @@ Return STRICT JSON ONLY (EditGraph v4):
             badgeEl.style.color = '#fbbf24';
           }
         }
-        if (hcKeyBtn) {
-          hcKeyBtn.textContent = cfg.apiKey ? `✦ ${labelMap[cfg.provider] || 'AI'} Live` : '🔑 Connect AI';
-          hcKeyBtn.style.borderColor = cfg.apiKey ? 'rgba(52,211,153,0.45)' : 'rgba(245,158,11,0.45)';
-          hcKeyBtn.style.color = cfg.apiKey ? '#34d399' : '#fbbf24';
-        }
+        const ddAiLbl = document.getElementById('ddConnectAiLabel');
+        const ddAiDot = document.getElementById('ddAiDot');
+        if (ddAiLbl) ddAiLbl.textContent = cfg.apiKey ? `${labelMap[cfg.provider] || 'AI'} Connected` : 'Connect AI';
+        if (ddAiDot) ddAiDot.style.background = cfg.apiKey ? '#22c55e' : '#f59e0b';
       }
+      const openAiSettings = () => {
+        document.getElementById('profileDropdown')?.classList.add('hidden');
+        document.getElementById('mobProfileDropdown')?.classList.add('hidden');
+        openSettingsModal('general');
+        setTimeout(() => document.getElementById('stAiKey')?.focus(), 140);
+      };
+      const ddConnectAi = document.getElementById('ddConnectAi');
+      const mddConnectAi = document.getElementById('mddConnectAi');
+      if (ddConnectAi) ddConnectAi.onclick = openAiSettings;
+      if (mddConnectAi) mddConnectAi.onclick = openAiSettings;
       window.syncAiBadges = syncAiBadges;
       if (provEl) {
         provEl.onchange = () => {
@@ -11759,15 +11765,19 @@ Valid "visual" values: "orbit_cards", "bar_chart", "voxel_dog", "cinema_hero". V
         const archived = all.filter((p) => p.archived);
 
         listEl.innerHTML = '';
+        const icoChat = '<svg style="width:13px;height:13px;flex-shrink:0;opacity:0.65;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+        const icoPin = '<svg style="width:12px;height:12px;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>';
+        const icoArc = '<svg style="width:12px;height:12px;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>';
+        const icoDel = '<svg style="width:12px;height:12px;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
         const makeRow = (p) => {
           const row = document.createElement('div');
           row.className = `chat-list-item${p.id === activeHomeChatId ? ' active' : ''}`;
-          row.innerHTML = `<span style="font-size:12px;opacity:0.75;">${p.pinned ? '📌' : '💬'}</span>
+          row.innerHTML = `${p.pinned ? icoPin : icoChat}
             <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${(p.name || 'Untitled').replace(/</g, '&lt;')}</span>
             <span class="chat-list-acts">
-              <button type="button" class="chat-act-ico act-pin" title="${p.pinned ? 'Unpin' : 'Pin'}">📌</button>
-              <button type="button" class="chat-act-ico act-arc" title="${p.archived ? 'Unarchive' : 'Archive'}">📦</button>
-              <button type="button" class="chat-act-ico act-del" title="Move to Trash">🗑</button>
+              <button type="button" class="chat-act-ico act-pin" title="${p.pinned ? 'Unpin' : 'Pin'}">${icoPin}</button>
+              <button type="button" class="chat-act-ico act-arc" title="${p.archived ? 'Unarchive' : 'Archive'}">${icoArc}</button>
+              <button type="button" class="chat-act-ico act-del" title="Move to Trash">${icoDel}</button>
             </span>`;
           row.onclick = (e) => {
             if (e.target.closest('.chat-act-ico')) return;

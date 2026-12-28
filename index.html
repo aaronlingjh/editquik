@@ -872,6 +872,9 @@
       <button id="btnGoogleAuth" class="hidden" aria-hidden="true"><span id="gAuthLbl">Account</span></button>
       <button id="btnShortcuts" class="hidden" aria-hidden="true"></button>
       <button id="btnAiUhdMob" class="btn-ui" style="height:28px;padding:0 10px;border-radius:8px;font-size:11.5px;font-weight:600;background:#1f2128;color:#fff;gap:4px;"><span>AI UHD</span><span style="font-size:9px;opacity:0.7;">▾</span></button>
+      <button id="btnAiStory" class="btn-ui" title="AI Story & Animation Studio (Topic → Script → Storyboard → Voice → Animation → Timeline)" style="gap:5px;padding:0 10px;border-color:rgba(0,218,228,0.55);color:var(--teal);background:rgba(0,218,228,0.1);font-weight:700;">
+        <span>✨ AI Story</span>
+      </button>
       <button id="btnOpenSettings" class="btn-ui" title="Settings" style="gap:5px;padding:0 9px;">
         <svg class="ico-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         <span data-i18n="settings">Settings</span>
@@ -1050,6 +1053,92 @@
   <div id="dragGhost" class="drag-ghost hidden"></div>
 
   <!-- Modals -->
+  <div id="storyStudioModal" class="modal hidden" style="z-index:260;">
+    <div class="modal-card" style="width:820px;max-width:96vw;max-height:90vh;padding:0;overflow:hidden;border-radius:12px;display:flex;flex-direction:column;">
+      <div class="modal-head" style="padding:13px 18px;border-bottom:1px solid var(--border);margin:0;flex-shrink:0;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:15px;">✨</span>
+          <div>
+            <h3 style="font-size:13.5px;font-weight:700;margin:0;color:#fff;">AI Story & Animation Studio</h3>
+            <div style="font-size:10px;color:var(--text-dim);">Topic → Script & Storyboard → Edge TTS Voice + Live Animation + RealSFX → Timeline (Editable)</div>
+          </div>
+        </div>
+        <button id="btnCloseStory" class="tbtn" title="Close">✕</button>
+      </div>
+      <div style="padding:16px 18px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:12px;">
+        <!-- Step 1: Topic & Style -->
+        <div id="storyStep1" style="display:flex;flex-direction:column;gap:10px;">
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--text-sec);display:block;margin-bottom:4px;">1. Video Topic / Story Idea (输入你的主题或故事想法)</label>
+            <textarea id="stTopic" rows="2" class="cc-inp" style="width:100%;padding:8px 10px;font-size:12px;" placeholder="e.g. 为什么 AI 剪辑能帮你省下 90% 时间 / My poodle accidentally brought home a talking fish..."></textarea>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--text-sec);display:block;margin-bottom:5px;">2. Animation Style (选择动画风格)</label>
+            <div id="stStyleGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+              <button type="button" class="btn-ui st-style-btn active" data-style="reelfactory" style="height:auto;padding:10px;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border-color:var(--teal);background:rgba(0,218,228,0.12);">
+                <span style="font-size:12px;font-weight:700;color:var(--teal);">⚡ ReelFactory 2D</span>
+                <span style="font-size:9.5px;color:var(--text-sec);line-height:1.3;">Dark tech grid, glowing orbiting icons, kinetic titles & 2D talking avatar</span>
+              </button>
+              <button type="button" class="btn-ui st-style-btn" data-style="voxel3d" style="height:auto;padding:10px;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;">
+                <span style="font-size:12px;font-weight:700;color:#fbbf24;">🧊 3D Voxel Story</span>
+                <span style="font-size:9.5px;color:var(--text-sec);line-height:1.3;">Cute low-poly voxel room & characters + Blender .py scene export</span>
+              </button>
+              <button type="button" class="btn-ui st-style-btn" data-style="blender3d" style="height:auto;padding:10px;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;">
+                <span style="font-size:12px;font-weight:700;color:#c084fc;">🎥 3D Cinematic</span>
+                <span style="font-size:9.5px;color:var(--text-sec);line-height:1.3;">Stylized 3D room, dramatic camera motion + Blender .py export</span>
+              </button>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+            <label style="font-size:10.5px;color:var(--text-sec);display:flex;flex-direction:column;gap:4px;">
+              <span>Language</span>
+              <select id="stLang" class="s-in" style="height:30px;">
+                <option value="zh">中文 (Mandarin)</option>
+                <option value="yue">粤语 (Cantonese)</option>
+                <option value="en">English</option>
+                <option value="ms">Bahasa Melayu</option>
+              </select>
+            </label>
+            <label style="font-size:10.5px;color:var(--text-sec);display:flex;flex-direction:column;gap:4px;">
+              <span>Scenes / Length</span>
+              <select id="stScenes" class="s-in" style="height:30px;">
+                <option value="4">4 Scenes (~15s Short)</option>
+                <option value="6" selected>6 Scenes (~24s Reels)</option>
+                <option value="8">8 Scenes (~35s Story)</option>
+              </select>
+            </label>
+            <label style="font-size:10.5px;color:var(--text-sec);display:flex;flex-direction:column;gap:4px;">
+              <span>AI Voiceover (Edge TTS)</span>
+              <select id="stVoice" class="s-in" style="height:30px;"></select>
+            </label>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+            <button id="btnGenStoryboard" class="btn-export" style="height:34px;padding:0 16px;font-size:12px;">✨ 1. Generate Script & Storyboard →</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Editable Storyboard -->
+        <div id="storyStep2" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <div>
+              <strong style="font-size:12px;color:var(--teal);">📋 Editable Script & Storyboard (可逐镜微调脚本、画面和时长)</strong>
+              <div id="stSummary" style="font-size:10px;color:var(--text-dim);"></div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button id="btnStAddScene" class="btn-ui" style="height:26px;font-size:10.5px;">+ Add Scene</button>
+              <button id="btnStExportBlender" class="btn-ui" style="height:26px;font-size:10.5px;color:#fbbf24;border-color:rgba(251,191,36,0.45);" title="Download runnable Blender Python (.py) script for 3D rendering">⬇ Blender (.py)</button>
+            </div>
+          </div>
+          <div id="stSceneList" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <div id="stGenProgress" style="font-size:11px;color:var(--teal);min-height:16px;"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:6px;border-top:1px solid var(--border);">
+            <button id="btnStBack" class="btn-ui" style="height:32px;">← Back to Topic</button>
+            <button id="btnStBuildTimeline" class="btn-export" style="height:34px;padding:0 16px;font-size:12px;">🎬 2. Generate Voice + Animations → Timeline</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
   <div id="exportModal" class="modal hidden">
     <div class="modal-card" style="width:760px;max-width:95vw;padding:0;overflow:hidden;border-radius:10px;">
       <div class="modal-head" style="padding:14px 18px;border-bottom:1px solid var(--border);margin:0;">
@@ -2042,6 +2131,189 @@
       ctx.clip();
     }
 
+    const animSceneCanvas = document.createElement('canvas');
+    const animSceneCtx = animSceneCanvas.getContext('2d');
+
+    function drawAnimatedSceneFrame(g, c, localT, w, h) {
+      g.save();
+      const style = c.animStyle || 'reelfactory';
+      const vis = c.animVisual || 'orbit_cards';
+      const p = Math.min(1, localT / 0.55);
+      const ease = 1 - Math.pow(1 - p, 3);
+      const talking = Math.abs(Math.sin(localT * 11)) > 0.35;
+
+      if (style === 'reelfactory') {
+        // Dark tech grid background (Screenshot 2: ReelFactory style)
+        g.fillStyle = '#090b10';
+        g.fillRect(0, 0, w, h);
+        const step = Math.round(w / 14);
+        g.strokeStyle = 'rgba(255,255,255,0.05)';
+        g.lineWidth = 1;
+        for (let x = 0; x <= w; x += step) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+        for (let y = 0; y <= h; y += step) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+
+        const cx = w * 0.5, cy = h * 0.48;
+        const rad = Math.min(w, h) * 0.30;
+        // Ambient lime/teal radial glow
+        const rg = g.createRadialGradient(cx, cy, rad * 0.1, cx, cy, rad * 1.45);
+        rg.addColorStop(0, 'rgba(163,230,53,0.16)');
+        rg.addColorStop(0.6, 'rgba(0,218,228,0.06)');
+        rg.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = rg; g.fillRect(0, 0, w, h);
+
+        if (vis === 'bar_chart') {
+          const bars = [0.35, 0.55, 0.72, 0.94];
+          const bw = w * 0.11, gap = w * 0.05;
+          const totalW = bars.length * bw + (bars.length - 1) * gap;
+          const bx0 = cx - totalW / 2, baseY = cy + h * 0.14;
+          bars.forEach((v, i) => {
+            const bh = h * 0.26 * v * Math.min(1, Math.max(0, (localT - i * 0.12) / 0.45));
+            g.fillStyle = i === bars.length - 1 ? '#a3e635' : 'rgba(0,218,228,0.75)';
+            g.beginPath(); g.roundRect(bx0 + i * (bw + gap), baseY - bh, bw, bh, 10); g.fill();
+          });
+        } else {
+          // Orbiting glowing phone/UI cards around central hub
+          const count = 10;
+          g.strokeStyle = 'rgba(163,230,53,0.22)'; g.lineWidth = 1.5;
+          g.beginPath(); g.arc(cx, cy, rad * 0.78, 0, Math.PI * 2); g.stroke();
+          g.beginPath(); g.arc(cx, cy, rad * 1.05, 0, Math.PI * 2); g.stroke();
+          for (let i = 0; i < count; i++) {
+            const ang = (i / count) * Math.PI * 2 + localT * 0.42;
+            const px = cx + Math.cos(ang) * rad * 0.95 * ease;
+            const py = cy + Math.sin(ang) * rad * 0.85 * ease;
+            g.strokeStyle = 'rgba(163,230,53,0.22)';
+            g.beginPath(); g.moveTo(cx, cy); g.lineTo(px, py); g.stroke();
+            g.save();
+            g.translate(px, py); g.rotate(Math.sin(ang) * 0.18);
+            const cw = w * 0.095, ch = cw * 1.45;
+            g.fillStyle = '#14171f'; g.strokeStyle = '#a3e635'; g.lineWidth = 2;
+            g.beginPath(); g.roundRect(-cw/2, -ch/2, cw, ch, 8); g.fill(); g.stroke();
+            g.fillStyle = '#a3e635'; g.beginPath(); g.arc(0, -ch * 0.12, cw * 0.18, 0, Math.PI * 2); g.fill();
+            g.fillStyle = 'rgba(255,255,255,0.22)'; g.fillRect(-cw*0.3, ch*0.18, cw*0.6, 3);
+            g.restore();
+          }
+          // Center rounded hub icon
+          const hub = Math.min(w, h) * 0.24 * (0.85 + 0.15 * ease);
+          g.fillStyle = '#181a22'; g.strokeStyle = '#a3e635'; g.lineWidth = 3;
+          g.beginPath(); g.roundRect(cx - hub/2, cy - hub/2, hub, hub, 26); g.fill(); g.stroke();
+          // Starburst emblem inside hub
+          g.save(); g.translate(cx, cy); g.rotate(localT * 0.5);
+          g.strokeStyle = '#e8794c'; g.lineWidth = Math.max(4, hub * 0.07); g.lineCap = 'round';
+          for (let k = 0; k < 10; k++) {
+            const a = (k / 10) * Math.PI * 2;
+            g.beginPath(); g.moveTo(Math.cos(a) * hub * 0.08, Math.sin(a) * hub * 0.08);
+            g.lineTo(Math.cos(a) * hub * 0.34, Math.sin(a) * hub * 0.34); g.stroke();
+          }
+          g.restore();
+        }
+
+        // Top kinetic title
+        if (c.animTitle) {
+          const fs = Math.round(w * 0.068);
+          g.font = `800 ${fs}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.fillStyle = '#f4f4f6';
+          g.fillText(c.animTitle, w * 0.5, h * 0.20 + (1 - ease) * 24);
+        }
+
+        // Bottom-right 2D Talking Cartoon Avatar
+        const ax = w * 0.72, ay = h * 0.84 + Math.sin(localT * 3.5) * 4, ar = w * 0.14;
+        g.fillStyle = '#52525b';
+        g.beginPath(); g.ellipse(ax, ay + ar * 1.15, ar * 1.1, ar * 0.8, 0, Math.PI, Math.PI * 2); g.fill();
+        g.fillStyle = '#f3c6a5';
+        g.beginPath(); g.arc(ax, ay, ar, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#5c3317';
+        g.beginPath(); g.arc(ax, ay - ar * 0.22, ar * 1.04, Math.PI * 1.05, Math.PI * 1.98); g.fill();
+        // Sunglasses
+        g.fillStyle = '#18181b'; g.strokeStyle = '#d4d4d8'; g.lineWidth = 2;
+        g.beginPath(); g.roundRect(ax - ar * 0.72, ay - ar * 0.18, ar * 0.62, ar * 0.42, 10); g.fill(); g.stroke();
+        g.beginPath(); g.roundRect(ax + ar * 0.1, ay - ar * 0.18, ar * 0.62, ar * 0.42, 10); g.fill(); g.stroke();
+        g.beginPath(); g.moveTo(ax - ar * 0.1, ay); g.lineTo(ax + ar * 0.1, ay); g.stroke();
+        // Animated talking mouth
+        g.fillStyle = '#7f1d1d';
+        g.beginPath();
+        g.ellipse(ax, ay + ar * 0.44, ar * 0.22, talking ? ar * 0.16 : ar * 0.05, 0, 0, Math.PI * 2);
+        g.fill();
+      } else if (style === 'voxel3d') {
+        // 3D Voxel Kitchen & Cute Blocky Poodle + Fish (Screenshot 1 style)
+        g.fillStyle = '#e5a86b'; g.fillRect(0, 0, w, h * 0.62);
+        // Window with pastel skyline
+        g.fillStyle = '#7dd3fc'; g.fillRect(w * 0.06, h * 0.12, w * 0.56, h * 0.24);
+        g.fillStyle = '#facc15'; g.fillRect(w * 0.12, h * 0.17, w * 0.16, h * 0.19);
+        g.fillStyle = '#a78bfa'; g.fillRect(w * 0.34, h * 0.15, w * 0.20, h * 0.21);
+        g.strokeStyle = '#14532d'; g.lineWidth = 8; g.strokeRect(w * 0.06, h * 0.12, w * 0.56, h * 0.24);
+        // Wall clock
+        const clX = w * 0.80, clY = h * 0.18, clR = w * 0.10;
+        g.fillStyle = '#dc2626'; g.beginPath(); g.arc(clX, clY, clR, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#fff'; g.beginPath(); g.arc(clX, clY, clR * 0.78, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = '#111'; g.lineWidth = 4;
+        g.beginPath(); g.moveTo(clX, clY); g.lineTo(clX + Math.cos(localT * 2) * clR * 0.55, clY + Math.sin(localT * 2) * clR * 0.55); g.stroke();
+        // Cabinets
+        g.fillStyle = '#fef3c7'; g.fillRect(0, h * 0.38, w, h * 0.24);
+        g.strokeStyle = '#d6d3d1'; g.lineWidth = 3;
+        g.strokeRect(w * 0.05, h * 0.42, w * 0.42, h * 0.18);
+        g.strokeRect(w * 0.53, h * 0.42, w * 0.42, h * 0.18);
+        // Checkered floor
+        const fy0 = h * 0.62, rows = 6, cols = 6;
+        const tw = w / cols, th = (h - fy0) / rows;
+        for (let r = 0; r < rows; r++) for (let col = 0; col < cols; col++) {
+          g.fillStyle = (r + col) % 2 === 0 ? '#f5f5f4' : '#c26d47';
+          g.fillRect(col * tw, fy0 + r * th, tw + 1, th + 1);
+        }
+        // Voxel Poodle character (left-center)
+        const px = w * 0.30, py = h * 0.54 + Math.abs(Math.sin(localT * 4.5)) * -12;
+        const s = w * 0.045;
+        g.fillStyle = '#f8fafc';
+        g.fillRect(px - s*2.4, py - s*3.2, s*4.8, s*3.8); // fluffy head
+        g.fillRect(px - s*3.2, py - s*2.4, s*1.1, s*3.0); // left ear
+        g.fillRect(px + s*2.1, py - s*2.4, s*1.1, s*3.0); // right ear
+        g.fillStyle = '#fde68a'; g.fillRect(px - s*1.6, py - s*2.2, s*3.2, s*2.4); // face
+        g.fillStyle = '#18181b';
+        g.fillRect(px - s*0.9, py - s*1.4, s*0.45, s*0.55); // left eye
+        g.fillRect(px + s*0.45, py - s*1.4, s*0.45, s*0.55); // right eye
+        g.fillRect(px - s*0.25, py - s*0.7, s*0.5, s*0.35); // nose
+        g.fillStyle = talking ? '#18181b' : '#451a03';
+        g.fillRect(px - s*0.55, py - s*0.2, s*1.1, talking ? s*0.9 : s*0.3); // mouth
+        if (talking) { g.fillStyle = '#fb7185'; g.fillRect(px - s*0.35, py + s*0.35, s*0.7, s*0.3); }
+        g.fillStyle = '#dc2626'; g.fillRect(px - s*1.8, py + s*0.7, s*3.6, s*0.5); // red collar
+        g.fillStyle = '#f8fafc'; g.fillRect(px - s*1.7, py + s*1.2, s*3.4, s*3.4); // body
+        // Floating water bag + Voxel Fish (right-center)
+        const fx = w * 0.68, fy = h * 0.48 + Math.sin(localT * 3) * 10;
+        g.fillStyle = 'rgba(186,230,253,0.45)'; g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 3;
+        g.beginPath(); g.roundRect(fx - s*2.6, fy - s*2.0, s*5.2, s*4.0, 20); g.fill(); g.stroke();
+        g.fillStyle = '#93c5fd'; g.fillRect(fx - s*1.5, fy - s*0.9, s*3.0, s*1.8);
+        g.fillStyle = '#f97316'; g.fillRect(fx - s*1.7, fy - s*0.2, s*0.8, s*0.7); // lips
+        g.fillStyle = '#fff'; g.fillRect(fx - s*0.4, fy - s*0.6, s*0.8, s*0.8);
+        g.fillStyle = '#111'; g.fillRect(fx - s*0.2, fy - s*0.4, s*0.4, s*0.4);
+      } else {
+        // 3D Stylized Cinematic Room & Character (Screenshot 3 style)
+        const bgG = g.createLinearGradient(0, 0, w, h);
+        bgG.addColorStop(0, '#2c4c48'); bgG.addColorStop(1, '#1a2e2c');
+        g.fillStyle = bgG; g.fillRect(0, 0, w, h);
+        // Framed painting on wall
+        g.fillStyle = '#78350f'; g.fillRect(w * 0.56, h * 0.24, w * 0.36, h * 0.22);
+        g.fillStyle = '#f5d0a9'; g.fillRect(w * 0.59, h * 0.26, w * 0.30, h * 0.18);
+        g.fillStyle = '#c08497'; g.beginPath(); g.moveTo(w*0.59, h*0.44); g.lineTo(w*0.72, h*0.33); g.lineTo(w*0.89, h*0.44); g.fill();
+        // Warm brass light glow
+        const lg = g.createRadialGradient(w * 0.74, h * 0.22, 10, w * 0.74, h * 0.34, w * 0.45);
+        lg.addColorStop(0, 'rgba(253,224,71,0.32)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = lg; g.fillRect(0, 0, w, h);
+        // Stylized 3D Character silhouette/portrait with gentle breathing
+        const breathe = Math.sin(localT * 2.4) * 5;
+        const cx = w * 0.34, cy = h * 0.44 + breathe;
+        g.fillStyle = '#4a2c1d'; // hair
+        g.beginPath(); g.ellipse(cx - w*0.03, cy + h*0.04, w*0.22, h*0.16, -0.1, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#f1c2a5'; // face
+        g.beginPath(); g.ellipse(cx + w*0.04, cy, w*0.13, h*0.10, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#c85a47'; // terracotta shirt
+        g.beginPath(); g.ellipse(cx, cy + h*0.28, w*0.24, h*0.22, 0, Math.PI, Math.PI * 2); g.fill();
+        g.fillRect(cx - w*0.24, cy + h*0.26, w*0.48, h*0.32);
+        // Foreground plant leaf
+        g.fillStyle = '#65a30d';
+        g.beginPath(); g.ellipse(w * 0.88, h * 0.62 + Math.sin(localT * 1.8) * 6, w * 0.18, h * 0.06, -0.4, 0, Math.PI * 2); g.fill();
+      }
+      g.restore();
+    }
+
     function renderFrame() {
       const w = canvas.width, h = canvas.height, t = state.playhead;
       ctx.save(); ctx.fillStyle = '#000'; ctx.fillRect(0,0,w,h);
@@ -2050,14 +2322,21 @@
       for (const trk of videoTracks) {
         if (state.trackMeta[trk]?.h) continue;
         for (const c of state.clips.filter((x) => !x.disabled && x.track === trk && t >= x.startTime && t < x.startTime + x.duration)) {
-          const e = getEl(c); if (!e) continue;
-          const el = e.el;
-          if (e.type === 'video' && el.readyState < 2) continue;
-          if (e.type === 'image' && (!el.complete || !el.naturalWidth)) continue;
-          const nw = e.type === 'video' ? el.videoWidth : el.naturalWidth, nh = e.type === 'video' ? el.videoHeight : el.naturalHeight;
-          if (!nw || !nh) continue;
-
+          let el, nw, nh;
           const localT = t - c.startTime, remT = c.startTime + c.duration - t, td = c.transDur || 0.6;
+          if (c.type === 'anim') {
+            if (animSceneCanvas.width !== w || animSceneCanvas.height !== h) { animSceneCanvas.width = w; animSceneCanvas.height = h; }
+            drawAnimatedSceneFrame(animSceneCtx, c, localT, w, h);
+            el = animSceneCanvas; nw = w; nh = h;
+          } else {
+            const e = getEl(c); if (!e) continue;
+            el = e.el;
+            if (e.type === 'video' && el.readyState < 2) continue;
+            if (e.type === 'image' && (!el.complete || !el.naturalWidth)) continue;
+            nw = e.type === 'video' ? el.videoWidth : el.naturalWidth;
+            nh = e.type === 'video' ? el.videoHeight : el.naturalHeight;
+            if (!nw || !nh) continue;
+          }
           const kf = evalKeyframes(c, localT);
           let extraScale = c.stabilize ? 1.06 : 1, extraX = 0, extraY = 0, extraRot = 0, alpha = (kf.opacity ?? 100) / 100;
 
@@ -9776,6 +10055,289 @@ Return STRICT JSON ONLY (EditGraph v4):
     renderLeft(); updateAspect(); renderAll();
     syncHomeBrandAndUser();
     const hasSession = localStorage.getItem('editquik_entered_v1') || sessionStorage.getItem('editquik_entered_v1') || gdState.user;
+    // AI Story & Animation Studio (Topic -> Script & Storyboard -> Edge TTS Voice + Live Animation + RealSFX -> Timeline + Blender .py)
+    (function initAiStoryStudio() {
+      const modal = document.getElementById('storyStudioModal');
+      const btnOpen = document.getElementById('btnAiStory');
+      const btnClose = document.getElementById('btnCloseStory');
+      const step1 = document.getElementById('storyStep1');
+      const step2 = document.getElementById('storyStep2');
+      const voiceSel = document.getElementById('stVoice');
+      const langSel = document.getElementById('stLang');
+      const sceneListEl = document.getElementById('stSceneList');
+      const progEl = document.getElementById('stGenProgress');
+      if (!modal || !btnOpen) return;
+
+      let chosenStyle = 'reelfactory';
+      let storyboard = [];
+
+      const populateVoices = () => {
+        if (!voiceSel || !Array.isArray(EDGE_TTS_VOICES)) return;
+        voiceSel.innerHTML = EDGE_TTS_VOICES.map((v) =>
+          `<option value="${v.id}">${v.gender === 'Female' ? '👩' : '👨'} ${v.name} · ${v.langTag} (${v.label})</option>`
+        ).join('');
+      };
+      populateVoices();
+
+      langSel.onchange = () => {
+        const l = langSel.value;
+        const pref = l === 'zh' ? 'zh-CN-YunxiNeural' : l === 'yue' ? 'zh-HK-WanLungNeural' : l === 'ms' ? 'ms-MY-OsmanNeural' : 'en-US-AndrewMultilingualNeural';
+        if (voiceSel.querySelector(`option[value="${pref}"]`)) voiceSel.value = pref;
+      };
+      langSel.onchange();
+
+      document.querySelectorAll('.st-style-btn').forEach((b) => {
+        b.onclick = () => {
+          chosenStyle = b.dataset.style;
+          document.querySelectorAll('.st-style-btn').forEach((x) => {
+            const on = x.dataset.style === chosenStyle;
+            x.classList.toggle('active', on);
+            x.style.borderColor = on ? 'var(--teal)' : 'var(--border)';
+            x.style.background = on ? 'rgba(0,218,228,0.12)' : '';
+          });
+        };
+      });
+
+      btnOpen.onclick = () => {
+        modal.classList.remove('hidden');
+        step1.classList.remove('hidden');
+        step2.classList.add('hidden');
+        progEl.textContent = '';
+      };
+      btnClose.onclick = () => modal.classList.add('hidden');
+      document.getElementById('btnStBack').onclick = () => {
+        step2.classList.add('hidden');
+        step1.classList.remove('hidden');
+      };
+
+      function buildDefaultStoryboard(topic, lang, count) {
+        const t = topic || (lang === 'en' ? 'How AI Automates Video Creation' : lang === 'ms' ? 'Cara AI Mempercepat Suntingan Video' : 'AI 一键生成爆款动画短视频');
+        const templates = {
+          zh: [
+            { role: 'Hook 开场', title: t.slice(0, 12), narration: `你知道吗？关于「${t}」，90% 的人都做错了第一步！`, visual: 'orbit_cards', trans: 'none', sfx: 'ding' },
+            { role: '痛点铺垫', title: '传统做法太慢', narration: '以前从写脚本、配音到做动画，动辄花掉一整天时间。', visual: 'bar_chart', trans: 'zoom', sfx: 'whoosh' },
+            { role: '核心转折', title: '现在全自动了', narration: `其实只要把「${t}」拆成清晰分镜，AI 就能自动帮你写脚本和配音。`, visual: 'orbit_cards', trans: 'slide', sfx: 'pop' },
+            { role: '画面演示', title: '一秒生成动画', narration: '每一句旁白都会精准对齐画面动效和音效，完全不用从零手动拉。', visual: 'bar_chart', trans: 'zoom', sfx: 'whoosh' },
+            { role: '微调优势', title: '时间轴自由微改', narration: '生成后全部直接放进时间轴，想改哪一句字幕或转场，点一下就能微调。', visual: 'orbit_cards', trans: 'dissolve', sfx: 'pop' },
+            { role: '结尾行动', title: '马上试试看！', narration: '如果你也想用 AI 批量做高质量动画视频，记得点赞收藏试试看！', visual: 'orbit_cards', trans: 'zoom', sfx: 'ding' },
+            { role: '补充彩蛋', title: '支持 3D 导出', narration: '进阶玩法还可以一键导出 Blender 脚本，直接渲染 3D 电影级质感。', visual: 'bar_chart', trans: 'slide', sfx: 'whoosh' },
+            { role: '最终总结', title: '效率提升 10 倍', narration: '工具用对了，一个人就是一支完整的动画制作团队！', visual: 'orbit_cards', trans: 'dissolve', sfx: 'ding' },
+          ],
+          yue: [
+            { role: 'Hook 開場', title: t.slice(0, 12), narration: `你知唔知關於「${t}」，好多人第一步就搞錯咗！`, visual: 'orbit_cards', trans: 'none', sfx: 'ding' },
+            { role: '痛點鋪墊', title: '以前剪片好花時間', narration: '以前寫稿、配音再整動畫，隨時搞足成日都未出到片。', visual: 'bar_chart', trans: 'zoom', sfx: 'whoosh' },
+            { role: '核心轉折', title: '依家 AI 自動搞掂', narration: `而家只要輸入主題，AI 自動幫你拆好分鏡、寫好對白同配埋音。`, visual: 'orbit_cards', trans: 'slide', sfx: 'pop' },
+            { role: '畫面示範', title: '即時出動畫', narration: '每句對白自動對齊動畫同音效，唔使再逐格慢慢砌。', visual: 'bar_chart', trans: 'zoom', sfx: 'whoosh' },
+            { role: '微調優勢', title: 'Timeline 隨時微改', narration: '整好之後直接擺落時間軸，想改字改節奏隨時都可以微調。', visual: 'orbit_cards', trans: 'dissolve', sfx: 'pop' },
+            { role: '結尾行動', title: '快啲試下啦！', narration: '想試下用 AI 一鍵整動畫片？記得讚好收藏同我留言！', visual: 'orbit_cards', trans: 'zoom', sfx: 'ding' },
+          ],
+          ms: [
+            { role: 'Hook', title: t.slice(0, 16), narration: `Tahukah anda tentang "${t}"? Ramai orang terlepas langkah paling penting ini!`, visual: 'orbit_cards', trans: 'none', sfx: 'ding' },
+            { role: 'Masalah', title: 'Cara Lama Lambat', narration: 'Dulu nak tulis skrip, rakam suara dan buat animasi ambil masa berjam-jam.', visual: 'bar_chart', trans: 'zoom', sfx: 'whoosh' },
+            { role: 'Solusi AI', title: 'Automasi Penuh', narration: 'Sekarang beri sahaja topik — AI terus bina skrip, papan cerita dan suara automatik.', visual: 'orbit_cards', trans: 'slide', sfx: 'pop' },
+            { role: 'Animasi', title: 'Animasi & SFX', narration: 'Setiap babak terus masuk ke timeline lengkap dengan kapsyen dan kesan bunyi tepat.', visual: 'bar_chart', trans: 'zoom', sfx: 'whoosh' },
+            { role: 'Suntingan', title: 'Ubah Suai Bebas', narration: 'Anda masih boleh sunting setiap klip, teks atau penapis terus di dalam timeline.', visual: 'orbit_cards', trans: 'dissolve', sfx: 'pop' },
+            { role: 'CTA', title: 'Cuba Sekarang!', narration: 'Simpan video ini dan cuba bina animasi AI pertama anda hari ini!', visual: 'orbit_cards', trans: 'zoom', sfx: 'ding' },
+          ],
+          en: [
+            { role: 'Hook', title: t.slice(0, 18), narration: `Here is the wildest thing about "${t}" that 90% of creators miss.`, visual: 'orbit_cards', trans: 'none', sfx: 'ding' },
+            { role: 'Problem', title: 'Old Way Takes Hours', narration: 'Normally writing scripts, recording voiceovers, and animating scenes takes all day.', visual: 'bar_chart', trans: 'zoom', sfx: 'whoosh' },
+            { role: 'Breakthrough', title: 'AI Story Pipeline', narration: 'Now you just enter one topic and AI breaks it into a full storyboard and voiceover.', visual: 'orbit_cards', trans: 'slide', sfx: 'pop' },
+            { role: 'Animation', title: 'Auto Motion + SFX', narration: 'Every scene renders live motion graphics with frame-accurate sound effects automatically.', visual: 'bar_chart', trans: 'zoom', sfx: 'whoosh' },
+            { role: 'Fine-Tune', title: 'Editable Timeline', narration: 'Everything lands right on your timeline so you can tweak any clip, caption, or transition.', visual: 'orbit_cards', trans: 'dissolve', sfx: 'pop' },
+            { role: 'CTA', title: 'Try It Today!', narration: 'Save this workflow and turn your next idea into an animated video in minutes!', visual: 'orbit_cards', trans: 'zoom', sfx: 'ding' },
+            { role: 'Bonus', title: 'Blender 3D Ready', narration: 'Need full 3D cinema renders? Export the generated Blender Python script in one click.', visual: 'bar_chart', trans: 'slide', sfx: 'whoosh' },
+            { role: 'Outro', title: '10x Faster Output', narration: 'One creator, one topic, studio-grade animated videos every single day.', visual: 'orbit_cards', trans: 'dissolve', sfx: 'ding' },
+          ],
+        };
+        const pool = templates[lang] || templates.zh;
+        return Array.from({ length: count }, (_, i) => {
+          const base = pool[i % pool.length];
+          return {
+            id: uid(),
+            role: base.role,
+            title: base.title,
+            narration: base.narration,
+            visual: base.visual,
+            transition: base.trans,
+            sfx: base.sfx,
+            duration: 3.6,
+          };
+        });
+      }
+
+      function renderStoryboardCards() {
+        const totalDur = storyboard.reduce((s, x) => s + Number(x.duration || 3.5), 0);
+        document.getElementById('stSummary').textContent = `${storyboard.length} scenes · ~${totalDur.toFixed(1)}s · Style: ${chosenStyle} · Voice: ${voiceSel.value}`;
+        sceneListEl.innerHTML = storyboard.map((sc, i) => `
+          <div class="st-sc-card" data-idx="${i}" style="background:#111319;border:1px solid var(--border);border-radius:8px;padding:9px 10px;display:flex;flex-direction:column;gap:6px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <span style="font-size:11px;font-weight:700;color:var(--teal);">Scene ${i + 1} · ${sc.role}</span>
+              <div style="display:flex;align-items:center;gap:5px;">
+                <select class="mini-sel st-vis" style="height:22px;font-size:10px;">
+                  <option value="orbit_cards" ${sc.visual==='orbit_cards'?'selected':''}>Orbit Hub / Story</option>
+                  <option value="bar_chart" ${sc.visual==='bar_chart'?'selected':''}>Growth Chart / Data</option>
+                </select>
+                <select class="mini-sel st-tr" style="height:22px;font-size:10px;">
+                  <option value="none" ${sc.transition==='none'?'selected':''}>Cut</option>
+                  <option value="zoom" ${sc.transition==='zoom'?'selected':''}>Zoom</option>
+                  <option value="slide" ${sc.transition==='slide'?'selected':''}>Slide</option>
+                  <option value="dissolve" ${sc.transition==='dissolve'?'selected':''}>Dissolve</option>
+                </select>
+                <input type="number" step="0.5" min="1.5" max="15" class="s-in st-dur" value="${sc.duration}" style="width:48px;height:22px;font-size:10px;text-align:center;" title="Duration (sec)"/>
+                <button type="button" class="btn-ui st-del" style="height:22px;padding:0 6px;color:#f87171;" title="Remove scene">✕</button>
+              </div>
+            </div>
+            <input class="s-in st-title" value="${sc.title.replace(/"/g, '&quot;')}" placeholder="On-screen headline..." style="height:26px;font-size:11px;font-weight:600;"/>
+            <textarea class="s-in st-narr" rows="2" style="padding:6px;font-size:11px;resize:vertical;" placeholder="Voiceover & caption script...">${sc.narration}</textarea>
+          </div>
+        `).join('');
+
+        sceneListEl.querySelectorAll('.st-sc-card').forEach((card) => {
+          const i = Number(card.dataset.idx);
+          card.querySelector('.st-title').oninput = (e) => { storyboard[i].title = e.target.value; };
+          card.querySelector('.st-narr').oninput = (e) => { storyboard[i].narration = e.target.value; };
+          card.querySelector('.st-vis').onchange = (e) => { storyboard[i].visual = e.target.value; };
+          card.querySelector('.st-tr').onchange = (e) => { storyboard[i].transition = e.target.value; };
+          card.querySelector('.st-dur').onchange = (e) => { storyboard[i].duration = Math.max(1.5, Number(e.target.value) || 3.5); renderStoryboardCards(); };
+          card.querySelector('.st-del').onclick = () => { if (storyboard.length <= 1) return; storyboard.splice(i, 1); renderStoryboardCards(); };
+        });
+      }
+
+      document.getElementById('btnGenStoryboard').onclick = () => {
+        const topic = document.getElementById('stTopic').value.trim();
+        const lang = langSel.value;
+        const count = Number(document.getElementById('stScenes').value) || 6;
+        storyboard = buildDefaultStoryboard(topic, lang, count);
+        step1.classList.add('hidden');
+        step2.classList.remove('hidden');
+        renderStoryboardCards();
+      };
+
+      document.getElementById('btnStAddScene').onclick = () => {
+        storyboard.push({ id: uid(), role: `Scene ${storyboard.length + 1}`, title: 'New Scene', narration: 'Enter your narration line here...', visual: 'orbit_cards', transition: 'zoom', sfx: 'whoosh', duration: 3.5 });
+        renderStoryboardCards();
+      };
+
+      document.getElementById('btnStExportBlender').onclick = () => {
+        const pyLines = [
+          '# EditQuik Auto-Generated Blender 3D Storyboard Script',
+          '# Run with: blender --background --python editquik_story_scene.py',
+          'import bpy, math',
+          'bpy.ops.wm.read_factory_settings(use_empty=True)',
+          'scene = bpy.context.scene',
+          'scene.render.resolution_x, scene.render.resolution_y = 1080, 1920',
+          'scene.render.fps = 30',
+          'cam_data = bpy.data.cameras.new("Camera")',
+          'cam_obj = bpy.data.objects.new("Camera", cam_data)',
+          'scene.collection.objects.link(cam_obj)',
+          'scene.camera = cam_obj',
+          'light_data = bpy.data.lights.new("KeyLight", type="AREA")',
+          'light_data.energy = 600',
+          'light_obj = bpy.data.objects.new("KeyLight", light_data)',
+          'light_obj.location = (3, -4, 5)',
+          'scene.collection.objects.link(light_obj)',
+          'bpy.ops.mesh.primitive_plane_add(size=12, location=(0, 0, 0))',
+          'bpy.ops.mesh.primitive_cube_add(size=1.4, location=(0, 0, 0.7))',
+          'hero = bpy.context.active_object',
+          'hero.name = "Hero_Voxel_Character"',
+        ];
+        let frame = 1;
+        storyboard.forEach((sc, i) => {
+          const durF = Math.round((Number(sc.duration) || 3.5) * 30);
+          pyLines.push(`# Scene ${i + 1}: ${sc.title} | ${sc.narration}`);
+          pyLines.push(`cam_obj.location = (${(i * 0.6 - 1.5).toFixed(2)}, -6.0, 2.2)`);
+          pyLines.push(`cam_obj.keyframe_insert(data_path="location", frame=${frame})`);
+          pyLines.push(`hero.rotation_euler = (0, 0, ${(i * 0.45).toFixed(2)})`);
+          pyLines.push(`hero.keyframe_insert(data_path="rotation_euler", frame=${frame})`);
+          frame += durF;
+        });
+        pyLines.push(`scene.frame_end = ${frame}`);
+        pyLines.push('print("EditQuik Blender scene built! Total frames:", scene.frame_end)');
+        const blob = new Blob([pyLines.join('\n')], { type: 'text/x-python' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `editquik_${chosenStyle}_story.py`;
+        a.click();
+        toast('Exported runnable Blender Python script (.py)');
+      };
+
+      document.getElementById('btnStBuildTimeline').onclick = async () => {
+        if (!storyboard.length) return;
+        const btn = document.getElementById('btnStBuildTimeline');
+        btn.disabled = true; btn.textContent = '⏳ Building Voice + Animations...';
+        pushH();
+        const voiceId = voiceSel.value || 'zh-CN-YunxiNeural';
+        let skSounds = [];
+        try { if (typeof window.loadSfxKitCatalog === 'function') skSounds = (await window.loadSfxKitCatalog()).sounds || []; } catch (_) {}
+        const skWhoosh = skSounds.find((s) => s.id === 'whoosh-fast-hard') || skSounds.find((s) => s.category === 'whooshes');
+        const skDing = skSounds.find((s) => s.category === 'notifications' || s.category === 'pops');
+
+        let cursor = state.clips.reduce((m, c) => c.track === 'V1' ? Math.max(m, c.startTime + c.duration) : m, 0);
+        if (cursor > 0 && !confirm('Append generated animated story after existing clips? (Cancel to replace timeline)')) {
+          state.clips = [];
+          cursor = 0;
+        }
+        const startCursor = cursor;
+        for (let i = 0; i < storyboard.length; i++) {
+          const sc = storyboard[i];
+          progEl.textContent = `⏳ Scene ${i + 1}/${storyboard.length}: Generating Edge TTS voice & animation...`;
+          let audioUrl = '', dur = Math.max(1.8, Number(sc.duration) || 3.5);
+          if (sc.narration.trim() && typeof synthesizeEdgeTts === 'function') {
+            const tts = await synthesizeEdgeTts(sc.narration.trim(), voiceId, 0, 0);
+            if (tts.ok) { audioUrl = tts.url; dur = Math.max(1.8, Number((tts.duration + 0.25).toFixed(2))); }
+            else { audioUrl = makeSyntheticVoiceWav(dur); }
+          }
+          // 1. V1 Live Animated Scene clip (fully editable!)
+          addClip({
+            type: 'anim',
+            name: `🎬 S${i + 1}: ${sc.title || sc.role}`,
+            duration: dur,
+            animStyle: chosenStyle,
+            animVisual: sc.visual || 'orbit_cards',
+            animTitle: sc.title || '',
+            transition: i === 0 ? 'none' : (sc.transition || 'zoom'),
+            transDur: 0.45,
+          }, 'V1', cursor);
+
+          // 2. A1 Voiceover clip
+          if (audioUrl) {
+            const voItem = { id: uid(), name: `🎙 S${i + 1} Voice`, type: 'audio', url: audioUrl, duration: dur };
+            state.inputMedia.unshift(voItem);
+            addClip(voItem, 'A1', cursor);
+          }
+
+          // 3. T1 Synced Caption clip
+          if (sc.narration.trim()) {
+            addClip({
+              type: 'text',
+              name: `Cap S${i + 1}`,
+              text: sc.narration.trim(),
+              duration: Math.max(1.2, dur - 0.12),
+              fontSize: 36,
+              color: '#ffffff',
+              y: chosenStyle === 'reelfactory' ? 72 : 78,
+              textTemplate: '07 Stroke Shadow',
+            }, 'T1', cursor + 0.05);
+          }
+
+          // 4. A2 Frame-Accurate RealSFX
+          if (i > 0) {
+            const pick = sc.sfx === 'ding' ? (skDing || skWhoosh) : (skWhoosh || skDing);
+            if (pick) addClip({ type: 'audio', name: `🎯 ${pick.name}`, url: pick.url, duration: pick.duration, volume: 46, isRealSfx: true }, 'A2', Math.max(0, Number((cursor - pick.syncAt).toFixed(3))));
+            else { const w = makeSynthWav('whoosh'); addClip({ type: 'audio', name: '🎯 Cut Whoosh', url: w.url, duration: w.duration, volume: 44, isRealSfx: true }, 'A2', Math.max(0, cursor - 0.1)); }
+          }
+          cursor = Number((cursor + dur).toFixed(2));
+        }
+
+        state.playhead = startCursor;
+        modal.classList.add('hidden');
+        btn.disabled = false; btn.textContent = '🎬 2. Generate Voice + Animations → Timeline';
+        progEl.textContent = '';
+        renderAll();
+        toast(`✨ Generated ${storyboard.length} animated scenes + Voice + Captions + SFX on Timeline! Press Space to play & edit.`);
+      };
+    })();
     showAppScreen(hasSession ? 'home' : 'login');
   </script>
 </body>

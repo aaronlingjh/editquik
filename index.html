@@ -890,6 +890,7 @@
     <section class="left-panel" id="leftPanel">
       <div class="mob-drawer-bar"><span>Media & Tools</span><button class="btn-ui mob-close-drawer" style="height:24px;">✓ Done</button></div>
       <div class="left-top-tabs" id="leftTopTabs">
+        <button class="lt-tab" data-tab="aichat" style="color:var(--teal);"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span>AI Chat</span></button>
         <button class="lt-tab active" data-tab="media"><svg class="ico-svg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/></svg><span>Media</span></button>
         <button class="lt-tab" data-tab="audio"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Audio</span></button>
         <button class="lt-tab" data-tab="text"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg><span>Text</span></button>
@@ -4504,6 +4505,316 @@
     function renderLeft() {
       const sr = document.getElementById('subRail'), aa = document.getElementById('assetArea');
       sr.innerHTML = '';
+      sr.style.display = state.topTab === 'aichat' ? 'none' : '';
+
+      if (state.topTab === 'aichat') {
+        if (!window._aiChatHistory) {
+          window._aiChatHistory = [
+            {
+              role: 'ai',
+              text: '你好！我是 EditQuik AI 助手。你可以直接打字或按 🎙 说话告诉我：\n• 「帮我画一张科技风/美食/3D封面图」→ 生成图片并放上时间轴\n• 「帮我做一个关于 XXX 的动画视频」→ 自动排好动画 + 配音 + 字幕 + 音效\n• 「全部调成电影感 / 加 zoom 转场 / 加促销弹窗 / 自动加音效」→ 立即帮你改好，你在右边和底部时间轴随时微调！',
+            },
+          ];
+        }
+        if (!window.generateAiVisualImage) {
+          window.generateAiVisualImage = (promptText) => {
+            const c = document.createElement('canvas');
+            const isLand = state.ratio === '16:9';
+            c.width = isLand ? 1280 : 720;
+            c.height = isLand ? 720 : 1280;
+            const g = c.getContext('2d');
+            const w = c.width, h = c.height;
+            const low = String(promptText || '').toLowerCase();
+            // Choose palette & composition based on prompt keywords
+            let bg1 = '#0b1020', bg2 = '#0f2937', acc = '#00dae4', acc2 = '#a3e635', tag = 'AI STUDIO ART';
+            if (/warm|sunset|food|美食|咖啡|cafe|金|暖/.test(low)) { bg1 = '#2a1205'; bg2 = '#7c2d12'; acc = '#fb923c'; acc2 = '#fde047'; tag = 'WARM EDITORIAL'; }
+            else if (/pink|cute|美妆|可爱|粉|樱花|love/.test(low)) { bg1 = '#2b0d24'; bg2 = '#581c87'; acc = '#f472b6'; acc2 = '#fde68a'; tag = 'AESTHETIC CARD'; }
+            else if (/sale|price|促销|优惠|打折|折扣|电商|爆款/.test(low)) { bg1 = '#1f0909'; bg2 = '#7f1d1d'; acc = '#facc15'; acc2 = '#ff5e3a'; tag = 'PROMO POSTER'; }
+            else if (/3d|voxel|dog|猫|狗|游戏|像素/.test(low)) { bg1 = '#1e1b4b'; bg2 = '#0f766e'; acc = '#38bdf8'; acc2 = '#fbbf24'; tag = '3D CONCEPT'; }
+
+            const grad = g.createLinearGradient(0, 0, w, h);
+            grad.addColorStop(0, bg1); grad.addColorStop(1, bg2);
+            g.fillStyle = grad; g.fillRect(0, 0, w, h);
+            // Subtle architectural grid
+            g.strokeStyle = 'rgba(255,255,255,0.06)'; g.lineWidth = 1;
+            const st = Math.round(w / 12);
+            for (let x = 0; x <= w; x += st) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+            for (let y = 0; y <= h; y += st) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+            // Glowing orbs
+            const o1 = g.createRadialGradient(w * 0.25, h * 0.28, 10, w * 0.25, h * 0.28, w * 0.52);
+            o1.addColorStop(0, acc + '55'); o1.addColorStop(1, 'rgba(0,0,0,0)');
+            g.fillStyle = o1; g.fillRect(0, 0, w, h);
+            const o2 = g.createRadialGradient(w * 0.78, h * 0.72, 10, w * 0.78, h * 0.72, w * 0.50);
+            o2.addColorStop(0, acc2 + '44'); o2.addColorStop(1, 'rgba(0,0,0,0)');
+            g.fillStyle = o2; g.fillRect(0, 0, w, h);
+            // Glass hero card frame
+            const pad = w * 0.09, cardY = h * 0.18, cardH = h * 0.62;
+            g.fillStyle = 'rgba(10,12,18,0.52)'; g.strokeStyle = acc + 'aa'; g.lineWidth = 3;
+            g.beginPath(); g.roundRect(pad, cardY, w - pad * 2, cardH, 28); g.fill(); g.stroke();
+            // Tag pill
+            g.fillStyle = acc;
+            g.beginPath(); g.roundRect(w * 0.5 - 120, cardY + 38, 240, 38, 19); g.fill();
+            g.fillStyle = '#09090b'; g.font = '800 18px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+            g.fillText(tag, w * 0.5, cardY + 57);
+            // Geometric centerpiece artwork
+            const cx = w * 0.5, cy = cardY + cardH * 0.44, r = Math.min(w, h) * 0.14;
+            g.strokeStyle = acc2; g.lineWidth = 4;
+            g.beginPath(); g.arc(cx, cy, r * 1.25, 0, Math.PI * 2); g.stroke();
+            g.fillStyle = acc + '33'; g.beginPath(); g.arc(cx, cy, r * 0.9, 0, Math.PI * 2); g.fill();
+            g.strokeStyle = '#fff'; g.lineWidth = 5;
+            for (let k = 0; k < 8; k++) {
+              const a = (k / 8) * Math.PI * 2;
+              g.beginPath(); g.moveTo(cx + Math.cos(a) * r * 0.25, cy + Math.sin(a) * r * 0.25);
+              g.lineTo(cx + Math.cos(a) * r * 0.78, cy + Math.sin(a) * r * 0.78); g.stroke();
+            }
+            // Prompt headline wrapped cleanly
+            const cleanTitle = String(promptText || 'EditQuik Visual').replace(/^(帮我|请|麻烦)?(画|生成|做)(一张|一个|个)?/,'').trim().slice(0, 34) || 'EditQuik Visual';
+            g.fillStyle = '#ffffff'; g.font = `800 ${Math.round(w * 0.06)}px sans-serif`;
+            const line1 = cleanTitle.slice(0, 14), line2 = cleanTitle.slice(14, 30);
+            g.fillText(line1, w * 0.5, cardY + cardH * 0.76);
+            if (line2) { g.fillStyle = acc2; g.fillText(line2, w * 0.5, cardY + cardH * 0.86); }
+            return c.toDataURL('image/png');
+          };
+        }
+
+        const quickChips = [
+          '🖼️ 帮我生成一张科技风封面图',
+          '🎬 做一个关于 AI 剪辑的动画视频',
+          '✨ 加上促销价格弹窗动效',
+          '🎯 自动加卡点音效',
+          '🎨 全部调成电影感色调',
+        ];
+        aa.innerHTML = `
+          <div style="display:flex;flex-direction:column;height:100%;min-height:0;gap:7px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+              <span style="font-size:12px;font-weight:700;color:var(--teal);">💬 AI 剪辑对话助手</span>
+              <button id="aiChatClear" class="btn-ui" style="height:21px;padding:0 7px;font-size:10px;">清空对话</button>
+            </div>
+            <div id="aiChatMsgs" style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px;"></div>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;flex-shrink:0;">
+              ${quickChips.map((q) => `<button type="button" class="btn-ui aic-chip" data-q="${q}" style="height:22px;padding:0 7px;font-size:9.5px;border-radius:999px;">${q}</button>`).join('')}
+            </div>
+            <div style="display:flex;gap:5px;align-items:flex-end;flex-shrink:0;background:var(--bg-elev);border:1px solid var(--border);border-radius:10px;padding:6px;">
+              <button id="aiChatMic" type="button" class="btn-ui" style="height:32px;width:32px;padding:0;flex-shrink:0;border-radius:8px;${window._aiChatListening?'background:#ef4444;color:#fff;border-color:#ef4444;':''}" title="按住/点击说话跟 AI 对话">🎙</button>
+              <textarea id="aiChatIn" rows="2" style="flex:1;background:transparent;border:none;color:#fff;font-size:11.5px;resize:none;outline:none;line-height:1.35;" placeholder="跟 AI 说你想生成什么图、动画，或怎么剪辑排版... (Enter 发送)"></textarea>
+              <button id="aiChatSend" type="button" class="btn-export" style="height:32px;padding:0 11px;flex-shrink:0;border-radius:8px;">发送</button>
+            </div>
+          </div>
+        `;
+
+        const msgsEl = aa.querySelector('#aiChatMsgs');
+        const renderChatHistory = () => {
+          msgsEl.innerHTML = '';
+          window._aiChatHistory.forEach((m) => {
+            const wrap = document.createElement('div');
+            wrap.style.cssText = `display:flex;flex-direction:column;align-items:${m.role === 'user' ? 'flex-end' : 'flex-start'};gap:4px;`;
+            const bub = document.createElement('div');
+            bub.style.cssText = m.role === 'user'
+              ? 'max-width:88%;background:rgba(0,218,228,0.16);border:1px solid rgba(0,218,228,0.45);color:#fff;padding:7px 10px;border-radius:10px 10px 2px 10px;font-size:11px;line-height:1.45;white-space:pre-wrap;'
+              : 'max-width:94%;background:#151821;border:1px solid var(--border);color:#e4e4e7;padding:8px 10px;border-radius:10px 10px 10px 2px;font-size:11px;line-height:1.45;white-space:pre-wrap;';
+            bub.textContent = m.text;
+            if (m.imgUrl) {
+              const imgBox = document.createElement('div');
+              imgBox.style.cssText = 'margin-top:6px;display:flex;flex-direction:column;gap:5px;';
+              imgBox.innerHTML = `<img src="${m.imgUrl}" style="width:100%;max-height:165px;object-fit:contain;border-radius:7px;background:#090b10;border:1px solid var(--border);"/><div style="display:flex;gap:5px;"><button class="btn-export aic-add-v1" style="flex:1;height:24px;font-size:10px;">+ 放进 V1</button><button class="btn-ui aic-add-v2" style="flex:1;height:24px;font-size:10px;">+ 叠加到 V2</button></div>`;
+              imgBox.querySelector('.aic-add-v1').onclick = () => {
+                const it = { id: uid(), name: m.imgName || 'AI_Art.png', type: 'image', url: m.imgUrl, duration: 4 };
+                state.inputMedia.unshift(it); addClip(it, 'V1', state.playhead); renderAll(); toast('已添加到 V1，可在时间轴微调');
+              };
+              imgBox.querySelector('.aic-add-v2').onclick = () => {
+                const it = { id: uid(), name: m.imgName || 'AI_Overlay.png', type: 'image', url: m.imgUrl, duration: 3.5, scale: 65 };
+                state.inputMedia.unshift(it); addClip(it, 'V2', state.playhead); renderAll(); toast('已叠加到 V2，可在画面上直接拖放大小');
+              };
+              bub.appendChild(imgBox);
+            }
+            if (m.badge) {
+              const bd = document.createElement('div');
+              bd.style.cssText = 'margin-top:5px;font-size:9.5px;color:#34d399;background:rgba(52,211,153,0.12);padding:3px 7px;border-radius:5px;display:inline-block;';
+              bd.textContent = m.badge;
+              bub.appendChild(bd);
+            }
+            wrap.appendChild(bub);
+            msgsEl.appendChild(wrap);
+          });
+          msgsEl.scrollTop = msgsEl.scrollHeight;
+        };
+        renderChatHistory();
+
+        const runChatCmd = async (raw) => {
+          const text = String(raw || '').trim();
+          if (!text) return;
+          window._aiChatHistory.push({ role: 'user', text });
+          renderChatHistory();
+          const low = text.toLowerCase();
+
+          // 1. Image generation
+          if (/画|生成.*图|配图|封面|海报|插画|image|picture|poster|thumbnail|draw/.test(low)) {
+            const url = window.generateAiVisualImage(text);
+            const name = `AI_${text.replace(/[^\u4e00-\u9fa5a-zA-Z0-9]/g, '').slice(0, 10) || 'Art'}.png`;
+            const it = { id: uid(), name, type: 'image', url, duration: 4 };
+            state.inputMedia.unshift(it);
+            pushH();
+            addClip(it, 'V1', state.playhead);
+            renderAll();
+            window._aiChatHistory.push({
+              role: 'ai',
+              text: `已根据「${text}」生成配图并放到时间轴 V1（${state.playhead.toFixed(1)}s），你现在可以在右侧画面直接拖动/缩放微调，或点下方再次叠加到 V2：`,
+              imgUrl: url,
+              imgName: name,
+              badge: '✓ 已排版到 V1',
+            });
+            renderChatHistory();
+            return;
+          }
+
+          // 2. Full animated video / story generation
+          if (/动画|故事|做.*视频|分镜|story|animation|reels|tiktok/.test(low)) {
+            const style = /voxel|像素|狗|猫|方块/.test(low) ? 'voxel3d' : /3d|blender|电影人物/.test(low) ? 'blender3d' : 'reelfactory';
+            const cleanTopic = text.replace(/^(帮我|请)?(做|生成)(一个|一段|一条)?(关于)?/, '').replace(/(的)?(动画|视频|故事).*$/, '').trim() || text;
+            const scenes = [
+              { title: cleanTopic.slice(0, 12), narration: `你知道吗？关于「${cleanTopic}」，最关键的一步其实很简单！`, visual: 'orbit_cards', trans: 'none' },
+              { title: '效率翻倍对比', narration: '用 AI 自动排好画面、配音和字幕，几秒就能出完整时间轴。', visual: 'bar_chart', trans: 'zoom' },
+              { title: '自由微调排版', narration: '现在全部片段已经排在下方时间轴里，随时可以点击微调！', visual: 'orbit_cards', trans: 'slide' },
+            ];
+            pushH();
+            let cur = state.clips.reduce((m, c) => c.track === 'V1' ? Math.max(m, c.startTime + c.duration) : m, 0);
+            const startAt = cur;
+            for (let i = 0; i < scenes.length; i++) {
+              const sc = scenes[i];
+              const dur = 3.4;
+              addClip({ type: 'anim', name: `🎬 S${i + 1}: ${sc.title}`, duration: dur, animStyle: style, animVisual: sc.visual, animTitle: sc.title, transition: sc.trans, transDur: 0.45 }, 'V1', cur);
+              addClip({ type: 'text', name: `Cap S${i + 1}`, text: sc.narration, duration: dur - 0.1, fontSize: 36, color: '#fff', y: 74, textTemplate: '07 Stroke Shadow' }, 'T1', cur + 0.05);
+              if (typeof synthesizeEdgeTts === 'function') {
+                const tts = await synthesizeEdgeTts(sc.narration, ttsUiState?.voice || 'zh-CN-YunxiNeural', 0, 0);
+                const aUrl = tts.ok ? tts.url : makeSyntheticVoiceWav(dur);
+                addClip({ type: 'audio', name: `🎙 S${i + 1} Voice`, url: aUrl, duration: dur }, 'A1', cur);
+              }
+              cur += dur;
+            }
+            state.playhead = startAt;
+            renderAll();
+            window._aiChatHistory.push({
+              role: 'ai',
+              text: `已生成「${cleanTopic}」3 镜动画（风格：${style}）并自动排版到时间轴：\n• V1：3 段实时动画分镜\n• T1：同步字幕\n• A1：AI 旁白配音\n按空格即可播放，也可以直接点击每个片段在时间轴/右侧面板微调！`,
+              badge: '✓ 已排版到 V1 + T1 + A1',
+            });
+            renderChatHistory();
+            return;
+          }
+
+          // 3. Color Filter / Cinematic Grade
+          if (/电影|滤镜|调色|黑白|复古|暖色|冷色|vivid|cinematic|noir|kodak|filter/.test(low)) {
+            let fid = 'teal_orange', fname = 'Teal & Orange (电影感)';
+            if (/黑白|noir|bw/.test(low)) { fid = 'noir'; fname = 'Film Noir (电影黑白)'; }
+            else if (/复古|胶片|kodak|vintage/.test(low)) { fid = 'kodak'; fname = 'Kodak Portra (胶片复古)'; }
+            else if (/暖|sunset|warm/.test(low)) { fid = 'golden_hour'; fname = 'Golden Hour (暖阳)'; }
+            else if (/冷|cool|蓝/.test(low)) { fid = 'midnight'; fname = 'Midnight Blue (冷蓝)'; }
+            else if (/鲜艳|vivid/.test(low)) { fid = 'vivid'; fname = 'Vivid Pop (鲜艳)'; }
+            pushH();
+            const sels = getSelectedClips().filter((x) => x.type !== 'audio' && x.type !== 'text');
+            const targets = sels.length ? sels : state.clips.filter((x) => x.track === 'V1');
+            targets.forEach((c) => { c.filterPreset = fid; c.filterStrength = 100; });
+            renderFrame();
+            window._aiChatHistory.push({
+              role: 'ai',
+              text: targets.length ? `已为 ${targets.length} 个视频片段套用「${fname}」滤镜，你可以直接看右侧播放器效果，或在 Filters 面板微调强度。` : '当前时间轴还没有画面片段，先让我帮你生成一张图或动画视频吧！',
+              badge: targets.length ? `✓ 已应用滤镜: ${fname}` : '',
+            });
+            renderChatHistory();
+            return;
+          }
+
+          // 4. HyperFrames / Motion Title / Promo Pop
+          if (/促销|价格|折扣|弹窗|标题|字幕|title|caption|price|sale|hyperframe/.test(low)) {
+            pushH();
+            const isPrice = /价格|促销|折扣|price|sale/.test(low);
+            const hfId = isPrice ? 'price_drop' : 'kinetic_hook';
+            const txt = isPrice ? '$99 → $29 限时特惠' : (text.replace(/^(帮我|请)?(加上?|放一个)?/, '').slice(0, 18) || 'WAIT FOR IT ⚡');
+            addClip({ type: 'text', name: `HF: ${txt}`, text: txt, fontSize: 44, color: isPrice ? '#ff5e3a' : '#00dae4', y: 42, duration: 3, hfTemplate: hfId }, 'T1', state.playhead);
+            renderAll();
+            window._aiChatHistory.push({
+              role: 'ai',
+              text: `已在当前播放点（${state.playhead.toFixed(1)}s）的 T1 加入动效标题「${txt}」，你可以直接在右侧画面拖动位置或在 Inspector 改字改颜色。`,
+              badge: '✓ 已加入 T1 动效标题',
+            });
+            renderChatHistory();
+            return;
+          }
+
+          // 5. RealSFX Auto-Place
+          if (/音效|卡点|sfx|whoosh|pop|sound/.test(low)) {
+            const vCuts = state.clips.filter((c) => c.track === 'V1' && !c.disabled).sort((a, b) => a.startTime - b.startTime);
+            let placed = 0;
+            pushH();
+            let skSounds = [];
+            try { if (typeof window.loadSfxKitCatalog === 'function') skSounds = (await window.loadSfxKitCatalog()).sounds || []; } catch (_) {}
+            const skW = skSounds.find((s) => s.category === 'whooshes');
+            vCuts.slice(1).forEach((c) => {
+              if (skW) addClip({ type: 'audio', name: `🎯 ${skW.name}`, url: skW.url, duration: skW.duration, volume: 65, isRealSfx: true }, 'A2', Math.max(0, Number((c.startTime - skW.syncAt).toFixed(3))));
+              else { const w = makeSynthWav('whoosh'); addClip({ type: 'audio', name: '🎯 Cut Whoosh', url: w.url, duration: w.duration, volume: 65, isRealSfx: true }, 'A2', Math.max(0, c.startTime - 0.1)); }
+              placed++;
+            });
+            renderAll();
+            window._aiChatHistory.push({
+              role: 'ai',
+              text: placed ? `已在 V1 的 ${placed} 个切点自动对齐放置了 SFX Kit 音效到 A2！` : '需要 V1 上有至少 2 个镜头切点才能自动卡点，你可以先让我生成一段动画视频试试。',
+              badge: placed ? `✓ RealSFX 已放置 ${placed} 个音效` : '',
+            });
+            renderChatHistory();
+            return;
+          }
+
+          // 6. Transitions
+          if (/转场|zoom|slide|dissolve|缩放|滑动/.test(low)) {
+            const tr = /slide|滑/.test(low) ? 'slide' : /dissolve|淡入/.test(low) ? 'dissolve' : 'zoom';
+            pushH();
+            const v1 = state.clips.filter((c) => c.track === 'V1');
+            v1.forEach((c, idx) => { if (idx > 0) { c.transition = tr; c.transDur = 0.5; } });
+            renderFrame();
+            window._aiChatHistory.push({ role: 'ai', text: `已为 V1 的镜头切换套用 ${tr.toUpperCase()} 转场。`, badge: `✓ 转场: ${tr}` });
+            renderChatHistory();
+            return;
+          }
+
+          // Default helpful reply + offer quick image/story generation
+          window._aiChatHistory.push({
+            role: 'ai',
+            text: `收到「${text}」！你可以这样直接指挥我操作：\n• 「帮我画一张 ${text.slice(0, 10)} 封面图」\n• 「做一个关于 ${text.slice(0, 10)} 的动画视频」\n• 「全部调成电影感色调」或「自动加卡点音效」`,
+          });
+          renderChatHistory();
+        };
+
+        const inp = aa.querySelector('#aiChatIn');
+        aa.querySelector('#aiChatSend').onclick = () => { const v = inp.value; inp.value = ''; runChatCmd(v); };
+        inp.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); const v = inp.value; inp.value = ''; runChatCmd(v); } };
+        aa.querySelector('#aiChatClear').onclick = () => { window._aiChatHistory = window._aiChatHistory.slice(0, 1); renderChatHistory(); };
+        aa.querySelectorAll('.aic-chip').forEach((b) => { b.onclick = () => runChatCmd(b.dataset.q); });
+        aa.querySelector('#aiChatMic').onclick = () => {
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SR) return toast('当前浏览器不支持语音输入，请直接打字');
+          if (window._aiChatListening && window._aiChatRec) {
+            window._aiChatRec.stop(); window._aiChatListening = false; renderLeft(); return;
+          }
+          const rec = new SR();
+          rec.lang = 'zh-CN'; rec.interimResults = true; rec.continuous = false;
+          window._aiChatRec = rec; window._aiChatListening = true;
+          rec.onresult = (ev) => {
+            const tr = Array.from(ev.results).map((r) => r[0].transcript).join('');
+            inp.value = tr;
+          };
+          rec.onend = () => {
+            window._aiChatListening = false;
+            const spoken = inp.value.trim();
+            renderLeft();
+            if (spoken) runChatCmd(spoken);
+          };
+          rec.onerror = () => { window._aiChatListening = false; renderLeft(); };
+          rec.start();
+          toast('🎙 请说话，说完自动发送给 AI...');
+          renderLeft();
+        };
+        return;
+      }
 
       if (state.topTab === 'audio') {
         const favCats = [['fav_music','Music'],['fav_sfx','Sound effects']];

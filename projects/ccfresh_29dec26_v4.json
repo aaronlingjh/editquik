@@ -9,6 +9,8 @@
   "driveCoverUrl": "https://drive.google.com/file/d/1Ayanr6H6FhnBVV82nULO-GSuIti9W6i9/view?usp=drivesdk",
   "trackOrder": [
     "T1",
+    "V5",
+    "V4",
     "V3",
     "V2",
     "V1",
@@ -19,6 +21,18 @@
   "trackMeta": {
     "T1": {
       "kind": "text",
+      "h": false,
+      "l": false,
+      "m": false
+    },
+    "V5": {
+      "kind": "video",
+      "h": false,
+      "l": false,
+      "m": false
+    },
+    "V4": {
+      "kind": "video",
       "h": false,
       "l": false,
       "m": false
@@ -337,7 +351,7 @@
     {
       "id": "o_choco1",
       "type": "image",
-      "track": "V2",
+      "track": "V3",
       "name": "🍫 巧克力脆棒 (左滑入)",
       "url": "./projects/ccfresh_29dec26_v4/obj_choco.png",
       "startTime": 3.48,
@@ -352,7 +366,7 @@
     {
       "id": "o_pint1",
       "type": "image",
-      "track": "V2",
+      "track": "V4",
       "name": "🍨 桶装冰淇淋 (右滑入)",
       "url": "./projects/ccfresh_29dec26_v4/obj_pint.png",
       "startTime": 3.62,
@@ -398,7 +412,7 @@
     {
       "id": "o_choco2",
       "type": "image",
-      "track": "V2",
+      "track": "V3",
       "name": "🍫 POPULAR 脆棒",
       "url": "./projects/ccfresh_29dec26_v4/obj_choco.png",
       "startTime": 12.68,
@@ -413,7 +427,7 @@
     {
       "id": "o_crown",
       "type": "image",
-      "track": "V2",
+      "track": "V4",
       "name": "👑 金色皇冠 (天降)",
       "url": "./projects/ccfresh_29dec26_v4/obj_crown.png",
       "startTime": 12.88,
@@ -445,7 +459,7 @@
     {
       "id": "o_tree",
       "type": "image",
-      "track": "V2",
+      "track": "V3",
       "name": "🎄 闪烁圣诞树",
       "url": "./projects/ccfresh_29dec26_v4/obj_tree.png",
       "startTime": 17.9,
@@ -460,7 +474,7 @@
     {
       "id": "lg_top",
       "type": "image",
-      "track": "V3",
+      "track": "V5",
       "name": "🏷️ 右上角常驻 Logo (475px)",
       "url": "./projects/ccfresh_29dec26_v4/obj_logo.png",
       "startTime": 0.17,
@@ -473,7 +487,7 @@
     {
       "id": "lg_pop1",
       "type": "image",
-      "track": "V3",
+      "track": "V4",
       "name": "✨ Pop Logo #1 (CCFresh Miri)",
       "url": "./projects/ccfresh_29dec26_v4/obj_logo.png",
       "startTime": 1.62,
@@ -488,7 +502,7 @@
     {
       "id": "lg_pop2",
       "type": "image",
-      "track": "V3",
+      "track": "V4",
       "name": "✨ Pop Logo #2 (CCFresh Miri)",
       "url": "./projects/ccfresh_29dec26_v4/obj_logo.png",
       "startTime": 3.25,
@@ -503,7 +517,7 @@
     {
       "id": "lg_pop3",
       "type": "image",
-      "track": "V3",
+      "track": "V4",
       "name": "✨ Pop Logo #3 (CTA 居中弹出)",
       "url": "./projects/ccfresh_29dec26_v4/obj_logo.png",
       "startTime": 22.17,

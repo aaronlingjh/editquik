@@ -2454,9 +2454,14 @@
           if (el.paused) el.play().catch(() => {});
         } else if (!el.paused) el.pause();
       }
-      for (const vc of state.clips.filter((c) => c.type === 'video')) {
+      const activeVideoEls = new Set();
+      const vClips = state.clips.filter((c) => c.type === 'video');
+      for (const vc of vClips) {
+        const active = !vc.disabled && t >= vc.startTime && t < vc.startTime + vc.duration;
+        if (!active) continue;
         const entry = getEl(vc); if (!entry || entry.type !== 'video') continue;
         const v = entry.el;
+        activeVideoEls.add(v);
         const localT = Math.max(0, t - vc.startTime), remT = Math.max(0, vc.startTime + vc.duration - t);
         let vol = ((vc.volume ?? 100) / 100) * (vc.normLoud ? 1.25 : 1);
         if (vc.fadeIn > 0 && localT < vc.fadeIn) vol *= localT / vc.fadeIn;
@@ -2464,18 +2469,18 @@
         v.volume = Math.max(0, Math.min(1, vol));
         v.playbackRate = Math.max(0.25, Math.min(4, (vc.speed || 1) * getCurveMult(vc, localT) * vcRate(vc.voiceChar)));
         v.muted = state.trackMeta[vc.track]?.m || vc.disabled || (vc.volume === 0);
-        const active = state.isPlaying && !vc.disabled && t >= vc.startTime && t < vc.startTime + vc.duration;
-        if (active) {
-          const lt = Math.max(0, (vc.trimStart || 0) + (t - vc.startTime) * (vc.speed || 1));
-          if (Math.abs(v.currentTime - lt) > 0.3) v.currentTime = lt;
+        const lt = Math.max(0, (vc.trimStart || 0) + (t - vc.startTime) * (vc.speed || 1));
+        if (state.isPlaying) {
+          if (Math.abs(v.currentTime - lt) > 0.35) v.currentTime = lt;
           if (v.paused) v.play().catch(() => {});
         } else {
           if (!v.paused) v.pause();
-          if (!state.isPlaying && t >= vc.startTime && t < vc.startTime + vc.duration) {
-            const lt = Math.max(0, (vc.trimStart || 0) + (t - vc.startTime) * (vc.speed || 1));
-            if (Math.abs(v.currentTime - lt) > 0.02) v.currentTime = lt;
-          }
+          if (Math.abs(v.currentTime - lt) > 0.03) v.currentTime = lt;
         }
+      }
+      for (const vc of vClips) {
+        const entry = getEl(vc); if (!entry || entry.type !== 'video') continue;
+        if (!activeVideoEls.has(entry.el) && !entry.el.paused) entry.el.pause();
       }
     }
 

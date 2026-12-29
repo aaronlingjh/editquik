@@ -2446,11 +2446,46 @@
 
     function syncMediaPlayback() {
       const t = state.playhead;
+      const activeVideoEls = new Set();
+      const vClips = state.clips.filter((c) => c.type === 'video');
+      const vcRate = (vc) => vc === 'Deep' ? 0.78 : vc === 'High / Chipmunk' ? 1.45 : vc === 'Robot' ? 0.92 : vc === 'Mic Hog' ? 0.85 : 1;
+      let videoBuffering = false;
+
+      // Pass 1: handle active video clips at playhead FIRST (mobile A/V sync lock!)
+      for (const vc of vClips) {
+        const active = !vc.disabled && t >= vc.startTime && t < vc.startTime + vc.duration;
+        if (!active) continue;
+        const entry = getEl(vc); if (!entry || entry.type !== 'video') continue;
+        const v = entry.el;
+        activeVideoEls.add(v);
+        if (v.readyState < 2) videoBuffering = true;
+        const localT = Math.max(0, t - vc.startTime), remT = Math.max(0, vc.startTime + vc.duration - t);
+        let vol = ((vc.volume ?? 100) / 100) * (vc.normLoud ? 1.25 : 1);
+        if (vc.fadeIn > 0 && localT < vc.fadeIn) vol *= localT / vc.fadeIn;
+        if (vc.fadeOut > 0 && remT < vc.fadeOut) vol *= remT / vc.fadeOut;
+        v.volume = Math.max(0, Math.min(1, vol));
+        v.playbackRate = Math.max(0.25, Math.min(4, (vc.speed || 1) * getCurveMult(vc, localT) * vcRate(vc.voiceChar)));
+        v.muted = state.trackMeta[vc.track]?.m || vc.disabled || (vc.volume === 0);
+        const lt = Math.max(0, (vc.trimStart || 0) + (t - vc.startTime) * (vc.speed || 1));
+        if (state.isPlaying) {
+          if (Math.abs(v.currentTime - lt) > 0.18) v.currentTime = lt;
+          if (v.paused) v.play().catch(() => {});
+        } else {
+          if (!v.paused) v.pause();
+          if (Math.abs(v.currentTime - lt) > 0.03) v.currentTime = lt;
+        }
+      }
+      // Pass 2: pause only video elements not used by any active clip
+      for (const vc of vClips) {
+        const entry = getEl(vc); if (!entry || entry.type !== 'video') continue;
+        if (!activeVideoEls.has(entry.el) && !entry.el.paused) entry.el.pause();
+      }
+
+      // Pass 3: sync audio tracks (hold if active video is still buffering on mobile!)
       const aClips = state.clips.filter((c) => state.trackMeta[c.track]?.kind === 'audio');
       for (const [k, el] of cache.entries()) {
         if (k.startsWith('aud_') && !aClips.some((c) => 'aud_' + c.id === k)) { el.pause(); cache.delete(k); }
       }
-      const vcRate = (vc) => vc === 'Deep' ? 0.78 : vc === 'High / Chipmunk' ? 1.45 : vc === 'Robot' ? 0.92 : vc === 'Mic Hog' ? 0.85 : 1;
       for (const ac of aClips) {
         if (!ac.url) continue;
         let el = cache.get('aud_' + ac.id);
@@ -2462,42 +2497,12 @@
         if (ac.fadeOut > 0 && remT < ac.fadeOut) vol *= remT / ac.fadeOut;
         el.volume = Math.max(0, Math.min(1, vol));
         el.playbackRate = Math.max(0.25, Math.min(4, (ac.speed || 1) * getCurveMult(ac, localT) * vcRate(ac.voiceChar)));
-        const active = state.isPlaying && !ac.disabled && t >= ac.startTime && t < ac.startTime + ac.duration;
+        const active = state.isPlaying && !videoBuffering && !ac.disabled && t >= ac.startTime && t < ac.startTime + ac.duration;
         if (active) {
           const lt = Math.max(0, (ac.trimStart || 0) + (t - ac.startTime) * (ac.speed || 1));
-          if (Math.abs(el.currentTime - lt) > 0.25) el.currentTime = lt;
+          if (Math.abs(el.currentTime - lt) > 0.12) el.currentTime = lt;
           if (el.paused) el.play().catch(() => {});
         } else if (!el.paused) el.pause();
-      }
-      const activeVideoEls = new Set();
-      const vClips = state.clips.filter((c) => c.type === 'video');
-      // Pass 1: handle active video clips at playhead first (prevents shared-URL clips from fighting play/pause!)
-      for (const vc of vClips) {
-        const active = !vc.disabled && t >= vc.startTime && t < vc.startTime + vc.duration;
-        if (!active) continue;
-        const entry = getEl(vc); if (!entry || entry.type !== 'video') continue;
-        const v = entry.el;
-        activeVideoEls.add(v);
-        const localT = Math.max(0, t - vc.startTime), remT = Math.max(0, vc.startTime + vc.duration - t);
-        let vol = ((vc.volume ?? 100) / 100) * (vc.normLoud ? 1.25 : 1);
-        if (vc.fadeIn > 0 && localT < vc.fadeIn) vol *= localT / vc.fadeIn;
-        if (vc.fadeOut > 0 && remT < vc.fadeOut) vol *= remT / vc.fadeOut;
-        v.volume = Math.max(0, Math.min(1, vol));
-        v.playbackRate = Math.max(0.25, Math.min(4, (vc.speed || 1) * getCurveMult(vc, localT) * vcRate(vc.voiceChar)));
-        v.muted = state.trackMeta[vc.track]?.m || vc.disabled || (vc.volume === 0);
-        const lt = Math.max(0, (vc.trimStart || 0) + (t - vc.startTime) * (vc.speed || 1));
-        if (state.isPlaying) {
-          if (Math.abs(v.currentTime - lt) > 0.35) v.currentTime = lt;
-          if (v.paused) v.play().catch(() => {});
-        } else {
-          if (!v.paused) v.pause();
-          if (Math.abs(v.currentTime - lt) > 0.03) v.currentTime = lt;
-        }
-      }
-      // Pass 2: pause only video elements not used by any active clip
-      for (const vc of vClips) {
-        const entry = getEl(vc); if (!entry || entry.type !== 'video') continue;
-        if (!activeVideoEls.has(entry.el) && !entry.el.paused) entry.el.pause();
       }
     }
 
@@ -2978,7 +2983,8 @@
           ctx.translate(animOffX, animOffY);
           ctx.rotate(animRot);
           ctx.scale(sx * animScale, sy * animScale);
-          ctx.font = `800 ${fs}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          const fam = tc.fontFamily || 'PoppinsEB';
+          ctx.font = `${fam === 'LilitaOne' ? '400' : '800'} ${fs}px "${fam}", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           const txt = tc.text || 'Text', m = ctx.measureText(txt);
           if (tc.hfTemplate === 'price_drop') {
             const bw = m.width + 44, bh = fs + 28;

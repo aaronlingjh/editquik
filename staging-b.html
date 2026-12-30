@@ -12706,20 +12706,38 @@ Valid "visual" values: "orbit_cards", "bar_chart", "voxel_dog", "cinema_hero". V
       renderActiveHomeChat();
     })();
     
-    // STAGING B: Boot straight into Pure Editor + Auto-load ?project=<id> JSON!
-    (async function bootStagingB() {
+    // STAGING B: Pure CapCut-Style Cloud Draft Platform (Loads projects directly from Google Drive — ZERO GitHub pushes per video!)
+    (function initStagingBPlatform() {
       const badge = document.getElementById("envBadgeEditor");
       if (badge) { badge.textContent = "STAGING B"; badge.classList.remove("hidden"); }
       showAppScreen("editor");
 
-      const params = new URLSearchParams(window.location.search);
-      const projId = params.get("project") || "ccfresh_29dec26_v4";
-      const jsonUrl = projId.startsWith("http") || projId.startsWith("./") ? projId : `./projects/${projId}.json`;
+      const driveBlobCache = new Map();
+      async function fetchDriveBlobUrl(fid, token) {
+        if (driveBlobCache.has(fid)) return driveBlobCache.get(fid);
+        const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fid)}?alt=media`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error("Drive file HTTP " + res.status);
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        driveBlobCache.set(fid, url);
+        return url;
+      }
 
-      try {
-        const res = await fetch(jsonUrl, { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
+      async function applyProjectData(data, token) {
+        // Resolve any Google Drive file IDs (driveId) into local playable Blob URLs!
+        const allItems = [...(data.clips || []), ...(data.inputMedia || [])];
+        const driveIds = [...new Set(allItems.map(x => x.driveId).filter(Boolean))];
+        if (driveIds.length && token) {
+          toast(`正在从 Google Drive 载入 ${driveIds.length} 个分轨素材...`);
+          await Promise.all(driveIds.map(async (fid) => {
+            try { await fetchDriveBlobUrl(fid, token); } catch (e) { console.warn("Drive blob err", fid, e); }
+          }));
+          allItems.forEach((x) => {
+            if (x.driveId && driveBlobCache.has(x.driveId)) x.url = driveBlobCache.get(x.driveId);
+          });
+        }
 
         const titleEl = document.getElementById("projTitle");
         if (titleEl && data.title) titleEl.value = data.title;
@@ -12736,25 +12754,26 @@ Valid "visual" values: "orbit_cards", "bar_chart", "voxel_dog", "cinema_hero". V
         }
         state.playhead = 0.05;
 
-        // Add direct Download HD Master button in top bar when Drive URL exists
-        if (data.driveMasterUrl && !document.getElementById("btnDriveMaster")) {
-          const wr = document.querySelector(".win-right");
-          if (wr) {
-            const a = document.createElement("a");
-            a.id = "btnDriveMaster";
-            a.href = data.driveMasterUrl;
-            a.target = "_blank";
-            a.className = "btn-ui";
-            a.style.cssText = "height:28px;padding:0 10px;border-radius:8px;font-size:11.5px;font-weight:600;text-decoration:none;color:#34d399;border-color:rgba(52,211,153,0.4);";
-            a.textContent = "HD Drive 成片";
-            wr.prepend(a);
+        // Update/Add direct HD Drive Master link button
+        let hdBtn = document.getElementById("btnDriveMaster");
+        if (data.driveMasterUrl) {
+          if (!hdBtn) {
+            const wr = document.querySelector(".win-right");
+            if (wr) {
+              hdBtn = document.createElement("a");
+              hdBtn.id = "btnDriveMaster";
+              hdBtn.target = "_blank";
+              hdBtn.className = "btn-ui";
+              hdBtn.style.cssText = "height:28px;padding:0 10px;border-radius:8px;font-size:11.5px;font-weight:600;text-decoration:none;color:#34d399;border-color:rgba(52,211,153,0.4);";
+              hdBtn.textContent = "HD Drive 成片";
+              wr.prepend(hdBtn);
+            }
           }
+          if (hdBtn) hdBtn.href = data.driveMasterUrl;
         }
 
         updateAspect();
         renderAll();
-
-        // Pre-warm video element so first frame renders immediately once loaded!
         const firstVid = state.clips.find(c => c.type === "video");
         if (firstVid && typeof getEl === "function") {
           const entry = getEl(firstVid);
@@ -12766,9 +12785,114 @@ Valid "visual" values: "orbit_cards", "bar_chart", "voxel_dog", "cinema_hero". V
             }, { once: true });
           }
         }
-        toast("已自动载入项目: " + (data.title || projId));
-      } catch (err) {
-        console.warn("Staging B project load:", err);
+        toast("已载入云端草稿: " + (data.title || "EditQuik Project"));
+      }
+
+      async function loadFromDriveId(fileId) {
+        const token = typeof gdState !== "undefined" ? gdState.token : null;
+        if (!token) {
+          toast("请先点击右上角「Drive 草稿箱」登录 Google Drive 以载入项目");
+          const lm = document.getElementById("loginModal");
+          if (lm) lm.classList.remove("hidden");
+          window.__pendingDriveProjectId = fileId;
+          return;
+        }
+        try {
+          toast("正在从 Google Drive 读取时间轴...");
+          const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          await applyProjectData(data, token);
+        } catch (err) {
+          console.error("Drive project load error:", err);
+          toast("读取 Drive 项目失败，请重新授权 Google Drive");
+        }
+      }
+
+      // Add "Drive 草稿箱" button in top bar so user can switch between ANY Drive project like CapCut!
+      const wr = document.querySelector(".win-right");
+      if (wr && !document.getElementById("btnDriveDrafts")) {
+        const btn = document.createElement("button");
+        btn.id = "btnDriveDrafts";
+        btn.className = "btn-ui";
+        btn.style.cssText = "height:28px;padding:0 10px;border-radius:8px;font-size:11.5px;font-weight:600;color:#7dd3fc;border-color:rgba(125,211,252,0.4);";
+        btn.textContent = "Drive 草稿箱";
+        btn.onclick = async () => {
+          const token = typeof gdState !== "undefined" ? gdState.token : null;
+          if (!token) {
+            const lm = document.getElementById("loginModal");
+            if (lm) lm.classList.remove("hidden");
+            toast("请先登录 Google Drive");
+            return;
+          }
+          // List all editquik_project*.json drafts in user's Drive!
+          try {
+            toast("正在读取 Google Drive 草稿箱...");
+            const q = "name contains 'editquik_project' and mimeType='application/json' and trashed=false";
+            const r = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&orderBy=modifiedTime%20desc&fields=files(id,name,modifiedTime)&pageSize=30`, {
+              headers: { Authorization: `Bearer ${token}` }
+            }).then(x => x.json());
+            const files = r.files || [];
+            let modal = document.getElementById("driveDraftsModal");
+            if (!modal) {
+              modal = document.createElement("div");
+              modal.id = "driveDraftsModal";
+              modal.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.68);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;";
+              document.body.appendChild(modal);
+            }
+            modal.innerHTML = `
+              <div style="width:100%;max-width:460px;background:#14171f;border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:16px;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                  <div style="font-weight:700;font-size:14px;">Google Drive 云端草稿箱 (${files.length})</div>
+                  <button id="btnCloseDrafts" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
+                </div>
+                <div id="draftsList" style="display:flex;flex-direction:column;gap:8px;max-height:55vh;overflow-y:auto;">
+                  ${files.length ? files.map(f => `
+                    <button data-fid="${f.id}" style="text-align:left;padding:10px 12px;border-radius:10px;background:#1c212c;border:1px solid rgba(255,255,255,0.08);color:#fff;cursor:pointer;display:flex;justify-content:space-between;align-items:center;">
+                      <span style="font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.name.replace(".json","")}</span>
+                      <span style="font-size:10.5px;color:#7dd3fc;flex-shrink:0;margin-left:8px;">打开 →</span>
+                    </button>
+                  `).join("") : '<div style="font-size:12px;color:#94a3b8;padding:18px 0;text-align:center;">暂无云端草稿（定稿导出后会自动出现在这里）</div>'}
+                </div>
+              </div>`;
+            modal.style.display = "flex";
+            modal.querySelector("#btnCloseDrafts").onclick = () => { modal.style.display = "none"; };
+            modal.querySelectorAll("[data-fid]").forEach(b => {
+              b.onclick = () => {
+                modal.style.display = "none";
+                const fid = b.getAttribute("data-fid");
+                history.replaceState(null, "", `?driveProject=${fid}`);
+                loadFromDriveId(fid);
+              };
+            });
+          } catch (e) {
+            toast("读取草稿箱失败，请重新授权 Google Drive");
+          }
+        };
+        wr.prepend(btn);
+      }
+
+      // Auto-resume pending Drive project as soon as user finishes Google Drive sign-in!
+      setInterval(() => {
+        if (window.__pendingDriveProjectId && typeof gdState !== "undefined" && gdState.token) {
+          const fid = window.__pendingDriveProjectId;
+          window.__pendingDriveProjectId = null;
+          loadFromDriveId(fid);
+        }
+      }, 900);
+
+      // Boot: check ?driveProject=<FILE_ID> or fallback ?project=<url>
+      const params = new URLSearchParams(window.location.search);
+      const driveProj = params.get("driveProject");
+      const urlProj = params.get("project");
+      if (driveProj) {
+        loadFromDriveId(driveProj);
+      } else if (urlProj) {
+        const jsonUrl = urlProj.startsWith("http") || urlProj.startsWith("./") ? urlProj : `./projects/${urlProj}.json`;
+        fetch(jsonUrl, { cache: "no-store" }).then(r => r.json()).then(d => applyProjectData(d, null)).catch(() => { updateAspect(); renderAll(); });
+      } else {
         updateAspect();
         renderAll();
       }
